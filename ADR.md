@@ -43,11 +43,12 @@ This document records the core architectural decisions behind **QueryGate** and 
 
 - **Status:** Accepted
 - **Decision:** Fuse top-20 vector and top-20 full-text candidates using deterministic Reciprocal Rank Fusion (`k=60`), then rerank with local `Xenova/ms-marco-MiniLM-L-6-v2` via `fastembed` down to top-5.
-- **Measured Tradeoff (`evals/test.json`, `n=70`, CPU):**
-  - `vector`: Recall@5 `1.0000`, MRR `0.9559`, Avg Latency **`32.0 ms`**
-  - `hybrid`: Recall@5 `0.9804`, MRR `0.9706`, Avg Latency **`32.7 ms`**
-  - `hybrid_rerank`: Recall@5 `1.0000`, MRR **`0.9902`**, Avg Latency **`1500.9 ms`**
-- **Production Optimization Path:** Reranking adds ~1.47s on local CPU because it scores up to 20 `(query, chunk)` pairs sequentially. In production, this latency can be cut dramatically by (a) lowering `candidate_k` from 20 to 10–12, (b) running ONNX with GPU/quantized INT8 inference, or (c) skipping reranking when the top RRF score already exceeds a high-confidence margin.
+- **Measured Tradeoff (Clean 16-doc corpus, `evals/test.json`, `n=51` answerable, CPU):**
+  - `vector`: Recall@5 `1.0000`, MRR `0.9608`, Avg Latency **`47.5 ms`**
+  - `hybrid`: Recall@5 `1.0000`, MRR **`0.9902`**, Avg Latency **`45.2 ms`**
+  - `hybrid_rerank`: Recall@5 `1.0000`, MRR **`0.9902`**, Avg Latency **`1139.4 ms`**
+- **Role on Small Corpus:** On the clean 16-document corpus, `hybrid` (`45.2 ms`) and `hybrid_rerank` (`1139.4 ms`) tied at `1.000` Recall@5 / `0.990` MRR, so the reranker's only remaining role here is abstention scoring (providing calibrated cross-encoder logits for the `dev`-tuned threshold).
+- **Production Optimization Path:** Reranking adds ~1.1 s on local CPU because it scores up to 20 `(query, chunk)` pairs sequentially. In production, this latency can be cut dramatically by (a) lowering `candidate_k` from 20 to 10–12, (b) running ONNX with GPU/quantized INT8 inference, or (c) skipping reranking when the top RRF score already exceeds a high-confidence margin.
 
 ---
 
@@ -91,8 +92,8 @@ This document records the core architectural decisions behind **QueryGate** and 
   - **Action bypass:** Ticket-creation intent bypasses both cache lookup and cache write so a cache hit can never replay a stale `approval_card`.
   - **Rewritten-query keying:** Multi-turn rewriting always runs *before* cache lookup and write so ambiguous follow-ups never collide across chats.
   - **Invalidation scope:** Invalidate all cache buckets for a workspace whenever a new (non-deduplicated) document is ingested. *Note: only additive document ingestion is currently exposed (no document-delete or role-update endpoints exist yet); any future delete/role mutation endpoint must call `invalidate_workspace_cache(workspace_id)`.*
-- **Measured Result (`evals/run_cache_benchmark.py`, `n=5` paraphrased pairs, warmed-up local CPU):**
-  - Cold miss (`embed + hybrid_rerank + store`): `6182.3 ms` | Semantic cache hit (`embed + Redis cosine`): `44.2 ms`
+- **Measured Result (`evals/run_cache_benchmark.py`, `n=5` paraphrased pairs, warmed-up local CPU — retrieval + cache-write only, excluding Gemini generation time):**
+  - Cold miss (`embed + hybrid_rerank + store`): `1980.0 ms` | Semantic cache hit (`embed + Redis cosine`): `41.6 ms`
   - Hit rate at strict `0.95` threshold: `2/5` (small sample — directional only, not a production SLA)
 - **Security Rationale:** Partitioning by exact `(workspace_id, roles_hash)` prevents an `admin`'s cached answer from ever being served to a `public_employee` or `engineer`.
 

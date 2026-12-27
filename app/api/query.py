@@ -1,5 +1,6 @@
 import asyncio
 from collections.abc import AsyncIterator
+from datetime import datetime, timezone
 import inspect
 import json
 import logging
@@ -92,28 +93,74 @@ def _sse_status(step: str) -> str:
     return f"event: status\ndata: {json.dumps({'step': step})}\n\n"
 
 
+def _client_ip(request: Request) -> str:
+    """Read first entry from X-Forwarded-For behind Render/Vercel proxies."""
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        first = forwarded.split(",")[0].strip()
+        if first:
+            return first
+    return request.client.host if request.client else "unknown"
+
+
+def _global_daily_llm_key() -> str:
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return f"ratelimit:global:gemini:{today}"
+
+
 async def _enforce_query_rate_limit(user_id: str, client_ip: str, limit_per_hour: int) -> None:
-    """Lightweight Redis fixed-window limiter (default 20 requests/hour per user or IP)."""
+    """Proxy-safe Redis fixed-window limiter keyed primarily on authenticated user_id."""
     if limit_per_hour <= 0:
         return
     bucket = int(time.time() // 3600)
-    keys = [
-        f"ratelimit:query:user:{user_id}:{bucket}",
-        f"ratelimit:query:ip:{client_ip}:{bucket}",
-    ]
+    # Key on authenticated user_id when present so visitors behind a shared proxy IP don't collide
+    identity_key = (
+        f"ratelimit:query:user:{user_id}:{bucket}"
+        if user_id
+        else f"ratelimit:query:ip:{client_ip}:{bucket}"
+    )
     client = get_redis_client()
     try:
-        for key in keys:
-            count = await client.incr(key)
-            if count == 1:
-                await client.expire(key, 3600)
-            if count > limit_per_hour:
-                ttl = max(1, await client.ttl(key))
-                raise HTTPException(
-                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                    detail=f"Rate limit exceeded ({limit_per_hour} queries/hour). Retry in {ttl}s.",
-                    headers={"Retry-After": str(ttl)},
-                )
+        count = await client.incr(identity_key)
+        if count == 1:
+            await client.expire(identity_key, 3600)
+        if count > limit_per_hour:
+            ttl = max(1, await client.ttl(identity_key))
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Rate limit exceeded ({limit_per_hour} queries/hour). Retry in {ttl}s.",
+                headers={"Retry-After": str(ttl)},
+            )
+    finally:
+        await client.aclose()
+
+
+async def _check_global_daily_llm_limit(limit: int) -> None:
+    """Return 429 before invoking Gemini when the global daily spend cap is reached."""
+    if limit <= 0:
+        return
+    key = _global_daily_llm_key()
+    client = get_redis_client()
+    try:
+        raw = await client.get(key)
+        if raw is not None and int(raw) >= limit:
+            ttl = max(1, await client.ttl(key))
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Global daily LLM quota reached ({limit}/day). Retry in {ttl}s.",
+                headers={"Retry-After": str(ttl)},
+            )
+    finally:
+        await client.aclose()
+
+
+async def _increment_global_daily_llm_count() -> None:
+    key = _global_daily_llm_key()
+    client = get_redis_client()
+    try:
+        count = await client.incr(key)
+        if count == 1:
+            await client.expire(key, 86400)
     finally:
         await client.aclose()
 
@@ -126,8 +173,10 @@ async def query_stream(
     db: AsyncSession = Depends(get_db),
 ) -> StreamingResponse:
     settings = get_settings()
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = _client_ip(request)
     await _enforce_query_rate_limit(user.user_id, client_ip, settings.query_rate_limit_per_hour)
+    if _friendly_reply(payload.query, user.workspace_id) is None:
+        await _check_global_daily_llm_limit(settings.global_daily_llm_limit)
 
     async def event_generator() -> AsyncIterator[str]:
         start_ts = time.perf_counter()
@@ -225,6 +274,7 @@ async def query_stream(
                 f"Reranked top {len(chunks)} authorized chunks — confidence check passed"
             )
             yield _sse_status(f"Generating grounded answer with {settings.gemini_model}…")
+            await _increment_global_daily_llm_count()
 
             full_answer_parts: list[str] = []
             # Pass usage_out when supported (also unwraps unittest.mock.side_effect)

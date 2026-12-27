@@ -80,3 +80,30 @@ async def test_query_stream_rate_limit_enforces_429(client):
             await redis_client.delete(key)
     finally:
         await redis_client.aclose()
+
+
+@pytest.mark.asyncio
+async def test_global_daily_llm_cap_returns_429(client):
+    from datetime import datetime, timezone
+
+    login = await login_as(client, "bob.eng@querygate.local")
+    headers = auth_headers(login["access_token"])
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    global_key = f"ratelimit:global:gemini:{today}"
+
+    redis_client = get_redis_client()
+    try:
+        await redis_client.set(global_key, "200", ex=3600)
+        settings = get_settings()
+        with patch.object(settings, "global_daily_llm_limit", 200):
+            resp = await client.post(
+                "/query/stream",
+                headers=headers,
+                json={"query": "What is the rollback command for production querygate-api?"},
+            )
+        assert resp.status_code == 429
+        assert "Retry-After" in resp.headers
+        assert "daily" in resp.json()["detail"].lower()
+    finally:
+        await redis_client.delete(global_key)
+        await redis_client.aclose()

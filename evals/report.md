@@ -27,7 +27,7 @@ Run command: `python evals/run_retrieval_eval.py`
 | `hybrid_rerank` | 1.0000 | 0.9902 | 0/9 | 1139.4 |
 
 - **Zero RBAC leakage** (`0/9` restricted non-admin probes leaked across every mode).
-- On this clean 16-document corpus, hybrid search (`pgvector` + `tsvector` RRF) already achieves `1.0000` Recall@5 and `0.9902` MRR at `45.2 ms`; the cross-encoder reranker preserves those scores while adding confidence calibration for the abstention gate.
+- On the clean 16-document corpus, `hybrid` (`45.2 ms`) and `hybrid_rerank` (`1139.4 ms`) tied at **`1.000 Recall@5 / 0.990 MRR`**, so the reranker's only remaining role here is abstention scoring.
 
 ---
 
@@ -65,7 +65,7 @@ All 4 misses fell below the strict dev-tuned threshold (`-1.6258`):
 
 ## 4. Clean-DB Semantic Cache Benchmark & Cold-Miss Stage Profiling
 
-Run command: `python evals/run_cache_benchmark.py` (`n=5` paraphrased pairs, warmed-up local CPU, threshold `0.95`)
+Run command: `python evals/run_cache_benchmark.py` (`n=5` paraphrased pairs, warmed-up local CPU, threshold `0.95` — **retrieval + cache-write only, excluding Gemini generation time**)
 
 | Path | Avg Latency (ms) | LLM Calls |
 |---|---:|---:|
@@ -74,7 +74,7 @@ Run command: `python evals/run_cache_benchmark.py` (`n=5` paraphrased pairs, war
 
 - **Hit rate:** `2/5` (directional small-sample sanity check)
 
-### Cold-Miss Stage Breakdown (Average per Query)
+### Cold-Miss Stage Breakdown (Average per Query — Retrieval + Cache-Write Only)
 
 | Stage | Avg (ms) | Share |
 |---|---:|---:|
@@ -101,6 +101,6 @@ Run command: `python evals/run_multiturn_eval.py`
 
 ## Resume Impact (XYZ Format)
 
-- **Accomplished** zero RBAC data leakage (`0/9` restricted non-admin probes) and `1.0000` Recall@5 / `0.9902` MRR on **51 answerable** held-out questions **by** engineering a permission-aware hybrid retrieval pipeline in PostgreSQL (`pgvector` v0.8.0+ with `SET LOCAL hnsw.iterative_scan = relaxed_order;`, `tsvector` GIN, RRF `k=60`, and local `ms-marco-MiniLM-L-6-v2` cross-encoder reranking) with SQL `WHERE` pre-filtering.
+- Built permission-aware hybrid retrieval in PostgreSQL, reaching 0.990 MRR on 51 held-out questions (16-document corpus), with 0 forbidden chunks in 9 restricted-access probes.
 - **Accomplished** `100.00%` correct abstention (`19/19` out-of-scope and unauthorized non-admin queries) with `0` hallucinated citations emitted across live `gemini-3.5-flash-lite` streaming checks (`n=5`) **by** tuning the abstention threshold (`-1.6258`) strictly on a 30-question `dev.json` split and enforcing post-stream `[chunk_id]` verification inside a 5-component typed Pydantic/TypeScript SDUI contract.
 - **Accomplished** exactly-once governed tool execution (`1` ticket created across duplicate confirmations, `0` unapproved or cross-workspace executions) with full `audit_logs`, role-scoped Redis semantic caching, Redis query rate limiting, and **31/31** passing automated tests on an isolated test DB **by** building server-persisted HITL approvals using `SELECT ... FOR UPDATE` locks and unique idempotency constraints.

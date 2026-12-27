@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -13,43 +14,49 @@ from app.services.ingestion import ingest_document
 
 CORPUS_DIR = Path(__file__).resolve().parents[2] / "data" / "corpus"
 
-DEFAULT_USERS = [
-    {
-        "email": "alice.public@querygate.local",
-        "password": "password123",
-        "workspace_id": "ws_eng",
-        "roles": ["public_employee"],
-    },
-    {
-        "email": "bob.eng@querygate.local",
-        "password": "password123",
-        "workspace_id": "ws_eng",
-        "roles": ["public_employee", "engineer"],
-    },
-    {
-        "email": "carol.admin@querygate.local",
-        "password": "password123",
-        "workspace_id": "ws_eng",
-        "roles": ["public_employee", "engineer", "admin"],
-    },
-    {
-        "email": "dan.public@querygate.local",
-        "password": "password123",
-        "workspace_id": "ws_ops",
-        "roles": ["public_employee"],
-    },
-    {
-        "email": "eve.admin@querygate.local",
-        "password": "password123",
-        "workspace_id": "ws_ops",
-        "roles": ["public_employee", "admin"],
-    },
-]
+def _admin_password() -> str:
+    return os.environ.get("SEED_ADMIN_PASSWORD") or "password123"
+
+
+def _default_users() -> list[dict]:
+    admin_pw = _admin_password()
+    return [
+        {
+            "email": "alice.public@querygate.local",
+            "password": "password123",
+            "workspace_id": "ws_eng",
+            "roles": ["public_employee"],
+        },
+        {
+            "email": "bob.eng@querygate.local",
+            "password": "password123",
+            "workspace_id": "ws_eng",
+            "roles": ["public_employee", "engineer"],
+        },
+        {
+            "email": "carol.admin@querygate.local",
+            "password": admin_pw,
+            "workspace_id": "ws_eng",
+            "roles": ["public_employee", "engineer", "admin"],
+        },
+        {
+            "email": "dan.public@querygate.local",
+            "password": "password123",
+            "workspace_id": "ws_ops",
+            "roles": ["public_employee"],
+        },
+        {
+            "email": "eve.admin@querygate.local",
+            "password": admin_pw,
+            "workspace_id": "ws_ops",
+            "roles": ["public_employee", "admin"],
+        },
+    ]
 
 
 async def seed_users() -> None:
     async with AsyncSessionLocal() as session:
-        for spec in DEFAULT_USERS:
+        for spec in _default_users():
             existing = (
                 await session.execute(select(User).where(User.email == spec["email"]))
             ).scalar_one_or_none()

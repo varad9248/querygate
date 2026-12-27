@@ -35,6 +35,7 @@ flowchart LR
 | `hybrid` | 1.0000 | 0.9902 | 0/9 | 45.2 |
 | `hybrid_rerank` | 1.0000 | 0.9902 | 0/9 | 1139.4 |
 
+- **Note on reranker role:** On this clean 16-document corpus, `hybrid` (`45.2 ms`) and `hybrid_rerank` (`1139.4 ms`) tied at `1.0000` Recall@5 and `0.9902` MRR, so the reranker's only remaining role here is abstention scoring.
 - **Abstention Gate** (threshold **`-1.6258`**, tuned strictly on `evals/dev.json`):
   - **Correct Abstention Rate (all unanswerable on held-out `test.json`):** `19/19 (100.00%)` (`10/10` out-of-scope + `9/9` RBAC-restricted non-admin)
   - **Answerable Pass Rate:** `47/51 (92.16%)`
@@ -70,12 +71,12 @@ See [evals/report.md](evals/report.md) for full methodology and failure analyses
    npm install
    npm run dev
    ```
-   Open `http://localhost:5173` and log in with a seeded account:
-   - `alice.public@querygate.local` / `password123` (`ws_eng`, `public_employee`)
-   - `bob.eng@querygate.local` / `password123` (`ws_eng`, `public_employee`, `engineer`)
-   - `carol.admin@querygate.local` / `password123` (`ws_eng`, `public_employee`, `engineer`, `admin`)
-   - `dan.public@querygate.local` / `password123` (`ws_ops`, `public_employee`)
-   - `eve.admin@querygate.local` / `password123` (`ws_ops`, `public_employee`, `admin`)
+   Open `http://localhost:5173` and log in with a non-admin demo account (password: `password123`):
+   - `alice.public@querygate.local` (`ws_eng`, `public_employee`)
+   - `bob.eng@querygate.local` (`ws_eng`, `public_employee`, `engineer`)
+   - `dan.public@querygate.local` (`ws_ops`, `public_employee`)
+
+   *(Admin accounts `carol.admin@querygate.local` and `eve.admin@querygate.local` read their password from the `SEED_ADMIN_PASSWORD` environment variable and are intentionally not listed here.)*
 
 Optional background ingestion worker:
 ```powershell
