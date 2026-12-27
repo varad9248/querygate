@@ -3,6 +3,13 @@
   "description": "QueryGate fixed reproducible Engineering & Company Handbook corpus across ws_eng and ws_ops with role-based access fixtures (6 admin-only documents).",
   "documents": [
     {
+      "id": "eng-roles-daily-work",
+      "workspace_id": "ws_eng",
+      "path": "ws_eng/roles_access_and_daily_work.md",
+      "title": "Engineering Roles, Access Levels & Daily Workflow Guide",
+      "allowed_roles": ["public_employee", "engineer", "admin"]
+    },
+    {
       "id": "eng-onboarding",
       "workspace_id": "ws_eng",
       "path": "ws_eng/onboarding_guide.md",
@@ -71,6 +78,13 @@
       "path": "ws_eng/admin_kms_key_rotation.md",
       "title": "KMS Master Key & HSM Ceremony Runbook",
       "allowed_roles": ["admin"]
+    },
+    {
+      "id": "ops-roles-daily-work",
+      "workspace_id": "ws_ops",
+      "path": "ws_ops/ops_roles_access_and_daily_work.md",
+      "title": "Operations Roles, Access Levels & Daily Workflow Guide",
+      "allowed_roles": ["public_employee", "engineer", "admin"]
     },
     {
       "id": "ops-pto-policy",
