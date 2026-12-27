@@ -42,9 +42,15 @@ function renderFormattedAnswer(
   const indexById = new Map<string, number>();
   citations.forEach((c, idx) => indexById.set(c.chunk_id, idx + 1));
 
-  // Match inline [uuid] citations, `code`, **bold**, or *italic*
-  const tokenRe =
-    /\[([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\]|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\n]+)\*/gi;
+  // Match inline [uuid] or [uuid1, uuid2, ...] citations (and non-UUID tokens inside a mixed list),
+  // `code`, **bold**, or *italic*
+  const uuidAtom = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+  const idAtom = "[A-Za-z0-9][A-Za-z0-9_-]{3,}";
+  const tokenRe = new RegExp(
+    `\\[(${uuidAtom}(?:\\s*,\\s*${idAtom})*|${idAtom}(?:\\s*,\\s*${uuidAtom})+)\\]|` +
+      "`([^`]+)`|\\*\\*([^*]+)\\*\\*|\\*([^*\n]+)\\*",
+    "gi"
+  );
 
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
@@ -56,23 +62,26 @@ function renderFormattedAnswer(
       nodes.push(text.slice(lastIndex, match.index));
     }
 
-    const [, chunkId, codeText, boldText, italicText] = match;
-    if (chunkId) {
-      const citNum = indexById.get(chunkId);
-      if (citNum !== undefined) {
-        nodes.push(
-          <button
-            key={`cit-${keyCounter++}`}
-            type="button"
-            className="inline-citation"
-            title={`Jump to source [${citNum}]`}
-            onClick={() => onSelectCitation?.(chunkId)}
-          >
-            [{citNum}]
-          </button>
-        );
+    const [, citationList, codeText, boldText, italicText] = match;
+    if (citationList) {
+      // Split comma-separated IDs inside one bracket; render each verified ID as [1][3] and drop invalid ones
+      const parts = citationList.split(",").map((s) => s.trim()).filter(Boolean);
+      for (const cid of parts) {
+        const citNum = indexById.get(cid);
+        if (citNum !== undefined) {
+          nodes.push(
+            <button
+              key={`cit-${keyCounter++}`}
+              type="button"
+              className="inline-citation"
+              title={`Jump to source [${citNum}]`}
+              onClick={() => onSelectCitation?.(cid)}
+            >
+              [{citNum}]
+            </button>
+          );
+        }
       }
-      // Hide unverified/in-flight raw UUIDs from the visible answer text
     } else if (codeText !== undefined) {
       nodes.push(
         <code key={`code-${keyCounter++}`} className="inline-code">

@@ -121,3 +121,44 @@ async def test_my_access_reply_lists_only_authorized_documents(client):
             assert fname not in answer, f"Unauthorized document leaked in my-access reply: {fname}"
         else:
             assert fname in answer, f"Authorized document missing from my-access reply: {fname}"
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "what is my accesslist",
+        "what is my access list",
+        "my access list",
+        "my accesslist",
+        "what's my access list?",
+        "show me my accesslist",
+        "list my permissions",
+        "my roles",
+        "show my accessible docs" if False else "show my docs",
+    ],
+)
+def test_my_access_matcher_covers_accesslist_and_first_person_variants(query):
+    assert _is_my_access_query(query) is True
+
+
+@pytest.mark.asyncio
+async def test_accesslist_uses_instant_shortcut_without_router_or_llm(client):
+    pub_login = await login_as(client, "alice.public@querygate.local")
+    headers = auth_headers(pub_login["access_token"])
+
+    with patch("app.api.query.route_query") as mock_route, patch(
+        "app.api.query.stream_grounded_answer"
+    ) as mock_llm:
+        resp = await client.post(
+            "/query/stream",
+            headers=headers,
+            json={"query": "what is my accesslist"},
+        )
+        assert resp.status_code == 200
+        mock_route.assert_not_called()
+        mock_llm.assert_not_called()
+
+    answer = _parse_answer_text(resp.text)
+    assert "Workspace: ws_eng" in answer
+    assert "Roles: public_employee" in answer
+    assert "admin_prod_db_credentials_policy.md" not in answer

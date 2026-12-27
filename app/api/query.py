@@ -56,13 +56,15 @@ _GREETING_ONLY_RE = re.compile(
 # Clear first-person questions strictly about the authenticated user's own access/roles/docs.
 _MY_ACCESS_RE = re.compile(
     r"^(?:"
-    r"what(?:\s+is|'s|\s+are)\s+my\s+(?:access|roles?|permissions?|workspace)"
+    r"what(?:\s+is|'s|\s+are)\s+my\s+(?:access(?:\s*list)?|roles?|permissions?|workspace)"
+    r"|my\s+(?:access(?:\s*list)?|roles?|permissions?|workspace|documents|docs|files)"
     r"|which\s+(?:documents|docs|files)\s+can\s+i\s+(?:access|read|see|view)"
     r"|what\s+(?:documents|docs|files)\s+(?:can\s+i\s+(?:access|read|see|view)|do\s+i\s+have\s+access\s+to)"
     r"|what\s+permissions\s+do\s+i\s+have"
     r"|what\s+roles?\s+do\s+i\s+have"
     r"|which\s+workspace\s+am\s+i\s+in"
-    r"|show\s+my\s+(?:access|roles?|permissions?|documents|docs)"
+    r"|show(?:\s+me)?\s+my\s+(?:access(?:\s*list)?|roles?|permissions?|documents|docs|files)"
+    r"|list\s+my\s+(?:access(?:\s*list)?|roles?|permissions?|documents|docs|files)"
     r")$",
     re.IGNORECASE,
 )
@@ -194,7 +196,7 @@ async def query_stream(
     settings = get_settings()
     client_ip = get_trusted_client_ip(request)
     await _enforce_query_rate_limit(user.user_id, client_ip, settings.query_rate_limit_per_hour)
-    if _friendly_reply(payload.query, user.workspace_id) is None:
+    if _friendly_reply(payload.query, user.workspace_id) is None and not _is_my_access_query(payload.query):
         await _check_global_daily_llm_limit(settings.global_daily_llm_limit)
 
     async def event_generator() -> AsyncIterator[str]:
@@ -221,6 +223,14 @@ async def query_stream(
                         ttft_ms = (time.perf_counter() - start_ts) * 1000.0
                     yield format_sse_event(AnswerComponent(delta=chunk, done=False))
                     await asyncio.sleep(0.025)
+                yield format_sse_event(AnswerComponent(delta="", done=True))
+                return
+
+            if _is_my_access_query(payload.query):
+                yield _sse_status("Reading your verified JWT claims and authorized documents…")
+                access_reply = await _build_my_access_reply(db, user)
+                ttft_ms = (time.perf_counter() - start_ts) * 1000.0
+                yield format_sse_event(AnswerComponent(delta=access_reply, done=False))
                 yield format_sse_event(AnswerComponent(delta="", done=True))
                 return
 

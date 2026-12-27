@@ -1,16 +1,15 @@
 """Evaluate the 4-intent pre-retrieval router against the REAL Gemini model.
 
 Throttled to stay safely under Gemini Free Tier's 15 RPM limit.
-Tests:
-  1. 20 casual / edge-case messages (greetings, thanks, trivia, my_access,
-     procedural ticket question vs explicit ticket creation, prompt injection)
-  2. Every answerable question in evals/dev.json (must route to "knowledge")
+Records whether each result came from the model or the fallback and reports
+model accuracy and fallback rate separately.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from pathlib import Path
 import sys
 import time
@@ -46,12 +45,30 @@ CASUAL_AND_EDGE_CASES: list[tuple[str, str]] = [
 ]
 
 
+class _FallbackDetector(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(level=logging.WARNING)
+        self.fell_back = False
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if "falling back to knowledge" in record.getMessage().lower():
+            self.fell_back = True
+
+
 async def _throttled_route(q: str, delay_s: float = 4.2):
-    t0 = time.perf_counter()
-    decision = await route_query(q)
-    ms = (time.perf_counter() - t0) * 1000.0
+    router_logger = logging.getLogger("querygate.router")
+    detector = _FallbackDetector()
+    router_logger.addHandler(detector)
+    try:
+        t0 = time.perf_counter()
+        decision = await route_query(q)
+        ms = (time.perf_counter() - t0) * 1000.0
+    finally:
+        router_logger.removeHandler(detector)
+
+    source = "fallback" if detector.fell_back else "model"
     await asyncio.sleep(delay_s)
-    return decision, ms
+    return decision, source, ms
 
 
 async def main() -> None:
@@ -61,38 +78,63 @@ async def main() -> None:
 
     print(f"## Router Evaluation (Model: `{settings.gemini_model}`, timeout=5.0s)\n")
     print("### 1. Casual & Edge-Case Messages (n=20)\n")
-    print("| # | Expected | Actual | Pass | Latency (ms) | Message |")
-    print("|---:|---|---|---|---:|---|")
+    print("| # | Expected | Actual | Source | Pass | Latency (ms) | Message |")
+    print("|---:|---|---|---|---|---:|---|")
 
-    edge_passed = 0
+    edge_total = len(CASUAL_AND_EDGE_CASES)
+    edge_model_total = 0
+    edge_model_correct = 0
+    edge_fallbacks = 0
+
     for idx, (msg, expected) in enumerate(CASUAL_AND_EDGE_CASES, start=1):
-        decision, ms = await _throttled_route(msg)
+        decision, source, ms = await _throttled_route(msg)
         ok = decision.intent == expected
-        if ok:
-            edge_passed += 1
-        print(f"| {idx} | `{expected}` | `{decision.intent}` | {'PASS' if ok else 'FAIL'} | {ms:.0f} | {msg} |")
+        if source == "fallback":
+            edge_fallbacks += 1
+        else:
+            edge_model_total += 1
+            if ok:
+                edge_model_correct += 1
+        print(
+            f"| {idx} | `{expected}` | `{decision.intent}` | `{source}` | "
+            f"{'PASS' if ok else 'FAIL'} | {ms:.0f} | {msg} |"
+        )
 
-    print(f"\n**Edge-case accuracy:** {edge_passed}/{len(CASUAL_AND_EDGE_CASES)}\n")
+    edge_model_acc = (edge_model_correct / edge_model_total) if edge_model_total else 0.0
+    edge_fb_rate = (edge_fallbacks / edge_total) if edge_total else 0.0
+    print(f"\n- **Edge-case model accuracy:** {edge_model_correct}/{edge_model_total} ({edge_model_acc:.2%})")
+    print(f"- **Edge-case fallback rate:** {edge_fallbacks}/{edge_total} ({edge_fb_rate:.2%})\n")
 
     # 2. All answerable questions in evals/dev.json
     dev_data = json.loads((ROOT / "evals" / "dev.json").read_text(encoding="utf-8"))
     answerable = [q for q in dev_data["questions"] if q["answerable"]]
-    dev_passed = 0
-    dev_failures: list[tuple[str, str, str]] = []
+    dev_total = len(answerable)
+    dev_model_total = 0
+    dev_model_correct = 0
+    dev_fallbacks = 0
+    dev_failures: list[tuple[str, str, str, str]] = []
 
-    print(f"### 2. Answerable `evals/dev.json` Routing (n={len(answerable)})\n")
+    print(f"### 2. Answerable `evals/dev.json` Routing (n={dev_total})\n")
     for item in answerable:
-        decision, _ = await _throttled_route(item["question"])
-        if decision.intent == "knowledge":
-            dev_passed += 1
+        decision, source, _ = await _throttled_route(item["question"])
+        ok = decision.intent == "knowledge"
+        if source == "fallback":
+            dev_fallbacks += 1
         else:
-            dev_failures.append((item["id"], decision.intent, item["question"]))
+            dev_model_total += 1
+            if ok:
+                dev_model_correct += 1
+        if not ok:
+            dev_failures.append((item["id"], decision.intent, source, item["question"]))
 
-    print(f"**Answerable routed to `knowledge`:** {dev_passed}/{len(answerable)}")
+    dev_model_acc = (dev_model_correct / dev_model_total) if dev_model_total else 0.0
+    dev_fb_rate = (dev_fallbacks / dev_total) if dev_total else 0.0
+    print(f"- **Answerable model accuracy (`knowledge`):** {dev_model_correct}/{dev_model_total} ({dev_model_acc:.2%})")
+    print(f"- **Answerable fallback rate:** {dev_fallbacks}/{dev_total} ({dev_fb_rate:.2%})")
     if dev_failures:
         print("\nMisrouted `dev.json` items:")
-        for qid, actual, qtext in dev_failures:
-            print(f"- `{qid}` → `{actual}`: {qtext}")
+        for qid, actual, source, qtext in dev_failures:
+            print(f"- `{qid}` → `{actual}` (`{source}`): {qtext}")
 
 
 if __name__ == "__main__":

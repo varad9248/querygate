@@ -106,6 +106,45 @@ def test_citation_verifier_strips_hallucinated_chunk_ids():
     assert all(c.chunk_id in {str(real_id_1), str(real_id_2)} for c in verified)
 
 
+def test_citation_verifier_handles_single_multiple_and_mixed_comma_lists():
+    import uuid
+
+    id1 = uuid.uuid4()
+    id2 = uuid.uuid4()
+    id3 = uuid.uuid4()
+    fake = "deadbeef-0000-0000-0000-000000000000"
+
+    chunks = [
+        RetrievedChunk(
+            chunk_id=cid,
+            document_id=uuid.uuid4(),
+            workspace_id="ws_eng",
+            title=f"Doc {idx}",
+            source_filename=f"doc_{idx}.md",
+            allowed_roles=["public_employee"],
+            chunk_index=0,
+            content=f"Content {idx}",
+            score=1.0,
+        )
+        for idx, cid in enumerate((id1, id2, id3), start=1)
+    ]
+
+    # 1. Single ID
+    v_single, d_single = verify_citations(f"Fact [{id1}].", chunks)
+    assert [c.chunk_id for c in v_single] == [str(id1)]
+    assert d_single == []
+
+    # 2. Several valid IDs in one comma-separated bracket
+    v_multi, d_multi = verify_citations(f"Fact [{id1}, {id3}].", chunks)
+    assert [c.chunk_id for c in v_multi] == [str(id1), str(id3)]
+    assert d_multi == []
+
+    # 3. Mix of valid and invalid IDs in one bracket (drops only invalid)
+    v_mixed, d_mixed = verify_citations(f"Fact [{id1}, {fake}, {id2}, bad_id_99].", chunks)
+    assert [c.chunk_id for c in v_mixed] == [str(id1), str(id2)]
+    assert d_mixed == [fake, "bad_id_99"]
+
+
 @pytest.mark.asyncio
 async def test_low_confidence_query_emits_abstain_notice_without_calling_gemini(client):
     login = await login_as(client, "alice.public@querygate.local")
