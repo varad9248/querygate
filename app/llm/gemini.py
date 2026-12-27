@@ -38,6 +38,7 @@ def _get_client() -> genai.Client:
 async def stream_grounded_answer(
     question: str,
     chunks: list[RetrievedChunk],
+    usage_out: dict[str, int] | None = None,
 ) -> AsyncIterator[str]:
     """Stream grounded answer text deltas from Gemini via the official google-genai SDK."""
     settings = get_settings()
@@ -59,6 +60,14 @@ async def stream_grounded_answer(
         config=config,
     )
     async for event in response_stream:
+        usage = getattr(event, "usage_metadata", None)
+        if usage_out is not None and usage is not None:
+            in_tok = getattr(usage, "prompt_token_count", None)
+            out_tok = getattr(usage, "candidates_token_count", None)
+            if isinstance(in_tok, int):
+                usage_out["tokens_in"] = in_tok
+            if isinstance(out_tok, int):
+                usage_out["tokens_out"] = out_tok
         text = getattr(event, "text", None)
         if text:
             yield text

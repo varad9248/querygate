@@ -1,0 +1,72 @@
+# Architecture Decision Records (ADR) — QueryGate
+
+This document records the core architectural decisions behind **QueryGate** and the concrete tradeoffs observed during implementation and benchmarking.
+
+---
+
+## ADR-001: Official `google-genai` SDK Over Orchestration Frameworks
+
+- **Status:** Accepted
+- **Decision:** Call Gemini directly through the official `google-genai` SDK (`from google import genai`) in [gemini.py](app/llm/gemini.py), reading `GEMINI_MODEL` (`gemini-2.5-flash` by default) from `.env`. Do **not** install `langchain`, `langchain-community`, `llama-index`, `langgraph`, or deprecated `google-generativeai`.
+- **Rationale:**
+  - Full control over SSE event framing, TTFT measurement, token usage capture, and post-stream citation validation.
+  - Smaller dependency surface, faster installs, predictable async behavior with FastAPI.
+  - Zero hidden prompt rewriting or opaque retry loops that could distort eval reproducibility.
+- **Tradeoff:** We maintain small, explicit Python modules for chunking, RRF, citation parsing, and tool proposal instead of using prebuilt chains—about 400 lines of straightforward code with complete testability.
+
+---
+
+## ADR-002: Single PostgreSQL Database (`pgvector` 0.8+ & `tsvector`) Over Dedicated Vector DBs
+
+- **Status:** Accepted
+- **Decision:** Store users, documents, chunks, 384-dim `vector` embeddings, `tsvector` full-text vectors, approvals, tickets, audit logs, and query telemetry in a single PostgreSQL 16 instance with `pgvector` v0.8.0+. Enforce RBAC **inside the SQL `WHERE` clause** (`workspace_id = :workspace_id AND allowed_roles && CAST(:roles AS text[])`) with `SET LOCAL hnsw.iterative_scan = relaxed_order;`.
+- **Rationale:**
+  - Eliminates dual-write consistency bugs between a relational DB and an external vector store (Pinecone/Qdrant/Weaviate/ChromaDB).
+  - SQL pre-filtering prevents RBAC leakage and avoids the classic **post-filtering empty-top-K problem** where a restricted user gets fewer than `K` results because top vectors belonged to forbidden documents.
+  - `pgvector` 0.8.0's `hnsw.iterative_scan = relaxed_order` keeps traversing the HNSW graph until the filtered top-K is satisfied.
+- **Tradeoff:** Requires careful indexing (`idx_chunks_embedding_hnsw`, `idx_chunks_search_vector`, `idx_chunks_allowed_roles`, `idx_chunks_workspace`). On very small tables (<100 rows), PostgreSQL's planner prefers `Seq Scan` / `Bitmap Index Scan`, so our `EXPLAIN` test explicitly sets `enable_seqscan`, `enable_bitmapscan`, and `enable_sort` to `off` to verify the HNSW index scan path.
+
+---
+
+## ADR-003: Local `BAAI/bge-small-en-v1.5` Embeddings & Tokenizer-Capped Chunking (350–400 Tokens)
+
+- **Status:** Accepted
+- **Decision:** Use `BAAI/bge-small-en-v1.5` (384 dims) locally via `fastembed` (ONNX) with its **actual HuggingFace tokenizer** in [chunker.py](app/services/chunker.py). Enforce a target of 360 tokens, overlap of 40 tokens, and a hard maximum of 400 tokens (backed by a PostgreSQL `CHECK (token_count > 0 AND token_count <= 400)` constraint).
+- **Rationale:**
+  - Zero API cost for embeddings and deterministic CI execution on every pull request.
+  - Character-based splitting silently overflows 512-token model limits on dense markdown/code. Counting actual tokens with `add_special_tokens=True` leaves ~112 tokens of headroom for `query + chunk` inside the cross-encoder reranker's 512-token window.
+- **Tradeoff:** Fixed at 384 dimensions across `document_chunks`; switching embedding models requires a shadow column or full re-embedding migration.
+
+---
+
+## ADR-004: Local Cross-Encoder Reranking & Latency Tradeoff
+
+- **Status:** Accepted
+- **Decision:** Fuse top-20 vector and top-20 full-text candidates using deterministic Reciprocal Rank Fusion (`k=60`), then rerank with local `Xenova/ms-marco-MiniLM-L-6-v2` via `fastembed` down to top-5.
+- **Measured Tradeoff (`evals/test.json`, `n=70`, CPU):**
+  - `vector`: Recall@5 `1.0000`, MRR `0.9559`, Avg Latency **`32.0 ms`**
+  - `hybrid`: Recall@5 `0.9804`, MRR `0.9706`, Avg Latency **`32.7 ms`**
+  - `hybrid_rerank`: Recall@5 `1.0000`, MRR **`0.9902`**, Avg Latency **`1500.9 ms`**
+- **Production Optimization Path:** Reranking adds ~1.47s on local CPU because it scores up to 20 `(query, chunk)` pairs sequentially. In production, this latency can be cut dramatically by (a) lowering `candidate_k` from 20 to 10–12, (b) running ONNX with GPU/quantized INT8 inference, or (c) skipping reranking when the top RRF score already exceeds a high-confidence margin.
+
+---
+
+## ADR-005: Strict 5-Component SDUI with Post-Stream Citation Verification
+
+- **Status:** Accepted
+- **Decision:** Validate every SSE event against a versioned Pydantic v2 discriminated union (`schema_version: "1.0"`) containing **exactly five components**: `answer`, `citation_list`, `abstain_notice`, `approval_card`, `error`. Mirror those types in TypeScript (`frontend/src/types/sdui.ts`) with a safe fallback component for unknown types.
+- **Rationale:**
+  - The server sends structured JSON only—never raw HTML or scripts—eliminating XSS from prompt injection.
+  - Because an answer cannot be fully checked before streaming finishes, inline `[chunk_id]` citations are parsed and verified against the user's retrieved top-K chunks **after** streaming completes; any hallucinated IDs are stripped into `dropped_hallucinated_ids` before emitting `citation_list`.
+- **Tradeoff:** Slight UI delay for clickable source chips until the final token arrives, in exchange for guaranteed zero fabricated citation links.
+
+---
+
+## ADR-006: Server-Persisted HITL Approvals with `SELECT ... FOR UPDATE` + Idempotency Constraints
+
+- **Status:** Accepted
+- **Decision:** The LLM / query handler **never** executes mutating tools directly. Detecting explicit ticket-creation intent persists a `PENDING` row in `approval_requests`, logs `APPROVAL_PROPOSED`, and emits an `approval_card`. Execution happens only via `POST /approvals/{id}/confirm` by an authenticated `engineer` or `admin` in the same workspace, protected by `SELECT ... FOR UPDATE` and `UNIQUE (tickets.approval_request_id)`.
+- **Rationale:**
+  - Prevents prompt-injection-driven side effects and enforces defense-in-depth RBAC server-side (`public_employee` and cross-workspace callers are denied with `403` and logged to `audit_logs`).
+  - Double-clicking **Approve** or retrying after a network timeout creates **exactly one** ticket (`idempotent_replay: true`).
+- **Tradeoff:** Adds an extra user confirmation round-trip and three tables (`approval_requests`, `tickets`, `audit_logs`), which is essential for governed enterprise actions.

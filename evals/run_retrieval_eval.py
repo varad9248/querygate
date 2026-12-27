@@ -11,6 +11,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 from pathlib import Path
@@ -89,7 +90,10 @@ async def evaluate_mode(
     }
 
 
-async def main() -> None:
+async def main(
+    min_recall: float | None = None,
+    min_mrr: float | None = None,
+) -> None:
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
@@ -113,8 +117,24 @@ async def main() -> None:
             f"| {r['rbac_leaks']}/{r['rbac_checked']} | {r['avg_latency_ms']:.1f} |"
         )
 
+    final_row = next(r for r in rows if r["mode"] == "hybrid_rerank")
+    if any(r["rbac_leaks"] > 0 for r in rows):
+        raise SystemExit("FAIL: RBAC leakage detected in retrieval eval")
+    if min_recall is not None and final_row["recall_at_5"] < min_recall:
+        raise SystemExit(
+            f"FAIL: hybrid_rerank Recall@5 {final_row['recall_at_5']:.4f} < {min_recall:.4f}"
+        )
+    if min_mrr is not None and final_row["mrr"] < min_mrr:
+        raise SystemExit(
+            f"FAIL: hybrid_rerank MRR {final_row['mrr']:.4f} < {min_mrr:.4f}"
+        )
+
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--min-recall", type=float, default=None)
+    parser.add_argument("--min-mrr", type=float, default=None)
+    args = parser.parse_args()
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-    asyncio.run(main())
+    asyncio.run(main(min_recall=args.min_recall, min_mrr=args.min_mrr))

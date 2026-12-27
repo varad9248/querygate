@@ -1,5 +1,7 @@
 from collections.abc import AsyncIterator
+import inspect
 import logging
+import time
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
@@ -26,6 +28,7 @@ from app.services.approvals import (
     detect_create_ticket_intent,
     propose_create_ticket,
 )
+from app.services.telemetry import record_query_log
 
 logger = logging.getLogger("querygate.query")
 
@@ -46,6 +49,12 @@ async def query_stream(
     settings = get_settings()
 
     async def event_generator() -> AsyncIterator[str]:
+        start_ts = time.perf_counter()
+        ttft_ms: float | None = None
+        top_score: float | None = None
+        abstained = False
+        usage: dict[str, int] = {"tokens_in": 0, "tokens_out": 0}
+
         try:
             chunks, _ = await retrieve(
                 db,
@@ -58,6 +67,7 @@ async def query_stream(
 
             top_score = float(chunks[0].score) if chunks else None
             if not chunks or top_score is None or top_score < settings.abstention_threshold:
+                abstained = True
                 reason = (
                     "No authorized documents matched the query."
                     if not chunks
@@ -74,7 +84,19 @@ async def query_stream(
                 return
 
             full_answer_parts: list[str] = []
-            async for delta in stream_grounded_answer(payload.query, chunks):
+            # Pass usage_out when supported (also unwraps unittest.mock.side_effect)
+            target_fn = getattr(stream_grounded_answer, "side_effect", None)
+            if not callable(target_fn):
+                target_fn = stream_grounded_answer
+            sig = inspect.signature(target_fn)
+            if "usage_out" in sig.parameters:
+                token_stream = stream_grounded_answer(payload.query, chunks, usage_out=usage)
+            else:
+                token_stream = stream_grounded_answer(payload.query, chunks)
+
+            async for delta in token_stream:
+                if ttft_ms is None:
+                    ttft_ms = (time.perf_counter() - start_ts) * 1000.0
                 full_answer_parts.append(delta)
                 yield format_sse_event(AnswerComponent(delta=delta, done=False))
 
@@ -115,6 +137,24 @@ async def query_stream(
                     message=str(exc),
                 )
             )
+        finally:
+            total_ms = (time.perf_counter() - start_ts) * 1000.0
+            try:
+                await record_query_log(
+                    db,
+                    workspace_id=user.workspace_id,
+                    user_id=user.user_id,
+                    query=payload.query,
+                    ttft_ms=ttft_ms,
+                    total_ms=total_ms,
+                    top_rerank_score=top_score,
+                    abstained=abstained,
+                    tokens_in=usage.get("tokens_in", 0),
+                    tokens_out=usage.get("tokens_out", 0),
+                    model_name=settings.gemini_model,
+                )
+            except Exception:
+                logger.exception("Failed to record query telemetry log")
 
     return StreamingResponse(
         event_generator(),
