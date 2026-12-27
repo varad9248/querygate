@@ -20,8 +20,7 @@ from app.db.models import Document
 from app.db.session import get_db
 from app.llm.citations import verify_citations
 from app.llm.gemini import stream_grounded_answer
-from app.llm.rewriter import ChatHistoryTurn
-from app.llm.router import route_query
+from app.llm.rewriter import ChatHistoryTurn, rewrite_query_with_history
 from app.retrieval.search import retrieve
 from app.schemas.auth import CurrentUser
 from app.schemas.sdui import (
@@ -46,6 +45,8 @@ from app.services.telemetry import record_query_log
 logger = logging.getLogger("querygate.query")
 
 router = APIRouter(prefix="/query", tags=["query"])
+
+VALID_FIRST_LINE_TAGS = {"ANSWER", "CHAT", "NOT_FOUND", "TICKET"}
 
 # Entire normalized message must match a standalone greeting or thanks (never partial substring).
 _GREETING_ONLY_RE = re.compile(
@@ -96,8 +97,7 @@ def _is_my_access_query(query: str) -> bool:
     return bool(_MY_ACCESS_RE.fullmatch(normalized))
 
 
-async def _build_my_access_reply(db: AsyncSession, user: CurrentUser) -> str:
-    """Build an exact access summary strictly from verified JWT claims and SQL-filtered documents."""
+async def _get_readable_documents(db: AsyncSession, user: CurrentUser) -> list[tuple[str, str]]:
     stmt = (
         select(Document.title, Document.source_filename)
         .where(
@@ -106,7 +106,12 @@ async def _build_my_access_reply(db: AsyncSession, user: CurrentUser) -> str:
         )
         .order_by(Document.title.asc())
     )
-    rows = (await db.execute(stmt)).all()
+    return [(title, filename) for title, filename in (await db.execute(stmt)).all()]
+
+
+async def _build_my_access_reply(db: AsyncSession, user: CurrentUser) -> str:
+    """Build an exact access summary strictly from verified JWT claims and SQL-filtered documents."""
+    rows = await _get_readable_documents(db, user)
     roles_text = ", ".join(sorted(user.roles))
     lines = [
         f"Workspace: {user.workspace_id}",
@@ -186,6 +191,57 @@ async def _increment_global_daily_llm_count() -> None:
         await client.aclose()
 
 
+def _is_transient_gemini_error(exc: Exception) -> bool:
+    text = str(exc)
+    lowered = text.lower()
+    return (
+        isinstance(exc, asyncio.TimeoutError)
+        or "503" in text
+        or "429" in text
+        or "UNAVAILABLE" in text
+        or "RESOURCE_EXHAUSTED" in text
+        or "quota" in lowered
+        or "timeout" in lowered
+    )
+
+
+def _parse_first_line_tag(first_line: str) -> tuple[str, str]:
+    """Return (tag, remainder_if_not_a_tag). Missing/unknown tags default to ANSWER."""
+    stripped = first_line.strip()
+    upper = stripped.upper()
+    if upper in VALID_FIRST_LINE_TAGS:
+        return upper, ""
+    match = re.match(r"^(ANSWER|CHAT|NOT_FOUND|TICKET)(?:[:\s—-]+(.*))?$", stripped, re.IGNORECASE)
+    if match:
+        return match.group(1).upper(), (match.group(2) or "").strip()
+    return "ANSWER", first_line
+
+
+def _build_token_stream(
+    question: str,
+    chunks: list,
+    usage: dict[str, int],
+    *,
+    readable_titles: list[str],
+    history: list[ChatHistoryTurn],
+    search_query: str,
+) -> AsyncIterator[str]:
+    target_fn = getattr(stream_grounded_answer, "side_effect", None)
+    if not callable(target_fn):
+        target_fn = stream_grounded_answer
+    sig = inspect.signature(target_fn)
+    kwargs = {}
+    if "usage_out" in sig.parameters:
+        kwargs["usage_out"] = usage
+    if "readable_titles" in sig.parameters:
+        kwargs["readable_titles"] = readable_titles
+    if "history" in sig.parameters:
+        kwargs["history"] = history
+    if "search_query" in sig.parameters:
+        kwargs["search_query"] = search_query
+    return stream_grounded_answer(question, chunks, **kwargs)
+
+
 @router.post("/stream")
 async def query_stream(
     request: Request,
@@ -206,6 +262,7 @@ async def query_stream(
         abstained = False
         cache_hit = False
         usage: dict[str, int] = {"tokens_in": 0, "tokens_out": 0}
+        sent_any_text = False
 
         try:
             greeting = _friendly_reply(payload.query, user.workspace_id)
@@ -221,6 +278,7 @@ async def query_stream(
                 for chunk in tokens:
                     if ttft_ms is None:
                         ttft_ms = (time.perf_counter() - start_ts) * 1000.0
+                    sent_any_text = True
                     yield format_sse_event(AnswerComponent(delta=chunk, done=False))
                     await asyncio.sleep(0.025)
                 yield format_sse_event(AnswerComponent(delta="", done=True))
@@ -230,50 +288,28 @@ async def query_stream(
                 yield _sse_status("Reading your verified JWT claims and authorized documents…")
                 access_reply = await _build_my_access_reply(db, user)
                 ttft_ms = (time.perf_counter() - start_ts) * 1000.0
+                sent_any_text = True
                 yield format_sse_event(AnswerComponent(delta=access_reply, done=False))
                 yield format_sse_event(AnswerComponent(delta="", done=True))
                 return
 
-            yield _sse_status("Routing your message…")
-            await _increment_global_daily_llm_count()
-            decision = await route_query(payload.query, payload.history)
-            yield _sse_status(f"Intent: {decision.intent}")
-
-            if decision.intent == "chat":
-                chat_reply = decision.reply.strip() or (
-                    "I help with handbook topics in your workspace. "
-                    "Ask me about your authorized runbooks, policies, or incidents."
+            effective_query = payload.query.strip()
+            if payload.history:
+                yield _sse_status("Rewriting follow-up question using recent conversation context…")
+                await _increment_global_daily_llm_count()
+                rewritten = await rewrite_query_with_history(
+                    effective_query, payload.history, timeout_seconds=5.0
                 )
-                ttft_ms = (time.perf_counter() - start_ts) * 1000.0
-                yield format_sse_event(AnswerComponent(delta=chat_reply, done=False))
-                yield format_sse_event(AnswerComponent(delta="", done=True))
-                return
-
-            if decision.intent == "my_access":
-                yield _sse_status("Reading your verified JWT claims and authorized documents…")
-                access_reply = await _build_my_access_reply(db, user)
-                ttft_ms = (time.perf_counter() - start_ts) * 1000.0
-                yield format_sse_event(AnswerComponent(delta=access_reply, done=False))
-                yield format_sse_event(AnswerComponent(delta="", done=True))
-                return
-
-            # Use rewritten search_query only on multi-turn follow-ups so turn-1 benchmarks stay unchanged
-            if payload.history and decision.search_query.strip():
-                effective_query = decision.search_query.strip()
-                if effective_query.lower() != payload.query.strip().lower():
+                if rewritten and rewritten.lower() != effective_query.lower():
+                    effective_query = rewritten
                     yield _sse_status(f'Standalone search query: "{effective_query}"')
-            else:
-                effective_query = payload.query.strip()
 
-            is_ticket_intent = (
-                decision.intent == "create_ticket"
-                or detect_create_ticket_intent(payload.query)
-            )
+            is_ticket_regex = detect_create_ticket_intent(payload.query)
             # Offload synchronous ONNX embedding so concurrent /health checks do not stall
             query_embedding = (await asyncio.to_thread(embed_texts, [effective_query]))[0]
 
             # Role-scoped Redis semantic cache check (never serves across workspaces/roles or ticket intents)
-            if not is_ticket_intent and settings.semantic_cache_enabled:
+            if not is_ticket_regex and settings.semantic_cache_enabled:
                 cached = await lookup_semantic_cache(
                     workspace_id=user.workspace_id,
                     roles=user.roles,
@@ -282,9 +318,10 @@ async def query_stream(
                 if cached is not None:
                     cache_hit = True
                     yield _sse_status(
-                        f"Semantic cache hit (similarity {cached.similarity:.2f}) — skipping reranker & LLM"
+                        f"Semantic cache hit (similarity {cached.similarity:.2f}) — skipping retrieval & LLM"
                     )
                     ttft_ms = (time.perf_counter() - start_ts) * 1000.0
+                    sent_any_text = True
                     yield format_sse_event(AnswerComponent(delta=cached.answer, done=False))
                     yield format_sse_event(AnswerComponent(delta="", done=True))
                     yield format_sse_event(
@@ -306,67 +343,100 @@ async def query_stream(
                 mode="hybrid_rerank",
                 top_k=payload.top_k,
             )
-
             top_score = float(chunks[0].score) if chunks else None
-            if not chunks or top_score is None or top_score < settings.abstention_threshold:
+            readable_titles = [title for title, _ in await _get_readable_documents(db, user)]
+
+            yield _sse_status(
+                f"Retrieved {len(chunks)} authorized chunks — generating response with {settings.gemini_model}…"
+            )
+
+            # Single generation call with 1 retry on transient 503/429/timeout before any text is sent
+            tag = "ANSWER"
+            body_parts: list[str] = []
+
+            for attempt in range(2):
+                try:
+                    await _increment_global_daily_llm_count()
+                    token_stream = _build_token_stream(
+                        payload.query,
+                        chunks,
+                        usage,
+                        readable_titles=readable_titles,
+                        history=payload.history,
+                        search_query=effective_query,
+                    )
+
+                    header_buffer = ""
+                    tag_resolved = False
+
+                    async for delta in token_stream:
+                        if not tag_resolved:
+                            header_buffer += delta
+                            if "\n" not in header_buffer:
+                                continue
+                            first_line, rest = header_buffer.split("\n", 1)
+                            tag, leftover = _parse_first_line_tag(first_line)
+                            tag_resolved = True
+                            initial_body = f"{leftover}\n{rest}" if leftover else rest
+                            if tag != "NOT_FOUND" and initial_body:
+                                if ttft_ms is None:
+                                    ttft_ms = (time.perf_counter() - start_ts) * 1000.0
+                                body_parts.append(initial_body)
+                                sent_any_text = True
+                                yield format_sse_event(
+                                    AnswerComponent(delta=initial_body, done=False)
+                                )
+                        else:
+                            if tag != "NOT_FOUND":
+                                if ttft_ms is None:
+                                    ttft_ms = (time.perf_counter() - start_ts) * 1000.0
+                                body_parts.append(delta)
+                                sent_any_text = True
+                                yield format_sse_event(AnswerComponent(delta=delta, done=False))
+
+                    # Flush if stream ended without a newline after the first line
+                    if not tag_resolved and header_buffer:
+                        tag, leftover = _parse_first_line_tag(header_buffer)
+                        tag_resolved = True
+                        if tag != "NOT_FOUND" and leftover:
+                            if ttft_ms is None:
+                                ttft_ms = (time.perf_counter() - start_ts) * 1000.0
+                            body_parts.append(leftover)
+                            sent_any_text = True
+                            yield format_sse_event(AnswerComponent(delta=leftover, done=False))
+
+                    break
+                except Exception as exc:
+                    if not sent_any_text and attempt == 0 and _is_transient_gemini_error(exc):
+                        logger.warning("Transient Gemini error on attempt 1; retrying once: %s", type(exc).__name__)
+                        await asyncio.sleep(1.0)
+                        continue
+                    raise
+
+            # Route based on the resolved first-line tag (+ deterministic ticket regex safety net)
+            is_ticket = (tag == "TICKET") or is_ticket_regex
+            if tag == "NOT_FOUND" and not is_ticket_regex:
                 abstained = True
-                yield _sse_status("Low confidence in accessible documents — abstaining safely")
-                reason = (
-                    "No authorized documents matched the query."
-                    if not chunks
-                    else f"Top reranker score ({top_score:.4f}) is below abstention threshold ({settings.abstention_threshold:.4f})."
-                )
+                yield _sse_status("No grounded answer found in your accessible documents")
                 yield format_sse_event(
                     AbstainNoticeComponent(
                         message="I don't know based on the documents you have access to.",
-                        reason=reason,
+                        reason="Model determined the retrieved context does not answer this question.",
                         top_score=round(top_score, 4) if top_score is not None else None,
                         threshold=settings.abstention_threshold,
                     )
                 )
                 return
 
-            yield _sse_status(
-                f"Reranked top {len(chunks)} authorized chunks — confidence check passed"
-            )
-            yield _sse_status(f"Generating grounded answer with {settings.gemini_model}…")
-            await _increment_global_daily_llm_count()
-
-            full_answer_parts: list[str] = []
-            # Pass usage_out when supported (also unwraps unittest.mock.side_effect)
-            target_fn = getattr(stream_grounded_answer, "side_effect", None)
-            if not callable(target_fn):
-                target_fn = stream_grounded_answer
-            sig = inspect.signature(target_fn)
-            if "usage_out" in sig.parameters:
-                token_stream = stream_grounded_answer(
-                    effective_query, chunks, usage_out=usage
-                )
-            else:
-                token_stream = stream_grounded_answer(effective_query, chunks)
-
-            async for delta in token_stream:
-                if ttft_ms is None:
-                    ttft_ms = (time.perf_counter() - start_ts) * 1000.0
-                full_answer_parts.append(delta)
-                yield format_sse_event(AnswerComponent(delta=delta, done=False))
-
-            yield format_sse_event(AnswerComponent(delta="", done=True))
-            yield _sse_status("Verifying inline citations against retrieved sources…")
-
-            full_answer = "".join(full_answer_parts)
-            verified_citations, dropped_ids = verify_citations(full_answer, chunks)
-            yield format_sse_event(
-                CitationListComponent(
-                    citations=verified_citations,
-                    dropped_hallucinated_ids=dropped_ids,
-                )
-            )
-
-            # Governed action proposal: NEVER execute mutating tools directly
-            if is_ticket_intent:
-                yield _sse_status("Detected ticket request — creating pending approval card…")
-                ticket_payload = build_ticket_payload(payload.query, verified_citations)
+            if is_ticket:
+                if not body_parts:
+                    msg = "Creating a ticket requires your approval — please review the card below."
+                    sent_any_text = True
+                    yield format_sse_event(AnswerComponent(delta=msg, done=False))
+                    body_parts.append(msg)
+                yield format_sse_event(AnswerComponent(delta="", done=True))
+                yield _sse_status("Ticket request detected — creating pending approval card…")
+                ticket_payload = build_ticket_payload(payload.query, [])
                 approval = await propose_create_ticket(
                     db,
                     user=user,
@@ -382,7 +452,30 @@ async def query_stream(
                         status="PENDING",
                     )
                 )
-            elif settings.semantic_cache_enabled and full_answer.strip():
+                return
+
+            if tag == "CHAT":
+                yield format_sse_event(AnswerComponent(delta="", done=True))
+                return
+
+            # ANSWER: emit done frame, verify citations, cache only if >=1 verified & 0 dropped
+            yield format_sse_event(AnswerComponent(delta="", done=True))
+            yield _sse_status("Verifying inline citations against retrieved sources…")
+            full_answer = "".join(body_parts)
+            verified_citations, dropped_ids = verify_citations(full_answer, chunks)
+            yield format_sse_event(
+                CitationListComponent(
+                    citations=verified_citations,
+                    dropped_hallucinated_ids=dropped_ids,
+                )
+            )
+
+            if (
+                settings.semantic_cache_enabled
+                and full_answer.strip()
+                and len(verified_citations) >= 1
+                and len(dropped_ids) == 0
+            ):
                 try:
                     await store_semantic_cache(
                         workspace_id=user.workspace_id,
@@ -396,8 +489,7 @@ async def query_stream(
                     logger.exception("Failed to write semantic cache entry")
         except Exception as exc:
             logger.exception("Error during /query/stream")
-            err_text = str(exc)
-            if "429" in err_text or "RESOURCE_EXHAUSTED" in err_text or "quota" in err_text.lower():
+            if _is_transient_gemini_error(exc):
                 yield format_sse_event(
                     ErrorComponent(
                         code="rate_limited",

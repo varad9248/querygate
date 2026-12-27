@@ -50,6 +50,11 @@ async def ingest_file(
     user: CurrentUser = Depends(require_roles("admin")),
 ) -> IngestResponse:
     settings = get_settings()
+    if not settings.uploads_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Document uploads are disabled in production.",
+        )
     target_workspace = workspace_id or user.workspace_id
     enforce_workspace_access(target_workspace, user)
 
@@ -101,6 +106,11 @@ async def ingest_text(
     user: CurrentUser = Depends(require_roles("admin")),
 ) -> IngestResponse:
     settings = get_settings()
+    if not settings.uploads_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Document uploads are disabled in production.",
+        )
     if len(payload.content.encode("utf-8")) > settings.max_upload_bytes:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,

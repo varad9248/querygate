@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -8,6 +9,24 @@ class Settings(BaseSettings):
     env: str = "development"
     database_url: str = "postgresql+psycopg://querygate:querygate@localhost:5432/querygate"
     redis_url: str = "redis://localhost:6379/0"
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        if isinstance(value, str):
+            if value.startswith("postgres://"):
+                return "postgresql+psycopg://" + value[len("postgres://") :]
+            if value.startswith("postgresql://") and "+psycopg" not in value:
+                return "postgresql+psycopg://" + value[len("postgresql://") :]
+        return value
+
+    @property
+    def is_production(self) -> bool:
+        return self.env.strip().lower() == "production"
+
+    @property
+    def uploads_enabled(self) -> bool:
+        return not self.is_production
     ingest_queue_key: str = "querygate:ingest:queue"
 
     jwt_secret: str = "dev-insecure-secret-change-in-production-32chars"

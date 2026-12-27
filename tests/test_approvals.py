@@ -7,7 +7,6 @@ from sqlalchemy import func, select
 
 from app.core.config import get_settings
 from app.db.models import ApprovalRequest, AuditLog, Ticket
-from app.llm.router import RouteDecision
 from tests.conftest import auth_headers, login_as
 
 
@@ -30,16 +29,10 @@ async def test_ticket_proposal_creates_pending_approval_with_zero_tickets(client
     headers = auth_headers(login["access_token"])
 
     async def _fake_stream(question, chunks):
-        yield f"Rollback uses kubectl rollout undo [{chunks[0].chunk_id}]."
+        yield "TICKET\nCreating a ticket requires your approval — please review the card below."
 
-    settings = get_settings()
     ticket_q = "Please create a high priority ticket to review deployment rollback steps"
-    with patch.object(settings, "abstention_threshold", -99.0), patch(
-        "app.api.query.route_query",
-        new=AsyncMock(return_value=RouteDecision(intent="create_ticket", search_query=ticket_q, reply="")),
-    ), patch(
-        "app.api.query.stream_grounded_answer", side_effect=_fake_stream
-    ):
+    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_stream):
         resp = await client.post(
             "/query/stream",
             headers=headers,

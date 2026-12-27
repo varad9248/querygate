@@ -5,7 +5,6 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from app.api.query import _friendly_reply, _is_my_access_query
-from app.llm.router import RouteDecision
 from tests.conftest import auth_headers, login_as
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,16 +32,12 @@ async def test_greeting_prefixed_question_reaches_retrieval(client):
     login = await login_as(client, "bob.eng@querygate.local")
     headers = auth_headers(login["access_token"])
 
-    with patch(
-        "app.api.query.route_query",
-        new=AsyncMock(
-            return_value=RouteDecision(
-                intent="knowledge",
-                search_query="Hey, how do I roll back?",
-                reply="",
-            )
-        ),
-    ), patch("app.api.query.retrieve", new=AsyncMock(return_value=([], 1.0))) as mock_retrieve:
+    async def _fake_stream(question, chunks):
+        yield "NOT_FOUND\n"
+
+    with patch("app.api.query.retrieve", new=AsyncMock(return_value=([], 1.0))) as mock_retrieve, patch(
+        "app.api.query.stream_grounded_answer", side_effect=_fake_stream
+    ):
         resp = await client.post(
             "/query/stream",
             headers=headers,
@@ -57,16 +52,12 @@ async def test_roles_during_incident_question_reaches_retrieval(client):
     login = await login_as(client, "bob.eng@querygate.local")
     headers = auth_headers(login["access_token"])
 
-    with patch(
-        "app.api.query.route_query",
-        new=AsyncMock(
-            return_value=RouteDecision(
-                intent="knowledge",
-                search_query="What are the roles during an incident?",
-                reply="",
-            )
-        ),
-    ), patch("app.api.query.retrieve", new=AsyncMock(return_value=([], 1.0))) as mock_retrieve:
+    async def _fake_stream(question, chunks):
+        yield "NOT_FOUND\n"
+
+    with patch("app.api.query.retrieve", new=AsyncMock(return_value=([], 1.0))) as mock_retrieve, patch(
+        "app.api.query.stream_grounded_answer", side_effect=_fake_stream
+    ):
         resp = await client.post(
             "/query/stream",
             headers=headers,
@@ -93,10 +84,9 @@ async def test_my_access_reply_lists_only_authorized_documents(client):
     pub_login = await login_as(client, "alice.public@querygate.local")
     headers = auth_headers(pub_login["access_token"])
 
-    with patch(
-        "app.api.query.route_query",
-        new=AsyncMock(return_value=RouteDecision(intent="my_access", search_query="", reply="")),
-    ), patch("app.api.query.stream_grounded_answer") as mock_llm:
+    with patch("app.api.query.stream_grounded_answer") as mock_llm, patch(
+        "app.api.query.retrieve"
+    ) as mock_retrieve:
         resp = await client.post(
             "/query/stream",
             headers=headers,
@@ -104,6 +94,7 @@ async def test_my_access_reply_lists_only_authorized_documents(client):
         )
         assert resp.status_code == 200
         mock_llm.assert_not_called()
+        mock_retrieve.assert_not_called()
 
     answer = _parse_answer_text(resp.text)
     assert "Workspace: ws_eng" in answer
@@ -142,11 +133,11 @@ def test_my_access_matcher_covers_accesslist_and_first_person_variants(query):
 
 
 @pytest.mark.asyncio
-async def test_accesslist_uses_instant_shortcut_without_router_or_llm(client):
+async def test_accesslist_uses_instant_shortcut_without_retrieval_or_llm(client):
     pub_login = await login_as(client, "alice.public@querygate.local")
     headers = auth_headers(pub_login["access_token"])
 
-    with patch("app.api.query.route_query") as mock_route, patch(
+    with patch("app.api.query.retrieve") as mock_retrieve, patch(
         "app.api.query.stream_grounded_answer"
     ) as mock_llm:
         resp = await client.post(
@@ -155,7 +146,7 @@ async def test_accesslist_uses_instant_shortcut_without_router_or_llm(client):
             json={"query": "what is my accesslist"},
         )
         assert resp.status_code == 200
-        mock_route.assert_not_called()
+        mock_retrieve.assert_not_called()
         mock_llm.assert_not_called()
 
     answer = _parse_answer_text(resp.text)

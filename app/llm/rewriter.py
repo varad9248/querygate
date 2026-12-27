@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Literal
 
@@ -12,6 +13,8 @@ from pydantic import BaseModel, Field
 from app.core.config import get_settings
 
 logger = logging.getLogger("querygate.rewriter")
+
+REWRITE_TIMEOUT_SECONDS = 5.0
 
 REWRITE_SYSTEM_INSTRUCTION = (
     "You rewrite a user's follow-up question into a single standalone, self-contained "
@@ -43,8 +46,9 @@ def _format_history(history: list[ChatHistoryTurn], max_turns: int = 4) -> str:
 async def rewrite_query_with_history(
     query: str,
     history: list[ChatHistoryTurn],
+    timeout_seconds: float = REWRITE_TIMEOUT_SECONDS,
 ) -> str:
-    """Rewrite a follow-up query into a standalone search query using Gemini."""
+    """Rewrite a follow-up query into a standalone search query using Gemini (5s timeout)."""
     if not history:
         return query.strip()
 
@@ -60,18 +64,21 @@ async def rewrite_query_with_history(
     )
 
     try:
-        response = await client.aio.models.generate_content(
+        coro = client.aio.models.generate_content(
             model=settings.gemini_model,
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=REWRITE_SYSTEM_INSTRUCTION,
-                temperature=0.0,
             ),
         )
+        response = await asyncio.wait_for(coro, timeout=timeout_seconds)
         rewritten = (getattr(response, "text", None) or "").strip().strip('"').strip("'")
         if not rewritten or len(rewritten) > 400:
             return query.strip()
         return rewritten
+    except asyncio.TimeoutError:
+        logger.warning("Query rewrite timed out after %.1fs; falling back to original query", timeout_seconds)
+        return query.strip()
     except Exception:
         logger.exception("Query rewrite failed; falling back to original query")
         return query.strip()

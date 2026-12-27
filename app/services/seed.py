@@ -3,9 +3,11 @@ import json
 import os
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 from sqlalchemy import select
 
+from app.core.config import get_settings
 from app.core.security import hash_password
 from app.db.migrate import run_migrations
 from app.db.models import User
@@ -14,14 +16,24 @@ from app.services.ingestion import ingest_document
 
 CORPUS_DIR = Path(__file__).resolve().parents[2] / "data" / "corpus"
 
+
+def _is_localhost_db(database_url: str) -> bool:
+    parsed = urlparse(database_url)
+    host = (parsed.hostname or "").strip().lower()
+    return host in {"localhost", "127.0.0.1", "::1"}
+
+
 def _admin_password() -> str:
     env = os.environ.get("ENV", "development").strip().lower()
+    db_url = os.environ.get("DATABASE_URL") or get_settings().database_url
+    is_local = _is_localhost_db(db_url)
     pw = os.environ.get("SEED_ADMIN_PASSWORD", "").strip()
-    if env == "production" and (
+    if (env == "production" or not is_local) and (
         not pw or pw in {"password123", "change-me-admin-password"} or len(pw) < 12
     ):
         raise RuntimeError(
-            "SECURITY: SEED_ADMIN_PASSWORD must be set to a strong password (>= 12 chars) in production."
+            "SECURITY: SEED_ADMIN_PASSWORD must be set to a strong password (>= 12 chars) "
+            "in production or when DATABASE_URL is non-localhost."
         )
     return pw or "password123"
 
@@ -77,6 +89,9 @@ async def seed_users() -> None:
                         roles=spec["roles"],
                     )
                 )
+            elif "admin" in spec["roles"] and os.environ.get("SEED_ADMIN_PASSWORD", "").strip():
+                # Keep existing admin password synced with SEED_ADMIN_PASSWORD
+                existing.hashed_password = hash_password(spec["password"])
         await session.commit()
 
 

@@ -68,8 +68,22 @@ export function App() {
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [opsOpen, setOpsOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadsEnabled, setUploadsEnabled] = useState(true);
   const threadRef = useRef<HTMLElement | null>(null);
   const shouldAutoScrollRef = useRef(true);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/health`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && typeof data.uploads_enabled === "boolean") {
+          setUploadsEnabled(data.uploads_enabled);
+        }
+      })
+      .catch(() => {
+        // Keep default on network error during initial boot
+      });
+  }, []);
 
   function scrollToBottom(behavior: ScrollBehavior = "smooth") {
     const el = threadRef.current;
@@ -129,14 +143,21 @@ export function App() {
 
     const question = query.trim();
     const turnId = `turn-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    // Send up to last 4 completed turns for contextual multi-turn query rewriting
+    // Send at most the last 3 completed turns (6 messages) to match API max_length=6.
+    // Include abstained turns using "(no answer found)" so follow-ups keep earlier context.
     const history = turns
-      .filter((t) => !t.streaming && t.answer.trim())
-      .slice(-4)
-      .flatMap((t) => [
-        { role: "user" as const, content: t.question },
-        { role: "assistant" as const, content: t.answer.slice(0, 600) },
-      ]);
+      .filter((t) => !t.streaming)
+      .slice(-3)
+      .flatMap((t) => {
+        const hasAbstain = t.components.some((c) => c.type === "abstain_notice");
+        const assistantText = (
+          t.answer.trim() || (hasAbstain ? "(no answer found)" : "(no answer found)")
+        ).slice(0, 600);
+        return [
+          { role: "user" as const, content: t.question.slice(0, 600) },
+          { role: "assistant" as const, content: assistantText },
+        ];
+      });
 
     setQuery("");
     setStreaming(true);
@@ -263,13 +284,15 @@ export function App() {
         <h1>QueryGate</h1>
         {auth ? (
           <div className="header-actions">
-            <button
-              type="button"
-              className="btn-secondary btn-sm"
-              onClick={() => setUploadOpen(true)}
-            >
-              Upload Doc
-            </button>
+            {uploadsEnabled && (
+              <button
+                type="button"
+                className="btn-secondary btn-sm"
+                onClick={() => setUploadOpen(true)}
+              >
+                Upload Doc
+              </button>
+            )}
             <button
               type="button"
               className="btn-secondary btn-sm"
@@ -462,13 +485,15 @@ export function App() {
             apiBase={API_BASE}
             authToken={auth.access_token}
           />
-          <UploadDocModal
-            open={uploadOpen}
-            onClose={() => setUploadOpen(false)}
-            apiBase={API_BASE}
-            authToken={auth.access_token}
-            workspaceId={auth.workspace_id}
-          />
+          {uploadsEnabled && (
+            <UploadDocModal
+              open={uploadOpen}
+              onClose={() => setUploadOpen(false)}
+              apiBase={API_BASE}
+              authToken={auth.access_token}
+              workspaceId={auth.workspace_id}
+            />
+          )}
         </>
       )}
     </div>

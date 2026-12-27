@@ -75,8 +75,12 @@ def create_app() -> FastAPI:
     )
 
     @app.get("/health", tags=["health"])
-    async def health() -> dict[str, str]:
-        return {"status": "ok", "phase": "5-proof"}
+    async def health() -> dict[str, object]:
+        return {
+            "status": "ok",
+            "phase": "5-proof",
+            "uploads_enabled": get_settings().uploads_enabled,
+        }
 
     app.include_router(auth_router)
     app.include_router(documents_router)

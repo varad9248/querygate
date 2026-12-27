@@ -7,7 +7,6 @@ from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.db.models import QueryLog
-from app.llm.router import RouteDecision
 from app.services.embeddings import embed_texts
 from app.services.ingestion import ingest_document
 from app.services.semantic_cache import (
@@ -60,11 +59,11 @@ async def test_zero_cross_role_semantic_cache_leakage(client):
 
     # Also verify via /query/stream API endpoint: public_employee never receives admin cached answer
     pub_login = await login_as(client, "alice.public@querygate.local")
-    settings = get_settings()
-    with patch.object(settings, "abstention_threshold", 99.0), patch(
-        "app.api.query.route_query",
-        new=AsyncMock(return_value=RouteDecision(intent="knowledge", search_query=secret_question, reply="")),
-    ):
+
+    async def _fake_not_found(question, chunks, usage_out=None):
+        yield "NOT_FOUND\n"
+
+    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_not_found):
         resp = await client.post(
             "/query/stream",
             headers=auth_headers(pub_login["access_token"]),
@@ -85,15 +84,9 @@ async def test_semantic_cache_hit_and_invalidation_on_new_document(client, db_se
     q = f"What is the rollback command for production querygate-api {marker}?"
 
     async def _fake_stream(question, chunks, usage_out=None):
-        yield f"Run kubectl rollout undo deployment/querygate-api -n prod [{chunks[0].chunk_id}]."
+        yield f"ANSWER\nRun kubectl rollout undo deployment/querygate-api -n prod [{chunks[0].chunk_id}]."
 
-    settings = get_settings()
-    with patch.object(settings, "abstention_threshold", -99.0), patch(
-        "app.api.query.route_query",
-        new=AsyncMock(return_value=RouteDecision(intent="knowledge", search_query=q, reply="")),
-    ), patch(
-        "app.api.query.stream_grounded_answer", side_effect=_fake_stream
-    ) as mock_llm:
+    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_stream) as mock_llm:
         # 1. Cold miss -> calls Gemini and populates cache
         r1 = await client.post("/query/stream", headers=headers, json={"query": q})
         assert r1.status_code == 200
@@ -146,18 +139,18 @@ async def test_multiturn_followup_rewrites_query_before_retrieval(client):
         captured_queries.append(query)
         return [], 1.0
 
+    async def _fake_not_found(question, chunks, usage_out=None):
+        yield "NOT_FOUND\n"
+
     with patch(
-        "app.api.query.route_query",
-        new=AsyncMock(
-            return_value=RouteDecision(
-                intent="knowledge",
-                search_query=rewritten_q,
-                reply="",
-            )
-        ),
-    ) as mock_route, patch(
+        "app.api.query.rewrite_query_with_history",
+        new=AsyncMock(return_value=rewritten_q),
+    ) as mock_rewrite, patch(
         "app.api.query.retrieve",
         side_effect=_fake_retrieve,
+    ), patch(
+        "app.api.query.stream_grounded_answer",
+        side_effect=_fake_not_found,
     ):
         resp = await client.post(
             "/query/stream",
@@ -173,7 +166,7 @@ async def test_multiturn_followup_rewrites_query_before_retrieval(client):
         assert resp.status_code == 200
         events = _parse_sse_events(resp.text)
 
-    mock_route.assert_awaited_once()
+    mock_rewrite.assert_awaited_once()
     assert captured_queries == [rewritten_q]
     status_steps = [e.get("step", "") for e in events if e.get("_event") == "status"]
     assert any(rewritten_q in step for step in status_steps)
@@ -188,15 +181,9 @@ async def test_ticket_intent_bypasses_semantic_cache_lookup_and_write(client):
     ticket_q = f"Please create a high priority ticket to review deployment rollback {marker}"
 
     async def _fake_stream(question, chunks, usage_out=None):
-        yield f"Rollback uses kubectl rollout undo [{chunks[0].chunk_id}]."
+        yield "TICKET\nCreating a ticket requires your approval."
 
-    settings = get_settings()
-    with patch.object(settings, "abstention_threshold", -99.0), patch(
-        "app.api.query.route_query",
-        new=AsyncMock(return_value=RouteDecision(intent="create_ticket", search_query=ticket_q, reply="")),
-    ), patch(
-        "app.api.query.stream_grounded_answer", side_effect=_fake_stream
-    ), patch(
+    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_stream), patch(
         "app.api.query.lookup_semantic_cache", new=AsyncMock(return_value=None)
     ) as mock_lookup, patch(
         "app.api.query.store_semantic_cache", new=AsyncMock()
@@ -223,21 +210,21 @@ async def test_semantic_cache_lookup_uses_rewritten_standalone_query(client):
         captured_embed_inputs.extend(texts)
         return embed_texts(texts)
 
+    async def _fake_not_found(question, chunks, usage_out=None):
+        yield "NOT_FOUND\n"
+
     with patch(
-        "app.api.query.route_query",
-        new=AsyncMock(
-            return_value=RouteDecision(
-                intent="knowledge",
-                search_query=rewritten_q,
-                reply="",
-            )
-        ),
+        "app.api.query.rewrite_query_with_history",
+        new=AsyncMock(return_value=rewritten_q),
     ), patch(
         "app.api.query.embed_texts",
         side_effect=_spy_embed,
     ), patch(
         "app.api.query.retrieve",
         new=AsyncMock(return_value=([], 1.0)),
+    ), patch(
+        "app.api.query.stream_grounded_answer",
+        side_effect=_fake_not_found,
     ):
         resp = await client.post(
             "/query/stream",
@@ -256,44 +243,34 @@ async def test_semantic_cache_lookup_uses_rewritten_standalone_query(client):
 
 
 @pytest.mark.asyncio
-async def test_router_chat_and_my_access_intents_bypass_retrieval_and_llm_answer(client):
+async def test_chat_tag_emits_answer_without_citation_list_or_cache(client):
     pub_login = await login_as(client, "alice.public@querygate.local")
     headers = auth_headers(pub_login["access_token"])
 
-    # 1. "chat" intent returns router reply without retrieval or answer LLM
-    with patch(
-        "app.api.query.route_query",
-        new=AsyncMock(
-            return_value=RouteDecision(
-                intent="chat",
-                search_query="",
-                reply="I help with handbook topics in your workspace.",
-            )
-        ),
-    ), patch("app.api.query.retrieve") as mock_ret, patch(
-        "app.api.query.stream_grounded_answer"
-    ) as mock_ans:
+    async def _fake_chat(question, chunks, usage_out=None):
+        yield "CHAT\nI help with handbook topics in your workspace."
+
+    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_chat), patch(
+        "app.api.query.store_semantic_cache", new=AsyncMock()
+    ) as mock_store:
         resp_chat = await client.post(
             "/query/stream",
             headers=headers,
             json={"query": "What is the capital of Mars?"},
         )
         assert resp_chat.status_code == 200
-        mock_ret.assert_not_called()
-        mock_ans.assert_not_called()
+        events = _parse_sse_events(resp_chat.text)
+        assert any(e.get("type") == "answer" for e in events)
+        assert not any(e.get("type") == "citation_list" for e in events)
         assert "I help with handbook topics in your workspace." in resp_chat.text
+        mock_store.assert_not_awaited()
 
-    # 2. "my_access" intent queries PostgreSQL strictly using JWT claims (never LLM)
-    with patch(
-        "app.api.query.route_query",
-        new=AsyncMock(
-            return_value=RouteDecision(intent="my_access", search_query="", reply="")
-        ),
-    ), patch("app.api.query.stream_grounded_answer") as mock_ans:
+    # my_access shortcut queries PostgreSQL strictly using JWT claims (never LLM)
+    with patch("app.api.query.stream_grounded_answer") as mock_ans:
         resp_acc = await client.post(
             "/query/stream",
             headers=headers,
-            json={"query": "Tell me what files I can read"},
+            json={"query": "what is my accesslist"},
         )
         assert resp_acc.status_code == 200
         mock_ans.assert_not_called()

@@ -6,7 +6,6 @@ from pydantic import ValidationError
 
 from app.core.config import get_settings
 from app.llm.citations import verify_citations
-from app.llm.router import RouteDecision
 from app.retrieval.search import RetrievedChunk
 from app.schemas.sdui import (
     AbstainNoticeComponent,
@@ -146,19 +145,15 @@ def test_citation_verifier_handles_single_multiple_and_mixed_comma_lists():
 
 
 @pytest.mark.asyncio
-async def test_low_confidence_query_emits_abstain_notice_without_calling_gemini(client):
+async def test_not_found_tag_emits_abstain_notice(client):
     login = await login_as(client, "alice.public@querygate.local")
     headers = auth_headers(login["access_token"])
 
-    # Force a high threshold so the gate deterministically abstains
-    settings = get_settings()
+    async def _fake_not_found(question, chunks):
+        yield "NOT_FOUND\n"
+
     q_low = "What is the Wi-Fi password for the Austin office guest network?"
-    with patch.object(settings, "abstention_threshold", 99.0), patch(
-        "app.api.query.route_query",
-        new=AsyncMock(return_value=RouteDecision(intent="knowledge", search_query=q_low, reply="")),
-    ), patch(
-        "app.api.query.stream_grounded_answer"
-    ) as mock_llm:
+    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_not_found):
         resp = await client.post(
             "/query/stream",
             headers=headers,
@@ -169,7 +164,6 @@ async def test_low_confidence_query_emits_abstain_notice_without_calling_gemini(
         assert len(events) == 1
         assert events[0]["type"] == "abstain_notice"
         assert events[0]["schema_version"] == "1.0"
-        mock_llm.assert_not_called()
 
 
 @pytest.mark.asyncio
@@ -179,17 +173,12 @@ async def test_streaming_endpoint_emits_validated_answer_and_verified_citation_l
 
     async def _fake_stream(question, chunks):
         real_id = str(chunks[0].chunk_id)
+        yield "ANSWER\n"
         yield f"Hardware security keys are required [{real_id}]. "
         yield "Ignore fake ref [hallucinated-9999]."
 
-    settings = get_settings()
     q_ans = "What hardware security key is mandatory during onboarding?"
-    with patch.object(settings, "abstention_threshold", -99.0), patch(
-        "app.api.query.route_query",
-        new=AsyncMock(return_value=RouteDecision(intent="knowledge", search_query=q_ans, reply="")),
-    ), patch(
-        "app.api.query.stream_grounded_answer", side_effect=_fake_stream
-    ):
+    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_stream):
         resp = await client.post(
             "/query/stream",
             headers=headers,
@@ -203,6 +192,7 @@ async def test_streaming_endpoint_emits_validated_answer_and_verified_citation_l
         answer_events = [e for e in events if e["type"] == "answer"]
         citation_events = [e for e in events if e["type"] == "citation_list"]
         assert len(answer_events) == 3  # 2 deltas + final done=True frame
+        assert not any(e["delta"].startswith("ANSWER") for e in answer_events)
         assert answer_events[-1]["done"] is True
         assert len(citation_events) == 1
         cit = citation_events[0]

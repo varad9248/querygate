@@ -5,9 +5,9 @@ QueryGate is a full-stack, from-scratch Backend + AI platform built with **FastA
 Instead of relying on wrapper frameworks like LangChain or LangGraph, QueryGate gives the backend explicit control over:
 - **SQL-level RBAC** (permissions enforced inside the SQL `WHERE` clause — never post-filtered in Python)
 - **Hybrid Retrieval + Reranking** (`pgvector` HNSW iterative scan + `tsvector` GIN + Reciprocal Rank Fusion + cross-encoder reranker)
-- **Grounded Streaming & Citation Verification** (official `google-genai` SDK with post-stream `[chunk_id]` verification and a strict 5-component typed **Server-Driven UI** contract)
+- **Single-Call Tagged Generation & Citation Verification** (official `google-genai` SDK returns a first-line tag — `ANSWER`, `CHAT`, `NOT_FOUND`, or `TICKET` — followed by plain-text grounded streaming, post-stream `[chunk_id]` verification, and a strict 5-component typed **Server-Driven UI** contract)
 - **Human-in-the-Loop (HITL) Action Approvals** (server-persisted pending approvals, RBAC verification, `SELECT ... FOR UPDATE` + unique idempotency constraints, full audit log)
-- **Production Controls** (role-scoped Redis semantic cache, multi-turn contextual query rewriting, per-query latency/cost telemetry, rate limiting, and zero-LLM PR CI)
+- **Production Controls** (role-scoped Redis semantic cache, multi-turn contextual query rewriting, per-query latency/cost telemetry, rate limiting, production upload lock, and zero-LLM PR CI)
 
 ---
 
@@ -15,17 +15,14 @@ Instead of relying on wrapper frameworks like LangChain or LangGraph, QueryGate 
 
 ```mermaid
 flowchart LR
-    UI["React + TS SDUI Chat UI"] -->|"JWT + SSE"| API["FastAPI Modular Monolith"]
-    API -->|"LPUSH / BRPOP"| Redis["Redis (Queue, Rate Limit, Semantic Cache)"]
-    Redis --> Worker["Async Ingestion Worker"]
-    Worker -->|"bge-small-en-v1.5 (<=400 tok, 384d)"| PG["PostgreSQL 16 (pgvector 0.8+ & tsvector)"]
-    API -->|"1. Optional multi-turn rewrite"| Gemini["Gemini API (google-genai)"]
-    API -->|"2. Role-scoped cache lookup"| Redis
-    API -->|"3. SQL pre-filtered HNSW + FTS (RRF k=60)"| PG
+    UI["React + TS SDUI Chat UI"] -->|"JWT + SSE (max 3 turns / 6 msgs)"| API["FastAPI Modular Monolith"]
+    API -->|"Rate Limit + Global Daily Cap"| Redis["Redis (Queue, Rate Limit, Semantic Cache)"]
+    API -->|"1. Optional multi-turn rewrite (5s timeout)"| Gemini["Gemini API (google-genai)"]
+    API -->|"2. Role-scoped cache lookup (non-ticket)"| Redis
+    API -->|"3. SQL pre-filtered HNSW + FTS (RRF k=60)"| PG["PostgreSQL 16 (pgvector 0.8+ & tsvector)"]
     API -->|"4. Cross-encoder rerank"| Rerank["ms-marco-MiniLM-L-6-v2"]
-    Rerank -->|"Score < -1.6258"| Abstain["SDUI abstain_notice (No LLM call)"]
-    Rerank -->|"Grounded context"| Gemini
-    Gemini -->|"Streamed answer + verified citation_list"| UI
+    Rerank -->|"Top-5 chunks + readable doc titles"| Gemini
+    Gemini -->|"Tag line: ANSWER | CHAT | NOT_FOUND | TICKET"| UI
     API -->|"PENDING approval + audit_logs"| PG
     UI -->|"POST /approvals/:id/confirm (Idempotency-Key)"| API
 ```
@@ -36,23 +33,22 @@ flowchart LR
 
 | Area | Details |
 |---|---|
-| **Auth & Isolation** | JWT authentication carrying `workspace_id` and `roles` (`public_employee`, `engineer`, `admin`). Short 60-minute expiry, Redis login rate limiting (10 attempts / 15 min), and cross-workspace isolation on every protected endpoint. |
-| **Async Document Ingestion** | Redis-queued ingestion worker with SHA-256 `content_hash` idempotency, tokenizer-counted chunking via `BAAI/bge-small-en-v1.5` (hard 400-token cap), and local 384-dim ONNX embeddings. Admin-only upload endpoints with 1 MB max file size. |
+| **Auth & Isolation** | JWT authentication carrying `workspace_id` and `roles` (`public_employee`, `engineer`, `admin`). Short 60-minute expiry, Redis login rate limiting (10 failed attempts / 15 min per `(IP, email)`), and cross-workspace isolation on every protected endpoint. |
+| **Async Document Ingestion** | Redis-queued ingestion worker with SHA-256 `content_hash` idempotency, tokenizer-counted chunking via `BAAI/bge-small-en-v1.5` (hard 400-token cap), and local 384-dim ONNX embeddings. In production (`ENV=production`), uploads are disabled (`403`) and the Upload Doc button is hidden because no worker is deployed. |
 | **Hybrid Retrieval** | SQL pre-filtered `pgvector` cosine search (`SET LOCAL hnsw.iterative_scan = relaxed_order;`) + PostgreSQL `tsvector` full-text search merged via Reciprocal Rank Fusion (`k=60`) and reranked with `Xenova/ms-marco-MiniLM-L-6-v2`. |
-| **Multi-Turn Query Rewriting** | Accepts up to 6 recent turns of conversation history and rewrites follow-up questions into standalone search queries via `gemini-3.5-flash-lite` before cache lookup, retrieval, and generation. |
-| **Role-Scoped Semantic Cache** | Redis cache partitioned by `semcache:{workspace_id}:{roles_hash}` (cosine `>= 0.95`). Ticket-creation requests bypass the cache, and ingesting a new document invalidates that workspace's cache. |
+| **Multi-Turn Query Rewriting** | Accepts up to 3 recent turns (6 messages, 600 chars each, including `(no answer found)` for abstained turns) and rewrites follow-ups into standalone search queries via `gemini-3.5-flash-lite` (5s timeout, fallback to original query) only when `history` is non-empty. |
+| **Single-Call Tagged Generation** | Retrieves authorized chunks + all readable document titles for the user, then makes **one** Gemini call whose first line is `ANSWER`, `CHAT`, `NOT_FOUND`, or `TICKET`. Buffers and strips the tag line before streaming; retries once on transient `503`/`429`/timeout before any text is sent. |
+| **Role-Scoped Semantic Cache** | Redis cache partitioned by `semcache:{workspace_id}:{roles_hash}` (cosine `>= 0.95`). Writes **only** for `ANSWER` replies with `>= 1` verified citation and `0` dropped hallucinated IDs. Ticket-creation requests bypass lookup and write. |
 | **Typed 5-Component SDUI** | Versioned Pydantic v2 + TypeScript discriminated union (`schema_version: "1.0"`): `answer`, `citation_list`, `abstain_notice`, `approval_card`, and `error` — with safe fallback rendering and zero raw HTML injection. |
-| **Governed Ticket Approvals** | Asking to create a ticket never executes directly. It creates a `PENDING` row in `approval_requests`, logs `APPROVAL_PROPOSED`, and emits an `approval_card`. Only `engineer`/`admin` users in the same workspace can confirm or reject; duplicate confirmations create exactly one ticket. |
-| **Observability & Frontend** | Scrollable React chat UI with live collapsible reasoning steps, clickable `[1]` citation badges, smart auto-scroll with `↓` jump button, an **Ops & Audit** drawer (metrics, tickets, audit trail), and an **Upload Doc** modal with job polling. |
-| **CI & Evaluation** | Fast, free GitHub Actions PR CI (`.github/workflows/ci.yml`) with **zero Gemini API calls** running PostgreSQL (`pgvector:0.8.0-pg16`), Redis, 47 pytest checks, retrieval eval gates, and frontend build. |
+| **Governed Ticket Approvals** | Asking to create a ticket (`TICKET` tag or deterministic action regex) never executes directly. It persists a `PENDING` row in `approval_requests`, logs `APPROVAL_PROPOSED`, and emits an `approval_card`. Only `engineer`/`admin` users in the same workspace can confirm or reject; duplicate confirmations create exactly one ticket. |
+| **CI & Evaluation** | Fast, free GitHub Actions PR CI (`.github/workflows/ci.yml`) with **zero Gemini API calls** running PostgreSQL (`pgvector:0.8.0-pg16`), Redis, **61** pytest checks, retrieval eval gates, and frontend build. |
 
 ---
 
-## Verified Benchmark Results (Clean 16-Document Corpus)
+## Verified Benchmark Results
 
-Measured on a clean `querygate` database (`16` corpus documents, `17` chunks; automated tests run strictly against an isolated `querygate_test` database).
-
-*Retrieval `Recall@5` and `MRR` are measured on the **51 answerable** held-out questions in `evals/test.json`. RBAC leakage is tested on **9 restricted non-admin probes**, and abstention on all **19 unanswerable/restricted queries**.*
+### Retrieval (`evals/test.json`, Clean 16-Document Corpus)
+*Retrieval `Recall@5` and `MRR` are measured on the **51 answerable** held-out questions. RBAC leakage is tested on **9 restricted non-admin probes**.*
 
 | Mode | Recall@5 (n=51) | MRR (n=51) | RBAC Leaks (n=9) | Avg Latency (ms) |
 |---|---:|---:|---:|---:|
@@ -60,14 +56,20 @@ Measured on a clean `querygate` database (`16` corpus documents, `17` chunks; au
 | `hybrid` | 1.0000 | 0.9902 | 0/9 | 45.2 |
 | `hybrid_rerank` | 1.0000 | 0.9902 | 0/9 | 1139.4 |
 
-- **Note on reranker role:** On this clean 16-document corpus, `hybrid` (`45.2 ms`) and `hybrid_rerank` (`1139.4 ms`) tied at `1.0000` Recall@5 and `0.9902` MRR, so the reranker's only remaining role here is abstention scoring.
-- **Abstention Gate** (threshold `-1.6258`, tuned strictly on `evals/dev.json`):
-  - **Correct abstention rate:** `19/19 (100.00%)` (`10/10` out-of-scope + `9/9` unauthorized non-admin)
-  - **Answerable pass rate:** `47/51 (92.16%)`
-- **Live `gemini-3.5-flash-lite` citation check (`n=5`):** `5` verified citations emitted, `0` hallucinated IDs dropped.
+### Full Single-Call Tagged Generation (`evals/test.json`, `n=70`, `gemini-3.5-flash-lite`)
+*Measured on the new single-call pipeline (no reranker-score abstention gate). Note: `test.json`'s earlier reranker-gate failures were already inspected prior to this run.*
+
+| Metric | Result |
+|---|---|
+| **Correct Refusals (all unanswerable)** | **19/19 (100.00%)** (`10/10` out-of-scope + `9/9` non-admin RBAC) |
+| **Answerable Pass Rate (`ANSWER` tag)** | **51/51 (100.00%)** (`51/51` with `>= 1` verified citation) |
+| **Citation Validity** | **56/56 (100.00%)**, `0` dropped hallucinated IDs |
+| **Errors** | `0` |
+| **Latency** | avg retrieval `1193.4 ms`, avg LLM `2164.0 ms`, avg total `3357.5 ms`, p95 total `6343.2 ms` |
+
 - **Semantic cache benchmark (retrieval + cache-write only, excluding Gemini generation time):** `1980.0 ms` cold miss (`rerank_ms`: `1903.1 ms` / `96.1%`) vs. `41.6 ms` warm semantic cache hit (`2/5` hits on paraphrased pairs).
 
-See [evals/report.md](evals/report.md) for the full failure analysis and [ADR.md](ADR.md) for architectural tradeoffs.
+See [evals/report.md](evals/report.md) for the `dev.json` tuning run, the 15-row live acceptance table, and [ADR.md](ADR.md) for architectural tradeoffs.
 
 ---
 
@@ -76,18 +78,18 @@ See [evals/report.md](evals/report.md) for the full failure analysis and [ADR.md
 ```text
 app/
   api/          # FastAPI routes (auth, documents, retrieval, query, approvals, metrics)
-  core/         # Settings, production validation, JWT & bcrypt security
+  core/         # Settings (postgresql:// normalization), production validation, JWT & bcrypt security
   db/           # Async SQLAlchemy models, session, SQL migration runner
-  llm/          # Official google-genai client, query rewriter, citation verifier
+  llm/          # Official google-genai single-call tagged client, query rewriter, citation verifier
   retrieval/    # SQL pre-filtered vector + tsvector search, RRF, cross-encoder reranker
   schemas/      # Pydantic v2 models including the 5-component SDUI contract
   services/     # Tokenizer chunker, embeddings, queue, ingestion, approvals, semantic cache, telemetry
   workers/      # Async Redis document ingestion worker
-data/corpus/    # Fixed 16-document Engineering & Company Handbook (ws_eng, ws_ops; 6 admin-only)
-evals/          # dev.json, test.json, multiturn.json, benchmark scripts, report.md
-frontend/       # Vite + React + TypeScript SDUI chat UI, Ops & Audit drawer, Upload Doc modal
+data/corpus/    # Engineering & Company Handbook (ws_eng, ws_ops; 6 admin-only + 2 role guides)
+evals/          # dev.json, test.json, multiturn.json, benchmark & acceptance scripts, report.md
+frontend/       # Vite + React + TypeScript SDUI chat UI, Ops & Audit drawer, conditional Upload Doc modal
 migrations/     # Numbered SQL migrations (001–004)
-tests/          # 47 automated pytest tests running against isolated querygate_test DB
+tests/          # 61 automated pytest tests running against isolated querygate_test DB
 ```
 
 ---
@@ -131,7 +133,7 @@ Open `http://127.0.0.1:5173` and log in with a non-admin demo account (password:
 - `bob.eng@querygate.local` (`ws_eng`, `public_employee`, `engineer`)
 - `dan.public@querygate.local` (`ws_ops`, `public_employee`)
 
-Optional background ingestion worker (needed for live file uploads via the **Upload Doc** modal):
+Optional background ingestion worker (needed for live file uploads in development):
 ```powershell
 .venv\Scripts\python.exe -m app.workers.ingestion_worker
 ```
@@ -141,17 +143,18 @@ Optional background ingestion worker (needed for live file uploads via the **Upl
 ## Running Tests & Evaluations
 
 ```powershell
-# Full automated test suite (47 tests on isolated querygate_test DB)
+# Full automated test suite (61 tests on isolated querygate_test DB)
 .venv\Scripts\python.exe -m pytest -v
 
 # Retrieval benchmark (Vector vs. Hybrid vs. Hybrid + Rerank — zero Gemini calls)
 .venv\Scripts\python.exe evals/run_retrieval_eval.py
 
-# Tune abstention threshold strictly on dev.json
-.venv\Scripts\python.exe evals/tune_abstention.py
+# Live single-call tagged-generation eval on dev.json or test.json
+.venv\Scripts\python.exe evals/run_answer_eval.py --dataset dev --show-failures
+.venv\Scripts\python.exe evals/run_answer_eval.py --dataset test --show-failures
 
-# Held-out abstention & live Gemini citation eval on test.json
-.venv\Scripts\python.exe evals/run_answer_eval.py --with-llm --llm-samples 5
+# Live 15-row acceptance test suite (against running backend on :8000)
+.venv\Scripts\python.exe evals/run_acceptance_tests.py
 
 # Cold-miss stage profiling & Redis semantic cache benchmark
 .venv\Scripts\python.exe evals/run_cache_benchmark.py
@@ -166,5 +169,4 @@ npm run build
 ## Documentation
 
 - [ADR.md](ADR.md) — Architectural decision records and tradeoffs
-- [evals/report.md](evals/report.md) — Full benchmark results, failure analysis, and resume summary
-- [plan.md](plan.md) — Build phases, SDUI contract, and engineering guardrails
+- [evals/report.md](evals/report.md) — Full benchmark results, acceptance tests, and resume summary

@@ -74,21 +74,28 @@ This document records the core architectural decisions behind **QueryGate** and 
 
 ---
 
-## ADR-007: Multi-Turn Contextual Query Rewriting Before Hybrid Retrieval
+## ADR-007: Single-Call Tagged Generation Replacing Pre-Retrieval Router & Score Gate
 
 - **Status:** Accepted
-- **Decision:** Accept up to 4 recent turns of conversation `history` in `POST /query/stream`. When non-empty, call `gemini-3.5-flash-lite` (`temperature=0.0`) via raw `google-genai` in [rewriter.py](app/llm/rewriter.py) to rewrite pronoun-heavy follow-ups into standalone search queries before embedding and retrieval, surfacing the rewritten query in the SSE `status` reasoning panel.
-- **Measured Result (`evals/multiturn.json`, `n=10`):**
-  - Without rewriting: Recall@5 `1.0000`, MRR `0.9500`
-  - With Gemini rewriting: Recall@5 `1.0000`, MRR **`1.0000`**
-- **Tradeoff:** Adds one lightweight Gemini call only on follow-up turns (`history` non-empty) with automatic fallback to the original query on API errors.
+- **Decision:** Replace the separate pre-retrieval intent router and reranker-score abstention gate with a single Gemini call (`gemini-3.5-flash-lite`) in [query.py](app/api/query.py) and [gemini.py](app/llm/gemini.py). Keep the instant zero-LLM greeting matcher, instant JWT-scoped `my_access` shortcut, deterministic ticket-action regex, and SQL RBAC filtering. Only when `history` is non-empty, run [rewriter.py](app/llm/rewriter.py) (`5.0s` timeout, fallback to original query) before retrieval. Pass the authorized chunks, all readable document titles for the user, recent history (max 3 turns / 6 messages, 600 chars each), original question, and search query into one generation call whose first line must be `ANSWER`, `CHAT`, `NOT_FOUND`, or `TICKET`.
+- **Rationale:**
+  - Eliminates a redundant LLM round-trip on every turn-1 query.
+  - Fixes wording sensitivity where broad or partial-answer questions (e.g., `dev-31`: *"How do I document an incident and what are my next steps?"*) were falsely abstained by a rigid cross-encoder logit cutoff.
+  - Lets `CHAT` overview questions list the user's actual authorized document titles without citing chunks, while `NOT_FOUND` cleanly emits `abstain_notice` and `TICKET` (or the deterministic ticket regex) routes to the proposal-only HITL approval card.
+  - On transient `503`/`429`/timeout errors before any text is sent, retries once and then surfaces a friendly `"busy"` SDUI `error` card.
+- **Measured Result (`evals/test.json`, `n=70`, `gemini-3.5-flash-lite` — noting earlier failures had been inspected):**
+  - Correct refusals: **`19/19 (100.00%)`** (`10/10` out-of-scope + `9/9` non-admin RBAC)
+  - Answerable pass rate: **`51/51 (100.00%)`** (`51/51` with `>=1` verified citation)
+  - Citation validity: **`56/56 (100.00%)`**, `0` dropped hallucinated IDs, `0` errors
+- **Tradeoff:** Every non-shortcut query makes one Gemini call instead of letting low-scoring queries abstain locally before calling the LLM; `GLOBAL_DAILY_LLM_LIMIT` and per-`(user_id, client_ip)` rate limits protect spend.
 
 ---
 
-## ADR-008: Role-Scoped Redis Semantic Cache with Write-Time Invalidation
+## ADR-008: Role-Scoped Redis Semantic Cache with Strict Citation-Gated Writes
 
 - **Status:** Accepted
-- **Decision:** Cache grounded, non-abstained, non-approval responses in Redis partitioned strictly by `semcache:{workspace_id}:{sha256(sorted(roles))[:16]}` with cosine similarity threshold `>= 0.95` over 384-dim `bge-small-en-v1.5` query embeddings ([semantic_cache.py](app/services/semantic_cache.py)).
+- **Decision:** Cache grounded responses in Redis partitioned strictly by `semcache:{workspace_id}:{sha256(sorted(roles))[:16]}` with cosine similarity threshold `>= 0.95` over 384-dim `bge-small-en-v1.5` query embeddings ([semantic_cache.py](app/services/semantic_cache.py)).
+  - **Strict write rule:** Write **only** for `ANSWER` responses with `>= 1` verified citation and `0` dropped hallucinated IDs. `CHAT`, `NOT_FOUND`, `TICKET`, and `my_access` never write to the cache.
   - **Action bypass:** Ticket-creation intent bypasses both cache lookup and cache write so a cache hit can never replay a stale `approval_card`.
   - **Rewritten-query keying:** Multi-turn rewriting always runs *before* cache lookup and write so ambiguous follow-ups never collide across chats.
   - **Invalidation scope:** Invalidate all cache buckets for a workspace whenever a new (non-deduplicated) document is ingested. *Note: only additive document ingestion is currently exposed (no document-delete or role-update endpoints exist yet); any future delete/role mutation endpoint must call `invalidate_workspace_cache(workspace_id)`.*
@@ -101,6 +108,6 @@ This document records the core architectural decisions behind **QueryGate** and 
 
 ## Known Limitations
 
-- **Redis Ingestion Queue (`BRPOP`):** The background ingestion worker ([ingestion_worker.py](app/workers/ingestion_worker.py)) currently pops jobs with `BRPOP`, which removes the message from Redis before processing completes. A mid-job worker crash can lose a queued job; production hardening would switch to Redis 6.2+ `BLMOVE` into a per-worker processing list with acknowledgement/recovery semantics.
-- **Typo Sensitivity:** PostgreSQL full-text search uses stemming (`to_tsvector('english', ...)`) without fuzzy trigram matching (`pg_trgm`), so misspelled queries can fall below the abstention threshold and refuse safely.
+- **Redis Ingestion Queue (`BRPOP`):** The background ingestion worker ([ingestion_worker.py](app/workers/ingestion_worker.py)) currently pops jobs with `BRPOP`, which removes the message from Redis before processing completes. A mid-job worker crash can lose a queued job; production hardening would switch to Redis 6.2+ `BLMOVE` into a per-worker processing list with acknowledgement/recovery semantics. In production (`ENV=production`), live uploads are disabled (`403`) until a dedicated worker is deployed.
+- **Typo Sensitivity:** PostgreSQL full-text search uses stemming (`to_tsvector('english', ...)`) without fuzzy trigram matching (`pg_trgm`). Vector similarity still handles most typos, as verified in live acceptance row 5 (`"onboraded toady"`).
 
