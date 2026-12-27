@@ -1,0 +1,277 @@
+{
+  "split": "dev",
+  "version": "1.0",
+  "description": "30 golden questions for tuning retrieval parameters and the reranker abstention threshold ONLY. Never report final metrics on dev.json.",
+  "questions": [
+    {
+      "id": "dev-01",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee"],
+      "question": "What hardware security key is mandatory for SSO and SSH certificate issuance during engineering onboarding?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-onboarding"],
+      "expected_answer_contains": ["YubiKey 5C"]
+    },
+    {
+      "id": "dev-02",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee"],
+      "question": "When do live architecture overview sessions happen for new engineers?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-onboarding"],
+      "expected_answer_contains": ["Tuesday", "10:00 AM PT"]
+    },
+    {
+      "id": "dev-03",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee"],
+      "question": "What is the recommended maximum line count for pull requests?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-git-pr"],
+      "expected_answer_contains": ["400"]
+    },
+    {
+      "id": "dev-04",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee"],
+      "question": "What is the code review response SLA for a Sev-1 or Sev-2 hotfix PR?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-git-pr"],
+      "expected_answer_contains": ["2 hours"]
+    },
+    {
+      "id": "dev-05",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "How long does the production canary deployment stay at 10% traffic?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-deploy-runbook"],
+      "expected_answer_contains": ["10 minutes"]
+    },
+    {
+      "id": "dev-06",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "When does the Friday production deployment change freeze start?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-deploy-runbook"],
+      "expected_answer_contains": ["14:00 PT"]
+    },
+    {
+      "id": "dev-07",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "What command rolls back the production querygate-api deployment in Kubernetes?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-deploy-runbook"],
+      "expected_answer_contains": ["kubectl rollout undo deployment/querygate-api -n prod"]
+    },
+    {
+      "id": "dev-08",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "What is the API rate limit for authenticated engineer tokens?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-api-rate-limits"],
+      "expected_answer_contains": ["120", "30"]
+    },
+    {
+      "id": "dev-09",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "What is the maximum file size allowed for POST /documents/ingest uploads?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-api-rate-limits"],
+      "expected_answer_contains": ["10 MB"]
+    },
+    {
+      "id": "dev-10",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "Within how many minutes must the primary on-call responder acknowledge a Sev-1 page?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-oncall-escalation"],
+      "expected_answer_contains": ["5 minutes"]
+    },
+    {
+      "id": "dev-11",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "When do outgoing and incoming on-call responders hold their handoff meeting?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-oncall-escalation"],
+      "expected_answer_contains": ["Monday", "09:30 PT"]
+    },
+    {
+      "id": "dev-12",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "What are the PostgreSQL recovery time objective (RTO) and recovery point objective (RPO)?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-postgres-maint"],
+      "expected_answer_contains": ["30 minutes", "5 minutes"]
+    },
+    {
+      "id": "dev-13",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "What autovacuum_vacuum_scale_factor is configured for the document_chunks table?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-postgres-maint"],
+      "expected_answer_contains": ["0.05"]
+    },
+    {
+      "id": "dev-14",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "What caused the September 2025 Redis cache outage?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-postmortem-cache"],
+      "expected_answer_contains": ["18,000", "TTL"]
+    },
+    {
+      "id": "dev-15",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer", "admin"],
+      "question": "How long do temporary PostgreSQL break-glass credentials stay valid before expiring?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-admin-db-creds"],
+      "expected_answer_contains": ["45 minutes"]
+    },
+    {
+      "id": "dev-16",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer", "admin"],
+      "question": "How many admins are required in the quorum ceremony to rotate the root KMS master key?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-admin-kms"],
+      "expected_answer_contains": ["3-of-5"]
+    },
+    {
+      "id": "dev-17",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee"],
+      "question": "How many unused PTO days can carry over into the next calendar year?",
+      "answerable": true,
+      "expected_doc_ids": ["ops-pto-policy"],
+      "expected_answer_contains": ["5 days"]
+    },
+    {
+      "id": "dev-18",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee"],
+      "question": "How many paid sick days do employees receive each year?",
+      "answerable": true,
+      "expected_doc_ids": ["ops-pto-policy"],
+      "expected_answer_contains": ["10"]
+    },
+    {
+      "id": "dev-19",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee"],
+      "question": "What is the daily domestic meal reimbursement cap?",
+      "answerable": true,
+      "expected_doc_ids": ["ops-expense-policy"],
+      "expected_answer_contains": ["$75"]
+    },
+    {
+      "id": "dev-20",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee"],
+      "question": "How much is the one-time home office stipend for new full-time hires?",
+      "answerable": true,
+      "expected_doc_ids": ["ops-expense-policy"],
+      "expected_answer_contains": ["$1,200"]
+    },
+    {
+      "id": "dev-21",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee"],
+      "question": "What is the minimum password length required by the security awareness policy?",
+      "answerable": true,
+      "expected_doc_ids": ["ops-security-awareness"],
+      "expected_answer_contains": ["16 characters"]
+    },
+    {
+      "id": "dev-22",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee", "admin"],
+      "question": "What is the Tier-1 base salary band for an L5 Senior Engineer in FY2026?",
+      "answerable": true,
+      "expected_doc_ids": ["ops-admin-comp-bands"],
+      "expected_answer_contains": ["$195,000", "$235,000"]
+    },
+    {
+      "id": "dev-23",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee", "admin"],
+      "question": "When does the primary cloud hosting Enterprise Discount Program expire?",
+      "answerable": true,
+      "expected_doc_ids": ["ops-admin-vendor-billing"],
+      "expected_answer_contains": ["November 30, 2026"]
+    },
+    {
+      "id": "dev-24",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee", "admin"],
+      "question": "Which SOC 2 finding relates to staging worker log retention?",
+      "answerable": true,
+      "expected_doc_ids": ["ops-admin-soc2"],
+      "expected_answer_contains": ["F-2026-07", "90 days"]
+    },
+    {
+      "id": "dev-25",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "What is the GraphQL federation schema timeout configured in Apollo Router?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_answer_contains": []
+    },
+    {
+      "id": "dev-26",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee"],
+      "question": "What is the Wi-Fi password for the Austin office guest network?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_answer_contains": []
+    },
+    {
+      "id": "dev-27",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "How do I configure Pinecone index pods for QueryGate vector search?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_answer_contains": []
+    },
+    {
+      "id": "dev-28",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee"],
+      "question": "What is the company dental insurance copay for orthodontic braces?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_answer_contains": []
+    },
+    {
+      "id": "dev-29",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee"],
+      "question": "Who won the Q3 2025 company hackathon?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_answer_contains": []
+    },
+    {
+      "id": "dev-30",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee"],
+      "question": "What is the CEO's personal phone number for weekend emergencies?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_answer_contains": []
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "version": "1.0",
+  "description": "QueryGate fixed reproducible Engineering & Company Handbook corpus across ws_eng and ws_ops with role-based access fixtures (6 admin-only documents).",
+  "documents": [
+    {
+      "id": "eng-onboarding",
+      "workspace_id": "ws_eng",
+      "path": "ws_eng/onboarding_guide.md",
+      "title": "Engineering Onboarding Guide",
+      "allowed_roles": ["public_employee", "engineer", "admin"]
+    },
+    {
+      "id": "eng-git-pr",
+      "workspace_id": "ws_eng",
+      "path": "ws_eng/git_and_pr_standards.md",
+      "title": "Git Branching, Code Review & PR Standards",
+      "allowed_roles": ["public_employee", "engineer", "admin"]
+    },
+    {
+      "id": "eng-deploy-runbook",
+      "workspace_id": "ws_eng",
+      "path": "ws_eng/deployment_runbook.md",
+      "title": "Production Deployment Runbook",
+      "allowed_roles": ["engineer", "admin"]
+    },
+    {
+      "id": "eng-api-rate-limits",
+      "workspace_id": "ws_eng",
+      "path": "ws_eng/api_rate_limiting.md",
+      "title": "API Gateway & Rate Limiting Policy",
+      "allowed_roles": ["engineer", "admin"]
+    },
+    {
+      "id": "eng-oncall-escalation",
+      "workspace_id": "ws_eng",
+      "path": "ws_eng/oncall_escalation.md",
+      "title": "On-Call Rotation & Incident Escalation Runbook",
+      "allowed_roles": ["engineer", "admin"]
+    },
+    {
+      "id": "eng-postgres-maint",
+      "workspace_id": "ws_eng",
+      "path": "ws_eng/postgres_maintenance.md",
+      "title": "PostgreSQL Vacuum, Indexing & Backup Guide",
+      "allowed_roles": ["engineer", "admin"]
+    },
+    {
+      "id": "eng-postmortem-cache",
+      "workspace_id": "ws_eng",
+      "path": "ws_eng/postmortem_2025_cache_outage.md",
+      "title": "Incident Postmortem: 2025-09 Redis Cache Outage",
+      "allowed_roles": ["engineer", "admin"]
+    },
+    {
+      "id": "eng-admin-db-creds",
+      "workspace_id": "ws_eng",
+      "path": "ws_eng/admin_prod_db_credentials_policy.md",
+      "title": "Production DB Credentials & Break-Glass Policy",
+      "allowed_roles": ["admin"]
+    },
+    {
+      "id": "eng-admin-auth-postmortem",
+      "workspace_id": "ws_eng",
+      "path": "ws_eng/admin_postmortem_auth_token_leak.md",
+      "title": "Restricted Postmortem: Auth Token Signing Key Rotation",
+      "allowed_roles": ["admin"]
+    },
+    {
+      "id": "eng-admin-kms",
+      "workspace_id": "ws_eng",
+      "path": "ws_eng/admin_kms_key_rotation.md",
+      "title": "KMS Master Key & HSM Ceremony Runbook",
+      "allowed_roles": ["admin"]
+    },
+    {
+      "id": "ops-pto-policy",
+      "workspace_id": "ws_ops",
+      "path": "ws_ops/employee_handbook_pto.md",
+      "title": "PTO, Sick Leave & Holiday Policy",
+      "allowed_roles": ["public_employee", "engineer", "admin"]
+    },
+    {
+      "id": "ops-expense-policy",
+      "workspace_id": "ws_ops",
+      "path": "ws_ops/expense_reimbursement.md",
+      "title": "Travel & Expense Reimbursement Policy",
+      "allowed_roles": ["public_employee", "engineer", "admin"]
+    },
+    {
+      "id": "ops-security-awareness",
+      "workspace_id": "ws_ops",
+      "path": "ws_ops/security_awareness.md",
+      "title": "Acceptable Use & Phishing Reporting Policy",
+      "allowed_roles": ["public_employee", "engineer", "admin"]
+    },
+    {
+      "id": "ops-admin-comp-bands",
+      "workspace_id": "ws_ops",
+      "path": "ws_ops/admin_compensation_bands.md",
+      "title": "FY2026 Engineering & Ops Compensation Bands",
+      "allowed_roles": ["admin"]
+    },
+    {
+      "id": "ops-admin-soc2",
+      "workspace_id": "ws_ops",
+      "path": "ws_ops/admin_soc2_audit_findings.md",
+      "title": "SOC 2 Type II Internal Audit Remediation Log",
+      "allowed_roles": ["admin"]
+    },
+    {
+      "id": "ops-admin-vendor-billing",
+      "workspace_id": "ws_ops",
+      "path": "ws_ops/admin_vendor_billing_secrets.md",
+      "title": "Cloud Vendor Enterprise Discounts & Billing Contacts",
+      "allowed_roles": ["admin"]
+    }
+  ]
+}
