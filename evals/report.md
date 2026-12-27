@@ -61,6 +61,19 @@ All 4 misses fell below the strict dev-tuned threshold (`-1.6258`):
 
 **Takeaway:** 3 of 4 false abstentions already retrieved the **right document at rank #1**; smaller section-level chunks (120–180 tokens) or a larger reranker (`BAAI/bge-reranker-base`) would lift their scores above `-1.6258` without loosening out-of-scope protection.
 
+### Known Limitation: Wording Sensitivity & Turn-1 Rewrite Experiment (`evals/dev.json`, `n=31`)
+
+A bounded experiment tested always-on intent-preserving query rewriting (including turn 1 with empty history) on `evals/dev.json` (`n=31`, `ABSTENTION_THRESHOLD = -1.6258`, `gemini-3.5-flash-lite`) without touching `evals/test.json`:
+
+| Condition | Answerable Pass Rate (n=25) | Unanswerable Abstention (n=6) | `dev-31` Score | `dev-31` Top-1 |
+|---|---:|---:|---:|---|
+| Before (multi-turn rewrite only) | 22/25 (88.00%) | 6/6 (100.00%) | `-6.6074` | `onboarding_guide.md` |
+| After (always-on intent-preserving rewrite) | 22/25 (88.00%) | 6/6 (100.00%) | `-5.7878` | `deployment_runbook.md` |
+
+- `dev-31` (`"How do I document an incident and what are my next steps?"`) rewrote to `'how to document an incident and next steps'`, improving rank-1 source selection (`onboarding_guide.md` → `deployment_runbook.md`) and lifting its score from `-6.6074` to `-5.7878`, **but** still fell below `-1.6258`.
+- **Decision: REVERTED.** Because overall `dev.json` answerable pass rate did not improve (`22/25` → `22/25`), always-on turn-1 rewriting was not kept. Multi-turn-only rewriting remains active, avoiding an extra Gemini call on every turn-1 query and refusal.
+- **Root cause:** Broad questions like `"document an incident"` span multiple documents (`oncall_escalation.md` and `deployment_runbook.md`) without matching a single high-density phrase, so `ms-marco-MiniLM-L-6-v2` scores them conservatively below `-1.6258`.
+
 ---
 
 ## 4. Clean-DB Semantic Cache Benchmark & Cold-Miss Stage Profiling
