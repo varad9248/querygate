@@ -16,15 +16,15 @@ Instead of relying on wrapper frameworks like LangChain or LangGraph, QueryGate 
 ```mermaid
 flowchart LR
     UI["React + TS SDUI Chat UI"] -->|"JWT + SSE (max 3 turns / 6 msgs)"| API["FastAPI Modular Monolith"]
-    API -->|"Rate Limit + Global Daily Cap"| Redis["Redis (Queue, Rate Limit, Semantic Cache)"]
-    API -->|"1. Optional multi-turn rewrite (5s timeout)"| Gemini["Gemini API (google-genai)"]
-    API -->|"2. Role-scoped cache lookup (non-ticket)"| Redis
-    API -->|"3. SQL pre-filtered HNSW + FTS (RRF k=60)"| PG["PostgreSQL 16 (pgvector 0.8+ & tsvector)"]
-    API -->|"4. Cross-encoder rerank"| Rerank["ms-marco-MiniLM-L-6-v2"]
-    Rerank -->|"Top-5 chunks + readable doc titles"| Gemini
-    Gemini -->|"Tag line: ANSWER | CHAT | NOT_FOUND | TICKET"| UI
-    API -->|"PENDING approval + audit_logs"| PG
     UI -->|"POST /approvals/:id/confirm (Idempotency-Key)"| API
+    API -->|"Rate limits, daily cap & semantic cache"| Redis["Redis 7 (Cache, Limits, Dev Queue)"]
+    Redis -.->|"Dev only (BRPOP)"| Worker["Async Ingestion Worker"]
+    Worker -.->|"bge-small-en-v1.5 (<=400 tok, 384d)"| PG["PostgreSQL 16 (pgvector 0.8+ & tsvector)"]
+    API -->|"SQL pre-filtered HNSW + FTS (RRF k=60), titles, approvals, audit & query logs"| PG
+    API -->|"Local ONNX cross-encoder rerank (top-5)"| Rerank["ms-marco-MiniLM-L-6-v2"]
+    API -->|"Optional history rewrite (5s timeout) + 1 tagged call (ANSWER / CHAT / NOT_FOUND / TICKET)"| Gemini["Gemini API (google-genai)"]
+    Gemini -->|"Streamed tag + text back to API (API verifies citations)"| API
+    API -->|"Validated 5-component SDUI JSON events"| UI
 ```
 
 ---
