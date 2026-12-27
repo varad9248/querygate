@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: querygate-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: ABSTENTION_THRESHOLD
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

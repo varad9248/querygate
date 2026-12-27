@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     retrieval_candidate_k: int = 20
     retrieval_rrf_k: int = 60
     retrieval_top_k: int = 5
+    abstention_threshold: float = -1.6258
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     chunk_target_tokens: int = 360
     chunk_max_tokens: int = 400
     chunk_overlap_tokens: int = 40

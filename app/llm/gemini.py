@@ -1,0 +1,64 @@
+from collections.abc import AsyncIterator
+
+from google import genai
+from google.genai import types
+
+from app.core.config import get_settings
+from app.retrieval.search import RetrievedChunk
+
+SYSTEM_INSTRUCTION = (
+    "You are QueryGate, a concise and accurate enterprise handbook assistant. "
+    "Answer the user's question strictly using ONLY the provided context chunks. "
+    "For every factual claim, include an inline citation using the exact chunk ID "
+    "in square brackets, e.g. [<chunk_id>]. Never invent, modify, or guess chunk IDs. "
+    "Do not emit raw HTML, script tags, or JavaScript. If the provided context does "
+    "not contain enough information to answer, clearly state that you do not know."
+)
+
+
+def _format_context(chunks: list[RetrievedChunk]) -> str:
+    sections: list[str] = []
+    for chunk in chunks:
+        sections.append(
+            f"CHUNK_ID: {chunk.chunk_id}\n"
+            f"TITLE: {chunk.title}\n"
+            f"SOURCE: {chunk.source_filename}\n"
+            f"CONTENT:\n{chunk.content}"
+        )
+    return "\n\n---\n\n".join(sections)
+
+
+def _get_client() -> genai.Client:
+    settings = get_settings()
+    if not settings.gemini_api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured in environment")
+    return genai.Client(api_key=settings.gemini_api_key)
+
+
+async def stream_grounded_answer(
+    question: str,
+    chunks: list[RetrievedChunk],
+) -> AsyncIterator[str]:
+    """Stream grounded answer text deltas from Gemini via the official google-genai SDK."""
+    settings = get_settings()
+    client = _get_client()
+    prompt = (
+        f"Context:\n{_format_context(chunks)}\n\n"
+        f"Question: {question}\n\n"
+        "Answer clearly using only the context above and cite supporting claims inline with [chunk_id]."
+    )
+
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_INSTRUCTION,
+        temperature=0.1,
+    )
+
+    response_stream = await client.aio.models.generate_content_stream(
+        model=settings.gemini_model,
+        contents=prompt,
+        config=config,
+    )
+    async for event in response_stream:
+        text = getattr(event, "text", None)
+        if text:
+            yield text

@@ -17,6 +17,7 @@ dependencies = [
     "python-multipart>=0.0.17",
     "fastembed>=0.4.2",
     "tokenizers>=0.20.0",
+    "google-genai>=1.0.0",
 ]
 
 [project.optional-dependencies]
