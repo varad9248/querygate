@@ -15,6 +15,7 @@ class QueryLogOut(BaseModel):
     total_ms: float
     top_rerank_score: float | None = None
     abstained: bool
+    cache_hit: bool = False
     tokens_in: int
     tokens_out: int
     estimated_cost_usd: float
@@ -26,6 +27,8 @@ class QueryMetricsSummary(BaseModel):
     total_queries: int
     abstained_queries: int
     abstention_rate: float
+    cache_hits: int = 0
+    cache_hit_rate: float = 0.0
     avg_total_ms: float
     p95_total_ms: float
     avg_ttft_ms: float | None = None

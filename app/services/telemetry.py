@@ -34,6 +34,7 @@ async def record_query_log(
     tokens_in: int,
     tokens_out: int,
     model_name: str,
+    cache_hit: bool = False,
 ) -> QueryLog:
     row = QueryLog(
         workspace_id=workspace_id,
@@ -43,6 +44,7 @@ async def record_query_log(
         total_ms=round(total_ms, 2),
         top_rerank_score=round(top_rerank_score, 4) if top_rerank_score is not None else None,
         abstained=abstained,
+        cache_hit=cache_hit,
         tokens_in=max(0, int(tokens_in)),
         tokens_out=max(0, int(tokens_out)),
         estimated_cost_usd=estimate_cost_usd(model_name, tokens_in, tokens_out),

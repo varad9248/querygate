@@ -11,6 +11,7 @@ from app.db.models import Document, DocumentChunk
 from app.services.chunker import chunk_text
 from app.services.embeddings import embed_texts
 from app.services.queue import push_ingest_job, update_job_status
+from app.services.semantic_cache import invalidate_workspace_cache
 
 
 @dataclass(frozen=True)
@@ -129,6 +130,12 @@ async def ingest_document(
     ]
     session.add_all(chunk_rows)
     await session.commit()
+
+    # New document content invalidates all role-scoped semantic cache buckets for this workspace
+    try:
+        await invalidate_workspace_cache(workspace_id)
+    except Exception:
+        pass
 
     return IngestionResult(
         document_id=inserted_id,

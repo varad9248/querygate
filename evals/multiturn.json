@@ -1,0 +1,116 @@
+{
+  "version": "1.0",
+  "description": "10 multi-turn follow-up test cases grounded in data/corpus/ to evaluate contextual query rewriting Recall@5.",
+  "cases": [
+    {
+      "id": "mt-01",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "history": [
+        {"role": "user", "content": "How do production deployments roll out?"},
+        {"role": "assistant", "content": "Production deployments roll out 10% canary traffic for 10 minutes before promoting to 50% and 100%."}
+      ],
+      "follow_up": "What command rolls it back if something breaks?",
+      "expected_source_files": ["deployment_runbook.md"]
+    },
+    {
+      "id": "mt-02",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "history": [
+        {"role": "user", "content": "Tell me about the API Gateway rate limits."},
+        {"role": "assistant", "content": "Authenticated engineer tokens get 120 requests per minute with a burst of 30."}
+      ],
+      "follow_up": "What about for public employees?",
+      "expected_source_files": ["api_rate_limiting.md"]
+    },
+    {
+      "id": "mt-03",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "history": [
+        {"role": "user", "content": "What is our Sev-1 on-call acknowledgment SLA?"},
+        {"role": "assistant", "content": "Sev-1 pages must be acknowledged within 5 minutes."}
+      ],
+      "follow_up": "And what happens if they miss it?",
+      "expected_source_files": ["oncall_escalation.md"]
+    },
+    {
+      "id": "mt-04",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "history": [
+        {"role": "user", "content": "What caused the September 2025 Redis cache outage?"},
+        {"role": "assistant", "content": "A batch job submitted 18,000 large payloads inline and job hashes had no TTL, hitting maxmemory."}
+      ],
+      "follow_up": "How long did it last?",
+      "expected_source_files": ["postmortem_2025_cache_outage.md"]
+    },
+    {
+      "id": "mt-05",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "history": [
+        {"role": "user", "content": "How are PostgreSQL backups handled?"},
+        {"role": "assistant", "content": "Continuous WAL archiving ships to encrypted object storage with a 30-day retention window."}
+      ],
+      "follow_up": "What are its RTO and RPO?",
+      "expected_source_files": ["postgres_maintenance.md"]
+    },
+    {
+      "id": "mt-06",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee"],
+      "history": [
+        {"role": "user", "content": "What are our pull request review standards?"},
+        {"role": "assistant", "content": "Keep PRs under 400 lines and respond within 1 business day."}
+      ],
+      "follow_up": "What about for Sev-1 hotfixes?",
+      "expected_source_files": ["git_and_pr_standards.md"]
+    },
+    {
+      "id": "mt-07",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee"],
+      "history": [
+        {"role": "user", "content": "How much annual PTO do full-time employees get?"},
+        {"role": "assistant", "content": "Full-time salaried employees get 20 PTO days per year, accruing 1.67 days per month."}
+      ],
+      "follow_up": "How many of those can carry over?",
+      "expected_source_files": ["employee_handbook_pto.md"]
+    },
+    {
+      "id": "mt-08",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee"],
+      "history": [
+        {"role": "user", "content": "What is the domestic daily meal allowance for business travel?"},
+        {"role": "assistant", "content": "The daily domestic meal allowance is up to $75 USD per day."}
+      ],
+      "follow_up": "What about international trips?",
+      "expected_source_files": ["expense_reimbursement.md"]
+    },
+    {
+      "id": "mt-09",
+      "workspace_id": "ws_ops",
+      "user_roles": ["public_employee"],
+      "history": [
+        {"role": "user", "content": "What should I do if I get a suspicious phishing email?"},
+        {"role": "assistant", "content": "Do not click links; report it via the Report Phish button or forward headers to security@querygate.local."}
+      ],
+      "follow_up": "What if I lose my laptop instead?",
+      "expected_source_files": ["security_awareness.md"]
+    },
+    {
+      "id": "mt-10",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee"],
+      "history": [
+        {"role": "user", "content": "How do I set up my local dev environment during onboarding?"},
+        {"role": "assistant", "content": "Install Python 3.12 via uv, Docker Desktop, and Node.js 20 LTS, then run docker compose up -d."}
+      ],
+      "follow_up": "When are the architecture overview sessions?",
+      "expected_source_files": ["onboarding_guide.md"]
+    }
+  ]
+}

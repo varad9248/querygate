@@ -194,6 +194,7 @@ class QueryLog(Base):
     total_ms: Mapped[float] = mapped_column(Float, nullable=False)
     top_rerank_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     abstained: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    cache_hit: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     tokens_in: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     tokens_out: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     estimated_cost_usd: Mapped[float] = mapped_column(Numeric(12, 8), nullable=False, default=0)

@@ -16,12 +16,14 @@ from app.core.config import get_settings
 from app.db.session import get_db
 from app.llm.citations import verify_citations
 from app.llm.gemini import stream_grounded_answer
+from app.llm.rewriter import ChatHistoryTurn, rewrite_query_with_history
 from app.retrieval.search import retrieve
 from app.schemas.auth import CurrentUser
 from app.schemas.sdui import (
     AbstainNoticeComponent,
     AnswerComponent,
     ApprovalCardComponent,
+    CitationItem,
     CitationListComponent,
     ErrorComponent,
     format_sse_event,
@@ -31,6 +33,8 @@ from app.services.approvals import (
     detect_create_ticket_intent,
     propose_create_ticket,
 )
+from app.services.embeddings import embed_texts
+from app.services.semantic_cache import lookup_semantic_cache, store_semantic_cache
 from app.services.telemetry import record_query_log
 
 logger = logging.getLogger("querygate.query")
@@ -79,6 +83,7 @@ def _friendly_reply(query: str, workspace_id: str) -> str | None:
 class QueryStreamRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=2000)
     top_k: int = Field(default=5, ge=1, le=20)
+    history: list[ChatHistoryTurn] = Field(default_factory=list, max_length=8)
 
 
 def _sse_status(step: str) -> str:
@@ -99,6 +104,7 @@ async def query_stream(
         ttft_ms: float | None = None
         top_score: float | None = None
         abstained = False
+        cache_hit = False
         usage: dict[str, int] = {"tokens_in": 0, "tokens_out": 0}
 
         try:
@@ -106,7 +112,9 @@ async def query_stream(
             if greeting is not None:
                 yield _sse_status("Understanding your message…")
                 await asyncio.sleep(0.18)
-                yield _sse_status(f"Responding directly for workspace {user.workspace_id} (no document lookup needed)")
+                yield _sse_status(
+                    f"Responding directly for workspace {user.workspace_id} (no document lookup needed)"
+                )
                 await asyncio.sleep(0.18)
 
                 tokens = re.findall(r"\S+\s*|\n", greeting)
@@ -118,12 +126,46 @@ async def query_stream(
                 yield format_sse_event(AnswerComponent(delta="", done=True))
                 return
 
+            effective_query = payload.query.strip()
+            if payload.history:
+                yield _sse_status("Rewriting follow-up question using recent conversation context…")
+                rewritten = await rewrite_query_with_history(effective_query, payload.history)
+                if rewritten and rewritten.lower() != effective_query.lower():
+                    effective_query = rewritten
+                    yield _sse_status(f'Standalone search query: "{effective_query}"')
+
+            is_ticket_intent = detect_create_ticket_intent(payload.query)
+            query_embedding = embed_texts([effective_query])[0]
+
+            # Role-scoped Redis semantic cache check (never serves across workspaces or role sets)
+            if not is_ticket_intent and settings.semantic_cache_enabled:
+                cached = await lookup_semantic_cache(
+                    workspace_id=user.workspace_id,
+                    roles=user.roles,
+                    query_embedding=query_embedding,
+                )
+                if cached is not None:
+                    cache_hit = True
+                    yield _sse_status(
+                        f"Semantic cache hit (similarity {cached.similarity:.2f}) — skipping reranker & LLM"
+                    )
+                    ttft_ms = (time.perf_counter() - start_ts) * 1000.0
+                    yield format_sse_event(AnswerComponent(delta=cached.answer, done=False))
+                    yield format_sse_event(AnswerComponent(delta="", done=True))
+                    yield format_sse_event(
+                        CitationListComponent(
+                            citations=[CitationItem(**c) for c in cached.citations],
+                            dropped_hallucinated_ids=[],
+                        )
+                    )
+                    return
+
             yield _sse_status(
                 f"Searching authorized documents in {user.workspace_id} (vector + keyword hybrid)…"
             )
             chunks, _ = await retrieve(
                 db,
-                query=payload.query,
+                query=effective_query,
                 workspace_id=user.workspace_id,
                 roles=user.roles,
                 mode="hybrid_rerank",
@@ -161,7 +203,9 @@ async def query_stream(
                 target_fn = stream_grounded_answer
             sig = inspect.signature(target_fn)
             if "usage_out" in sig.parameters:
-                token_stream = stream_grounded_answer(payload.query, chunks, usage_out=usage)
+                token_stream = stream_grounded_answer(
+                    payload.query, chunks, usage_out=usage
+                )
             else:
                 token_stream = stream_grounded_answer(payload.query, chunks)
 
@@ -184,7 +228,7 @@ async def query_stream(
             )
 
             # Governed action proposal: NEVER execute mutating tools directly
-            if detect_create_ticket_intent(payload.query):
+            if is_ticket_intent:
                 yield _sse_status("Detected ticket request — creating pending approval card…")
                 ticket_payload = build_ticket_payload(payload.query, verified_citations)
                 approval = await propose_create_ticket(
@@ -202,6 +246,18 @@ async def query_stream(
                         status="PENDING",
                     )
                 )
+            elif settings.semantic_cache_enabled and full_answer.strip():
+                try:
+                    await store_semantic_cache(
+                        workspace_id=user.workspace_id,
+                        roles=user.roles,
+                        query=effective_query,
+                        query_embedding=query_embedding,
+                        answer=full_answer,
+                        citations=[c.model_dump() for c in verified_citations],
+                    )
+                except Exception:
+                    logger.exception("Failed to write semantic cache entry")
         except Exception as exc:
             logger.exception("Error during /query/stream")
             yield format_sse_event(
@@ -222,6 +278,7 @@ async def query_stream(
                     total_ms=total_ms,
                     top_rerank_score=top_score,
                     abstained=abstained,
+                    cache_hit=cache_hit,
                     tokens_in=usage.get("tokens_in", 0),
                     tokens_out=usage.get("tokens_out", 0),
                     model_name=settings.gemini_model,

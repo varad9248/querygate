@@ -1,5 +1,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { OpsAuditDrawer } from "./components/OpsAuditDrawer";
 import { SDUIRenderer } from "./components/SDUIRenderer";
+import { UploadDocModal } from "./components/UploadDocModal";
 import type { AnySDUIPayload, CitationItem, TokenResponse } from "./types/sdui";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
@@ -64,6 +66,8 @@ export function App() {
   const [streaming, setStreaming] = useState(false);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [showScrollDown, setShowScrollDown] = useState(false);
+  const [opsOpen, setOpsOpen] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
   const threadRef = useRef<HTMLElement | null>(null);
   const shouldAutoScrollRef = useRef(true);
 
@@ -125,6 +129,14 @@ export function App() {
 
     const question = query.trim();
     const turnId = `turn-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    // Send up to last 4 completed turns for contextual multi-turn query rewriting
+    const history = turns
+      .filter((t) => !t.streaming && t.answer.trim())
+      .slice(-4)
+      .flatMap((t) => [
+        { role: "user" as const, content: t.question },
+        { role: "assistant" as const, content: t.answer.slice(0, 600) },
+      ]);
 
     setQuery("");
     setStreaming(true);
@@ -152,7 +164,7 @@ export function App() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${auth.access_token}`,
         },
-        body: JSON.stringify({ query: question, top_k: 5 }),
+        body: JSON.stringify({ query: question, top_k: 5, history }),
       });
 
       if (!resp.ok || !resp.body) {
@@ -242,6 +254,20 @@ export function App() {
         <h1>QueryGate</h1>
         {auth ? (
           <div className="header-actions">
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => setUploadOpen(true)}
+            >
+              Upload Doc
+            </button>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => setOpsOpen(true)}
+            >
+              Ops &amp; Audit
+            </button>
             {turns.length > 0 && (
               <button
                 type="button"
@@ -414,6 +440,20 @@ export function App() {
               </button>
             </form>
           </footer>
+
+          <OpsAuditDrawer
+            open={opsOpen}
+            onClose={() => setOpsOpen(false)}
+            apiBase={API_BASE}
+            authToken={auth.access_token}
+          />
+          <UploadDocModal
+            open={uploadOpen}
+            onClose={() => setUploadOpen(false)}
+            apiBase={API_BASE}
+            authToken={auth.access_token}
+            workspaceId={auth.workspace_id}
+          />
         </>
       )}
     </div>

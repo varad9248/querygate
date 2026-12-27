@@ -13,7 +13,11 @@ from tests.conftest import auth_headers, login_as
 def _parse_sse_events(body: str) -> list[dict]:
     events = []
     for block in body.strip().split("\n\n"):
-        data_line = next((l for l in block.splitlines() if l.startswith("data:")), None)
+        lines = block.splitlines()
+        event_line = next((l for l in lines if l.startswith("event:")), None)
+        if event_line and event_line[6:].strip() == "status":
+            continue
+        data_line = next((l for l in lines if l.startswith("data:")), None)
         if data_line:
             events.append(json.loads(data_line[5:].strip()))
     return events

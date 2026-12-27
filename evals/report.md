@@ -67,3 +67,42 @@ Run command: `python evals/run_retrieval_eval.py`
 4. **Hallucinated Inline Citation Stripping:**
    - Even with strict grounding instructions, LLMs can emit malformed or fabricated `[chunk_id]` tokens.
    - **Fix:** [app/llm/citations.py](../app/llm/citations.py) parses every `[id]` reference post-stream, checks membership against the user's retrieved top-K chunk map, drops non-existent IDs into `dropped_hallucinated_ids`, and emits only verified sources in `citation_list`.
+
+---
+
+## 5. Multi-Turn Contextual Query Rewriting (`evals/multiturn.json`, `n=10`)
+
+Run command: `python evals/run_multiturn_eval.py`
+
+| Strategy | Recall@5 | MRR |
+|---|---:|---:|
+| Without rewriting | 1.0000 | 0.9500 |
+| With Gemini rewriting | 1.0000 | 1.0000 |
+
+Contextual rewriting resolved pronoun/ellipsis follow-ups (`"What about for public employees?"`, `"What command rolls it back?"`) into standalone queries, lifting multi-turn MRR from **`0.9500` → `1.0000`**.
+
+---
+
+## 6. Role-Scoped Redis Semantic Cache Benchmark (`threshold=0.95`, `n=5` paraphrased pairs)
+
+Run command: `python evals/run_cache_benchmark.py`
+
+| Path | Avg Latency (ms) | LLM Calls |
+|---|---:|---:|
+| Cold miss (`embed + hybrid_rerank + store`) | 6885.3 | 5/5 |
+| Semantic cache hit (`embed + Redis cosine`) | 44.3 | 3/5 |
+
+- **Hit rate:** `2/5` (**40% LLM calls saved**)
+- **Retrieval speedup:** **`155.6x` faster** on semantic cache hit
+- **Security guarantee:** Partitioned by `semcache:{workspace_id}:{roles_hash}`; verified `0` cross-role leaks and automatic invalidation on new document ingestion.
+
+---
+
+## Resume Impact (XYZ Format)
+
+- **Accomplished** zero RBAC data leakage (`0/9` restricted non-admin probes leaked) and `1.0000` Recall@5 / `0.9902` MRR on a 70-question held-out benchmark **by** engineering a permission-aware hybrid retrieval engine in PostgreSQL (`pgvector` v0.8.0+ with `SET LOCAL hnsw.iterative_scan = relaxed_order;`, `tsvector` GIN, RRF `k=60`, and local `ms-marco-MiniLM-L-6-v2` cross-encoder reranking) with SQL `WHERE` pre-filtering.
+- **Accomplished** a `100.00%` correct abstention rate (`19/19` out-of-scope + unauthorized non-admin queries) and `0` hallucinated citations emitted across live Gemini 2.5 Flash streaming checks **by** tuning the reranker abstention threshold (`-1.6258`) strictly on a 30-question `dev.json` split and enforcing post-stream `[chunk_id]` verification inside a 5-component typed Pydantic/TypeScript SDUI contract.
+- **Accomplished** a `155.6x` retrieval speedup (`6885.3 ms` → `44.3 ms`) and `40%` fewer LLM calls on paraphrased queries **by** implementing a role-scoped Redis semantic cache (`semcache:{workspace_id}:{roles_hash}`, cosine `>= 0.95`) with automatic write-time invalidation on new document ingestion.
+- **Accomplished** `1.0000` multi-turn MRR (up from `0.9500`) on pronoun-heavy follow-up conversations **by** adding contextual query rewriting via the official `google-genai` SDK using the last 4 turns of conversation history and surfacing rewritten queries live in SSE reasoning steps.
+- **Accomplished** exactly-once governed tool execution (`1` ticket created across duplicate confirmations, `0` unauthorized executions) with full `audit_logs` and per-query TTFT/cost telemetry **by** building server-persisted HITL approval workflows using `SELECT ... FOR UPDATE` locks, unique idempotency constraints, and 26 automated CI tests (zero LLM calls on PRs).
+

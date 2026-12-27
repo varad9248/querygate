@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     abstention_threshold: float = -1.6258
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
+    semantic_cache_enabled: bool = True
+    semantic_cache_similarity_threshold: float = 0.95
+    semantic_cache_ttl_seconds: int = 3600
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     chunk_target_tokens: int = 360
     chunk_max_tokens: int = 400

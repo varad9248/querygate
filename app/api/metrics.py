@@ -37,6 +37,7 @@ async def get_query_metrics(
 
     total = len(rows)
     abstained = sum(1 for r in rows if r.abstained)
+    cache_hits = sum(1 for r in rows if getattr(r, "cache_hit", False))
     total_ms_values = [float(r.total_ms) for r in rows]
     ttft_values = [float(r.ttft_ms) for r in rows if r.ttft_ms is not None]
     tokens_in = sum(int(r.tokens_in) for r in rows)
@@ -48,6 +49,8 @@ async def get_query_metrics(
         total_queries=total,
         abstained_queries=abstained,
         abstention_rate=round((abstained / total), 4) if total else 0.0,
+        cache_hits=cache_hits,
+        cache_hit_rate=round((cache_hits / total), 4) if total else 0.0,
         avg_total_ms=round(sum(total_ms_values) / total, 2) if total else 0.0,
         p95_total_ms=_percentile(total_ms_values, 95.0),
         avg_ttft_ms=round(sum(ttft_values) / len(ttft_values), 2) if ttft_values else None,
