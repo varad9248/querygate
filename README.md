@@ -14,18 +14,19 @@ Instead of relying on wrapper frameworks like LangChain or LangGraph, QueryGate 
 ## Architecture
 
 ```mermaid
-flowchart LR
-    UI["React + TS SDUI Chat UI"] -->|"JWT + SSE (max 3 turns / 6 msgs)"| API["FastAPI Modular Monolith"]
-    UI -->|"POST /approvals/:id/confirm (Idempotency-Key)"| API
-    API -->|"Rate limits, daily cap & semantic cache"| Redis["Redis 7 (Cache, Limits, Dev Queue)"]
-    Redis -.->|"Dev only (BRPOP)"| Worker["Async Ingestion Worker"]
-    Worker -.->|"bge-small-en-v1.5 (<=400 tok, 384d)"| PG["PostgreSQL 16 (pgvector 0.8+ & tsvector)"]
-    API -->|"SQL pre-filtered HNSW + FTS (RRF k=60), titles, approvals, audit & query logs"| PG
-    API -->|"Local ONNX cross-encoder rerank (top-5)"| Rerank["ms-marco-MiniLM-L-6-v2"]
-    API -->|"Optional history rewrite (5s timeout) + 1 tagged call (ANSWER / CHAT / NOT_FOUND / TICKET)"| Gemini["Gemini API (google-genai)"]
-    Gemini -->|"Streamed tag + text back to API (API verifies citations)"| API
-    API -->|"Validated 5-component SDUI JSON events"| UI
+flowchart TD
+    UI["React Chat UI (SDUI)"] -->|"1. Question + JWT"| API["FastAPI Backend"]
+    API -->|"2. Rate limits & cache"| Redis["Redis"]
+    API -->|"3. Permission-filtered search"| PG["PostgreSQL (pgvector + FTS)"]
+    PG -->|"Top candidates"| Rerank["Local Reranker (top 5)"]
+    Rerank -->|"Top 5 chunks + doc titles"| Gemini["Gemini API"]
+    Gemini -->|"ANSWER / CHAT / NOT_FOUND / TICKET"| API
+    API -->|"4. Verify citations & save logs"| PG
+    API -->|"5. Stream UI events"| UI
+    UI -.->|"6. Approve ticket (if TICKET)"| API
 ```
+
+> **In short:** Every request is checked against the user's JWT permissions inside PostgreSQL first. Only allowed chunks are sent to Gemini, which returns a single tag (`ANSWER`, `CHAT`, `NOT_FOUND`, or `TICKET`). FastAPI strips the tag, verifies every citation, saves logs/approvals, and streams safe JSON components back to the UI. *(In dev only, an optional Redis worker indexes uploaded docs into PostgreSQL.)*
 
 ---
 
