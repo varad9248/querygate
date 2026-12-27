@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     semantic_cache_enabled: bool = True
     semantic_cache_similarity_threshold: float = 0.95
     semantic_cache_ttl_seconds: int = 3600
+    query_rate_limit_per_hour: int = 20
+    max_upload_bytes: int = 1_048_576
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     chunk_target_tokens: int = 360
     chunk_max_tokens: int = 400

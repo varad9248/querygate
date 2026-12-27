@@ -31,9 +31,9 @@ flowchart LR
 
 | Mode | Recall@5 (n=51) | MRR (n=51) | RBAC Leaks (n=9) | Avg Latency (ms) |
 |---|---:|---:|---:|---:|
-| `vector` | 0.9804 | 0.9477 | 0/9 | 60.3 |
-| `hybrid` | 0.9804 | 0.9657 | 0/9 | 65.8 |
-| `hybrid_rerank` | 1.0000 | 0.9902 | 0/9 | 1766.4 |
+| `vector` | 1.0000 | 0.9608 | 0/9 | 47.5 |
+| `hybrid` | 1.0000 | 0.9902 | 0/9 | 45.2 |
+| `hybrid_rerank` | 1.0000 | 0.9902 | 0/9 | 1139.4 |
 
 - **Abstention Gate** (threshold **`-1.6258`**, tuned strictly on `evals/dev.json`):
   - **Correct Abstention Rate (all unanswerable on held-out `test.json`):** `19/19 (100.00%)` (`10/10` out-of-scope + `9/9` RBAC-restricted non-admin)

@@ -32,7 +32,11 @@ from app.retrieval.search import retrieve
 TEST_EVAL_PATH = ROOT / "evals" / "test.json"
 
 
-async def main(with_llm: bool = False, llm_sample_limit: int = 5) -> None:
+async def main(
+    with_llm: bool = False,
+    llm_sample_limit: int = 5,
+    show_failures: bool = False,
+) -> None:
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
@@ -50,6 +54,7 @@ async def main(with_llm: bool = False, llm_sample_limit: int = 5) -> None:
 
     answerable_total = 0
     answerable_passed = 0
+    false_abstentions: list[dict] = []
 
     llm_checked = 0
     llm_verified_citations_total = 0
@@ -72,7 +77,17 @@ async def main(with_llm: bool = False, llm_sample_limit: int = 5) -> None:
 
         if q["answerable"]:
             answerable_total += 1
-            if not abstained:
+            if abstained:
+                false_abstentions.append(
+                    {
+                        "id": q["id"],
+                        "question": q["question"],
+                        "expected_source_files": q.get("expected_source_files", []),
+                        "top_score": round(top_score, 4) if top_score is not None else None,
+                        "top_source": chunks[0].source_filename if chunks else None,
+                    }
+                )
+            else:
                 answerable_passed += 1
                 if with_llm and llm_checked < llm_sample_limit and settings.gemini_api_key:
                     llm_checked += 1
@@ -133,12 +148,27 @@ async def main(with_llm: bool = False, llm_sample_limit: int = 5) -> None:
         print(f"  - Hallucinated IDs dropped before emit: {llm_dropped_hallucinated_total}")
         print(f"  - Zero hallucinated IDs in emitted `citation_list`: {llm_zero_hallucinated_emitted}")
 
+    if show_failures and false_abstentions:
+        print(f"\n### Falsely Abstained Answerable Questions ({len(false_abstentions)})\n")
+        for f in false_abstentions:
+            print(
+                f"- `{f['id']}` | score=`{f['top_score']}` | top1=`{f['top_source']}` "
+                f"| expected=`{f['expected_source_files']}` | {f['question']}"
+            )
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--with-llm", action="store_true")
     parser.add_argument("--llm-samples", type=int, default=5)
+    parser.add_argument("--show-failures", action="store_true")
     args = parser.parse_args()
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-    asyncio.run(main(with_llm=args.with_llm, llm_sample_limit=args.llm_samples))
+    asyncio.run(
+        main(
+            with_llm=args.with_llm,
+            llm_sample_limit=args.llm_samples,
+            show_failures=args.show_failures,
+        )
+    )

@@ -5,7 +5,8 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import enforce_workspace_access, get_current_user
+from app.api.deps import enforce_workspace_access, get_current_user, require_roles
+from app.core.config import get_settings
 from app.db.models import Document, DocumentChunk
 from app.db.session import get_db
 from app.schemas.auth import CurrentUser
@@ -46,13 +47,19 @@ async def ingest_file(
     title: Annotated[str | None, Form()] = None,
     allowed_roles: Annotated[str, Form()] = "public_employee,engineer,admin",
     workspace_id: Annotated[str | None, Form()] = None,
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_roles("admin")),
 ) -> IngestResponse:
+    settings = get_settings()
     target_workspace = workspace_id or user.workspace_id
     enforce_workspace_access(target_workspace, user)
 
     roles = _validate_roles(allowed_roles.split(","))
     raw_bytes = await file.read()
+    if len(raw_bytes) > settings.max_upload_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"File exceeds maximum allowed size of {settings.max_upload_bytes} bytes (1 MB)",
+        )
     try:
         content = raw_bytes.decode("utf-8")
     except UnicodeDecodeError as exc:
@@ -91,8 +98,14 @@ async def ingest_file(
 @router.post("/ingest-text", response_model=IngestResponse, status_code=status.HTTP_202_ACCEPTED)
 async def ingest_text(
     payload: IngestTextRequest,
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_roles("admin")),
 ) -> IngestResponse:
+    settings = get_settings()
+    if len(payload.content.encode("utf-8")) > settings.max_upload_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"Text content exceeds maximum allowed size of {settings.max_upload_bytes} bytes (1 MB)",
+        )
     roles = _validate_roles(payload.allowed_roles)
     content_hash = compute_content_hash(payload.content)
     job_id = await enqueue_ingestion_job(

@@ -6,7 +6,7 @@ import logging
 import re
 import time
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -34,6 +34,7 @@ from app.services.approvals import (
     propose_create_ticket,
 )
 from app.services.embeddings import embed_texts
+from app.services.queue import get_redis_client
 from app.services.semantic_cache import lookup_semantic_cache, store_semantic_cache
 from app.services.telemetry import record_query_log
 
@@ -91,13 +92,42 @@ def _sse_status(step: str) -> str:
     return f"event: status\ndata: {json.dumps({'step': step})}\n\n"
 
 
+async def _enforce_query_rate_limit(user_id: str, client_ip: str, limit_per_hour: int) -> None:
+    """Lightweight Redis fixed-window limiter (default 20 requests/hour per user or IP)."""
+    if limit_per_hour <= 0:
+        return
+    bucket = int(time.time() // 3600)
+    keys = [
+        f"ratelimit:query:user:{user_id}:{bucket}",
+        f"ratelimit:query:ip:{client_ip}:{bucket}",
+    ]
+    client = get_redis_client()
+    try:
+        for key in keys:
+            count = await client.incr(key)
+            if count == 1:
+                await client.expire(key, 3600)
+            if count > limit_per_hour:
+                ttl = max(1, await client.ttl(key))
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail=f"Rate limit exceeded ({limit_per_hour} queries/hour). Retry in {ttl}s.",
+                    headers={"Retry-After": str(ttl)},
+                )
+    finally:
+        await client.aclose()
+
+
 @router.post("/stream")
 async def query_stream(
+    request: Request,
     payload: QueryStreamRequest,
     user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> StreamingResponse:
     settings = get_settings()
+    client_ip = request.client.host if request.client else "unknown"
+    await _enforce_query_rate_limit(user.user_id, client_ip, settings.query_rate_limit_per_hour)
 
     async def event_generator() -> AsyncIterator[str]:
         start_ts = time.perf_counter()

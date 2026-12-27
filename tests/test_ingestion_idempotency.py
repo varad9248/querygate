@@ -11,7 +11,7 @@ from tests.conftest import auth_headers, login_as
 
 @pytest.mark.asyncio
 async def test_reuploading_same_file_creates_zero_duplicates(client, db_session):
-    login = await login_as(client, "bob.eng@querygate.local")
+    login = await login_as(client, "carol.admin@querygate.local")
     headers = auth_headers(login["access_token"])
 
     unique_marker = uuid.uuid4().hex
