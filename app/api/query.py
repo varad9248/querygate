@@ -20,7 +20,8 @@ from app.db.models import Document
 from app.db.session import get_db
 from app.llm.citations import verify_citations
 from app.llm.gemini import stream_grounded_answer
-from app.llm.rewriter import ChatHistoryTurn, rewrite_query_with_history
+from app.llm.rewriter import ChatHistoryTurn
+from app.llm.router import route_query
 from app.retrieval.search import retrieve
 from app.schemas.auth import CurrentUser
 from app.schemas.sdui import (
@@ -193,7 +194,7 @@ async def query_stream(
     settings = get_settings()
     client_ip = get_trusted_client_ip(request)
     await _enforce_query_rate_limit(user.user_id, client_ip, settings.query_rate_limit_per_hour)
-    if _friendly_reply(payload.query, user.workspace_id) is None and not _is_my_access_query(payload.query):
+    if _friendly_reply(payload.query, user.workspace_id) is None:
         await _check_global_daily_llm_limit(settings.global_daily_llm_limit)
 
     async def event_generator() -> AsyncIterator[str]:
@@ -223,7 +224,22 @@ async def query_stream(
                 yield format_sse_event(AnswerComponent(delta="", done=True))
                 return
 
-            if _is_my_access_query(payload.query):
+            yield _sse_status("Routing your message…")
+            await _increment_global_daily_llm_count()
+            decision = await route_query(payload.query, payload.history)
+            yield _sse_status(f"Intent: {decision.intent}")
+
+            if decision.intent == "chat":
+                chat_reply = decision.reply.strip() or (
+                    "I help with handbook topics in your workspace. "
+                    "Ask me about your authorized runbooks, policies, or incidents."
+                )
+                ttft_ms = (time.perf_counter() - start_ts) * 1000.0
+                yield format_sse_event(AnswerComponent(delta=chat_reply, done=False))
+                yield format_sse_event(AnswerComponent(delta="", done=True))
+                return
+
+            if decision.intent == "my_access":
                 yield _sse_status("Reading your verified JWT claims and authorized documents…")
                 access_reply = await _build_my_access_reply(db, user)
                 ttft_ms = (time.perf_counter() - start_ts) * 1000.0
@@ -231,18 +247,22 @@ async def query_stream(
                 yield format_sse_event(AnswerComponent(delta="", done=True))
                 return
 
-            effective_query = payload.query.strip()
-            if payload.history:
-                yield _sse_status("Rewriting follow-up question using recent conversation context…")
-                rewritten = await rewrite_query_with_history(effective_query, payload.history)
-                if rewritten and rewritten.lower() != effective_query.lower():
-                    effective_query = rewritten
+            # Use rewritten search_query only on multi-turn follow-ups so turn-1 benchmarks stay unchanged
+            if payload.history and decision.search_query.strip():
+                effective_query = decision.search_query.strip()
+                if effective_query.lower() != payload.query.strip().lower():
                     yield _sse_status(f'Standalone search query: "{effective_query}"')
+            else:
+                effective_query = payload.query.strip()
 
-            is_ticket_intent = detect_create_ticket_intent(payload.query)
-            query_embedding = embed_texts([effective_query])[0]
+            is_ticket_intent = (
+                decision.intent == "create_ticket"
+                or detect_create_ticket_intent(payload.query)
+            )
+            # Offload synchronous ONNX embedding so concurrent /health checks do not stall
+            query_embedding = (await asyncio.to_thread(embed_texts, [effective_query]))[0]
 
-            # Role-scoped Redis semantic cache check (never serves across workspaces or role sets)
+            # Role-scoped Redis semantic cache check (never serves across workspaces/roles or ticket intents)
             if not is_ticket_intent and settings.semantic_cache_enabled:
                 cached = await lookup_semantic_cache(
                     workspace_id=user.workspace_id,

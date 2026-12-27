@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from app.api.query import _friendly_reply, _is_my_access_query
+from app.llm.router import RouteDecision
 from tests.conftest import auth_headers, login_as
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +33,16 @@ async def test_greeting_prefixed_question_reaches_retrieval(client):
     login = await login_as(client, "bob.eng@querygate.local")
     headers = auth_headers(login["access_token"])
 
-    with patch("app.api.query.retrieve", new=AsyncMock(return_value=([], 1.0))) as mock_retrieve:
+    with patch(
+        "app.api.query.route_query",
+        new=AsyncMock(
+            return_value=RouteDecision(
+                intent="knowledge",
+                search_query="Hey, how do I roll back?",
+                reply="",
+            )
+        ),
+    ), patch("app.api.query.retrieve", new=AsyncMock(return_value=([], 1.0))) as mock_retrieve:
         resp = await client.post(
             "/query/stream",
             headers=headers,
@@ -47,7 +57,16 @@ async def test_roles_during_incident_question_reaches_retrieval(client):
     login = await login_as(client, "bob.eng@querygate.local")
     headers = auth_headers(login["access_token"])
 
-    with patch("app.api.query.retrieve", new=AsyncMock(return_value=([], 1.0))) as mock_retrieve:
+    with patch(
+        "app.api.query.route_query",
+        new=AsyncMock(
+            return_value=RouteDecision(
+                intent="knowledge",
+                search_query="What are the roles during an incident?",
+                reply="",
+            )
+        ),
+    ), patch("app.api.query.retrieve", new=AsyncMock(return_value=([], 1.0))) as mock_retrieve:
         resp = await client.post(
             "/query/stream",
             headers=headers,
@@ -74,7 +93,10 @@ async def test_my_access_reply_lists_only_authorized_documents(client):
     pub_login = await login_as(client, "alice.public@querygate.local")
     headers = auth_headers(pub_login["access_token"])
 
-    with patch("app.api.query.stream_grounded_answer") as mock_llm:
+    with patch(
+        "app.api.query.route_query",
+        new=AsyncMock(return_value=RouteDecision(intent="my_access", search_query="", reply="")),
+    ), patch("app.api.query.stream_grounded_answer") as mock_llm:
         resp = await client.post(
             "/query/stream",
             headers=headers,

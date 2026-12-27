@@ -7,6 +7,7 @@ from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.db.models import QueryLog
+from app.llm.router import RouteDecision
 from app.services.embeddings import embed_texts
 from app.services.ingestion import ingest_document
 from app.services.semantic_cache import (
@@ -60,7 +61,10 @@ async def test_zero_cross_role_semantic_cache_leakage(client):
     # Also verify via /query/stream API endpoint: public_employee never receives admin cached answer
     pub_login = await login_as(client, "alice.public@querygate.local")
     settings = get_settings()
-    with patch.object(settings, "abstention_threshold", 99.0):
+    with patch.object(settings, "abstention_threshold", 99.0), patch(
+        "app.api.query.route_query",
+        new=AsyncMock(return_value=RouteDecision(intent="knowledge", search_query=secret_question, reply="")),
+    ):
         resp = await client.post(
             "/query/stream",
             headers=auth_headers(pub_login["access_token"]),
@@ -85,6 +89,9 @@ async def test_semantic_cache_hit_and_invalidation_on_new_document(client, db_se
 
     settings = get_settings()
     with patch.object(settings, "abstention_threshold", -99.0), patch(
+        "app.api.query.route_query",
+        new=AsyncMock(return_value=RouteDecision(intent="knowledge", search_query=q, reply="")),
+    ), patch(
         "app.api.query.stream_grounded_answer", side_effect=_fake_stream
     ) as mock_llm:
         # 1. Cold miss -> calls Gemini and populates cache
@@ -140,9 +147,15 @@ async def test_multiturn_followup_rewrites_query_before_retrieval(client):
         return [], 1.0
 
     with patch(
-        "app.api.query.rewrite_query_with_history",
-        new=AsyncMock(return_value=rewritten_q),
-    ) as mock_rewrite, patch(
+        "app.api.query.route_query",
+        new=AsyncMock(
+            return_value=RouteDecision(
+                intent="knowledge",
+                search_query=rewritten_q,
+                reply="",
+            )
+        ),
+    ) as mock_route, patch(
         "app.api.query.retrieve",
         side_effect=_fake_retrieve,
     ):
@@ -160,7 +173,7 @@ async def test_multiturn_followup_rewrites_query_before_retrieval(client):
         assert resp.status_code == 200
         events = _parse_sse_events(resp.text)
 
-    mock_rewrite.assert_awaited_once()
+    mock_route.assert_awaited_once()
     assert captured_queries == [rewritten_q]
     status_steps = [e.get("step", "") for e in events if e.get("_event") == "status"]
     assert any(rewritten_q in step for step in status_steps)
@@ -179,6 +192,9 @@ async def test_ticket_intent_bypasses_semantic_cache_lookup_and_write(client):
 
     settings = get_settings()
     with patch.object(settings, "abstention_threshold", -99.0), patch(
+        "app.api.query.route_query",
+        new=AsyncMock(return_value=RouteDecision(intent="create_ticket", search_query=ticket_q, reply="")),
+    ), patch(
         "app.api.query.stream_grounded_answer", side_effect=_fake_stream
     ), patch(
         "app.api.query.lookup_semantic_cache", new=AsyncMock(return_value=None)
@@ -208,8 +224,14 @@ async def test_semantic_cache_lookup_uses_rewritten_standalone_query(client):
         return embed_texts(texts)
 
     with patch(
-        "app.api.query.rewrite_query_with_history",
-        new=AsyncMock(return_value=rewritten_q),
+        "app.api.query.route_query",
+        new=AsyncMock(
+            return_value=RouteDecision(
+                intent="knowledge",
+                search_query=rewritten_q,
+                reply="",
+            )
+        ),
     ), patch(
         "app.api.query.embed_texts",
         side_effect=_spy_embed,
@@ -231,4 +253,51 @@ async def test_semantic_cache_lookup_uses_rewritten_standalone_query(client):
         assert resp.status_code == 200
 
     assert captured_embed_inputs[0] == rewritten_q
+
+
+@pytest.mark.asyncio
+async def test_router_chat_and_my_access_intents_bypass_retrieval_and_llm_answer(client):
+    pub_login = await login_as(client, "alice.public@querygate.local")
+    headers = auth_headers(pub_login["access_token"])
+
+    # 1. "chat" intent returns router reply without retrieval or answer LLM
+    with patch(
+        "app.api.query.route_query",
+        new=AsyncMock(
+            return_value=RouteDecision(
+                intent="chat",
+                search_query="",
+                reply="I help with handbook topics in your workspace.",
+            )
+        ),
+    ), patch("app.api.query.retrieve") as mock_ret, patch(
+        "app.api.query.stream_grounded_answer"
+    ) as mock_ans:
+        resp_chat = await client.post(
+            "/query/stream",
+            headers=headers,
+            json={"query": "What is the capital of Mars?"},
+        )
+        assert resp_chat.status_code == 200
+        mock_ret.assert_not_called()
+        mock_ans.assert_not_called()
+        assert "I help with handbook topics in your workspace." in resp_chat.text
+
+    # 2. "my_access" intent queries PostgreSQL strictly using JWT claims (never LLM)
+    with patch(
+        "app.api.query.route_query",
+        new=AsyncMock(
+            return_value=RouteDecision(intent="my_access", search_query="", reply="")
+        ),
+    ), patch("app.api.query.stream_grounded_answer") as mock_ans:
+        resp_acc = await client.post(
+            "/query/stream",
+            headers=headers,
+            json={"query": "Tell me what files I can read"},
+        )
+        assert resp_acc.status_code == 200
+        mock_ans.assert_not_called()
+        assert "Workspace: ws_eng" in resp_acc.text
+        assert "Roles: public_employee" in resp_acc.text
+        assert "admin_prod_db_credentials_policy.md" not in resp_acc.text
 

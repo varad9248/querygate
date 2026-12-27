@@ -1,4 +1,7 @@
+import asyncio
+from contextlib import asynccontextmanager
 import logging
+import os
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,8 +14,19 @@ from app.api.metrics import router as metrics_router
 from app.api.query import router as query_router
 from app.api.retrieval import router as retrieval_router
 from app.core.config import get_settings
+from app.retrieval.reranker import get_reranker
+from app.services.embeddings import get_embedding_model
 
 logger = logging.getLogger("querygate.app")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if os.environ.get("SKIP_MODEL_PRELOAD") != "1":
+        # Pre-load local ONNX models off the event loop so first query does not stall
+        await asyncio.to_thread(get_embedding_model)
+        await asyncio.to_thread(get_reranker)
+    yield
 
 
 def create_app() -> FastAPI:
@@ -23,6 +37,7 @@ def create_app() -> FastAPI:
         title="QueryGate API",
         version="0.5.0",
         description="Permission-Aware Enterprise RAG + Governed Action Platform",
+        lifespan=lifespan,
     )
 
     @app.middleware("http")

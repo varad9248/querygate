@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 import uuid
 
 import pytest
@@ -6,6 +6,7 @@ from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.db.models import QueryLog
+from app.llm.router import RouteDecision
 from app.services.telemetry import estimate_cost_usd
 from tests.conftest import auth_headers, login_as
 
@@ -26,30 +27,38 @@ async def test_query_logs_persisted_for_answered_and_abstained_and_workspace_iso
 
     marker = f"telemetry-check-{uuid.uuid4().hex[:8]}"
 
-    # 1. Abstained query in ws_eng
+    # 1. Abstained query in ws_eng (router forces knowledge intent to test abstention gate)
     settings = get_settings()
-    with patch.object(settings, "abstention_threshold", 99.0):
+    abstain_q = f"Out of scope question {marker}"
+    with patch.object(settings, "abstention_threshold", 99.0), patch(
+        "app.api.query.route_query",
+        new=AsyncMock(return_value=RouteDecision(intent="knowledge", search_query=abstain_q, reply="")),
+    ):
         resp_abstain = await client.post(
             "/query/stream",
             headers=eng_headers,
-            json={"query": f"Out of scope question {marker}"},
+            json={"query": abstain_q},
         )
         assert resp_abstain.status_code == 200
 
-    # 2. Answered query in ws_eng (mocked Gemini streaming with usage_out)
+    # 2. Answered query in ws_eng (mocked router + Gemini streaming with usage_out)
     async def _fake_stream(question, chunks, usage_out=None):
         if usage_out is not None:
             usage_out["tokens_in"] = 250
             usage_out["tokens_out"] = 40
         yield f"Answer grounded in [{chunks[0].chunk_id}]."
 
+    ans_q = f"Onboarding security key {marker}"
     with patch.object(settings, "abstention_threshold", -99.0), patch(
+        "app.api.query.route_query",
+        new=AsyncMock(return_value=RouteDecision(intent="knowledge", search_query=ans_q, reply="")),
+    ), patch(
         "app.api.query.stream_grounded_answer", side_effect=_fake_stream
     ):
         resp_ans = await client.post(
             "/query/stream",
             headers=eng_headers,
-            json={"query": f"Onboarding security key {marker}"},
+            json={"query": ans_q},
         )
         assert resp_ans.status_code == 200
 

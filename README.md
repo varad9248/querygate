@@ -44,7 +44,7 @@ flowchart LR
 | **Typed 5-Component SDUI** | Versioned Pydantic v2 + TypeScript discriminated union (`schema_version: "1.0"`): `answer`, `citation_list`, `abstain_notice`, `approval_card`, and `error` — with safe fallback rendering and zero raw HTML injection. |
 | **Governed Ticket Approvals** | Asking to create a ticket never executes directly. It creates a `PENDING` row in `approval_requests`, logs `APPROVAL_PROPOSED`, and emits an `approval_card`. Only `engineer`/`admin` users in the same workspace can confirm or reject; duplicate confirmations create exactly one ticket. |
 | **Observability & Frontend** | Scrollable React chat UI with live collapsible reasoning steps, clickable `[1]` citation badges, smart auto-scroll with `↓` jump button, an **Ops & Audit** drawer (metrics, tickets, audit trail), and an **Upload Doc** modal with job polling. |
-| **CI & Evaluation** | Fast, free GitHub Actions PR CI (`.github/workflows/ci.yml`) with **zero Gemini API calls** running PostgreSQL (`pgvector:0.8.0-pg16`), Redis, 41 pytest checks, retrieval eval gates, and frontend build. |
+| **CI & Evaluation** | Fast, free GitHub Actions PR CI (`.github/workflows/ci.yml`) with **zero Gemini API calls** running PostgreSQL (`pgvector:0.8.0-pg16`), Redis, 47 pytest checks, retrieval eval gates, and frontend build. |
 
 ---
 
@@ -87,7 +87,7 @@ data/corpus/    # Fixed 16-document Engineering & Company Handbook (ws_eng, ws_o
 evals/          # dev.json, test.json, multiturn.json, benchmark scripts, report.md
 frontend/       # Vite + React + TypeScript SDUI chat UI, Ops & Audit drawer, Upload Doc modal
 migrations/     # Numbered SQL migrations (001–004)
-tests/          # 41 automated pytest tests running against isolated querygate_test DB
+tests/          # 47 automated pytest tests running against isolated querygate_test DB
 ```
 
 ---
@@ -141,7 +141,7 @@ Optional background ingestion worker (needed for live file uploads via the **Upl
 ## Running Tests & Evaluations
 
 ```powershell
-# Full automated test suite (41 tests on isolated querygate_test DB)
+# Full automated test suite (47 tests on isolated querygate_test DB)
 .venv\Scripts\python.exe -m pytest -v
 
 # Retrieval benchmark (Vector vs. Hybrid vs. Hybrid + Rerank — zero Gemini calls)

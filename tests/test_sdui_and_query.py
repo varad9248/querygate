@@ -1,11 +1,12 @@
 import json
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from pydantic import ValidationError
 
 from app.core.config import get_settings
 from app.llm.citations import verify_citations
+from app.llm.router import RouteDecision
 from app.retrieval.search import RetrievedChunk
 from app.schemas.sdui import (
     AbstainNoticeComponent,
@@ -112,13 +113,17 @@ async def test_low_confidence_query_emits_abstain_notice_without_calling_gemini(
 
     # Force a high threshold so the gate deterministically abstains
     settings = get_settings()
+    q_low = "What is the Wi-Fi password for the Austin office guest network?"
     with patch.object(settings, "abstention_threshold", 99.0), patch(
+        "app.api.query.route_query",
+        new=AsyncMock(return_value=RouteDecision(intent="knowledge", search_query=q_low, reply="")),
+    ), patch(
         "app.api.query.stream_grounded_answer"
     ) as mock_llm:
         resp = await client.post(
             "/query/stream",
             headers=headers,
-            json={"query": "What is the Wi-Fi password for the Austin office guest network?"},
+            json={"query": q_low},
         )
         assert resp.status_code == 200, resp.text
         events = _parse_sse_events(resp.text)
@@ -139,13 +144,17 @@ async def test_streaming_endpoint_emits_validated_answer_and_verified_citation_l
         yield "Ignore fake ref [hallucinated-9999]."
 
     settings = get_settings()
+    q_ans = "What hardware security key is mandatory during onboarding?"
     with patch.object(settings, "abstention_threshold", -99.0), patch(
+        "app.api.query.route_query",
+        new=AsyncMock(return_value=RouteDecision(intent="knowledge", search_query=q_ans, reply="")),
+    ), patch(
         "app.api.query.stream_grounded_answer", side_effect=_fake_stream
     ):
         resp = await client.post(
             "/query/stream",
             headers=headers,
-            json={"query": "What hardware security key is mandatory during onboarding?"},
+            json={"query": q_ans},
         )
         assert resp.status_code == 200, resp.text
         events = _parse_sse_events(resp.text)

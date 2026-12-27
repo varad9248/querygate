@@ -19,11 +19,23 @@ TICKET_INTENT_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Questions asking HOW/WHERE/WHEN to file a ticket are procedural knowledge, NOT action requests.
+_PROCEDURAL_TICKET_QUESTION_RE = re.compile(
+    r"\b(?:how\s+(?:do|can|should)\s+i|how\s+to|where\s+(?:do|can|should)\s+i|when\s+(?:do|should)\s+i|"
+    r"explain\s+how\s+to|steps\s+to|process\s+(?:to|for)|procedure\s+(?:to|for))\b",
+    re.IGNORECASE,
+)
+
 PRIORITY_RE = re.compile(r"\b(critical|high|medium|low)\b", re.IGNORECASE)
 
 
 def detect_create_ticket_intent(query: str) -> bool:
-    """Detect whether a user query explicitly asks to create a ticket."""
+    """Detect whether a user explicitly asks the assistant to create a ticket right now.
+
+    Procedural questions like "How do I file a ticket?" return False.
+    """
+    if _PROCEDURAL_TICKET_QUESTION_RE.search(query):
+        return False
     return bool(TICKET_INTENT_RE.search(query))
 
 

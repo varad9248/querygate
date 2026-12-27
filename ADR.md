@@ -97,3 +97,10 @@ This document records the core architectural decisions behind **QueryGate** and 
   - Hit rate at strict `0.95` threshold: `2/5` (small sample — directional only, not a production SLA)
 - **Security Rationale:** Partitioning by exact `(workspace_id, roles_hash)` prevents an `admin`'s cached answer from ever being served to a `public_employee` or `engineer`.
 
+---
+
+## Known Limitations
+
+- **Redis Ingestion Queue (`BRPOP`):** The background ingestion worker ([ingestion_worker.py](app/workers/ingestion_worker.py)) currently pops jobs with `BRPOP`, which removes the message from Redis before processing completes. A mid-job worker crash can lose a queued job; production hardening would switch to Redis 6.2+ `BLMOVE` into a per-worker processing list with acknowledgement/recovery semantics.
+- **Typo Sensitivity:** PostgreSQL full-text search uses stemming (`to_tsvector('english', ...)`) without fuzzy trigram matching (`pg_trgm`), so misspelled queries can fall below the abstention threshold and refuse safely.
+

@@ -1,3 +1,4 @@
+import asyncio
 from dataclasses import dataclass
 import time
 import uuid
@@ -243,7 +244,8 @@ async def retrieve(
     resolved_candidate_k = max(resolved_candidate_k, resolved_top_k)
 
     start = time.perf_counter()
-    query_embedding = embed_texts([query])[0]
+    # Offload synchronous CPU/ONNX embedding inference so the event loop stays responsive
+    query_embedding = (await asyncio.to_thread(embed_texts, [query]))[0]
 
     async def _run_queries() -> tuple[list[RetrievedChunk], list[RetrievedChunk]]:
         vec_res = await vector_search(
@@ -284,7 +286,10 @@ async def retrieve(
         elif mode == "hybrid_rerank":
             pool = fused[:resolved_candidate_k]
             if pool:
-                rerank_scores = rerank_documents(query, [c.content for c in pool])
+                # Offload synchronous CPU/ONNX cross-encoder inference so concurrent requests (/health) don't stall
+                rerank_scores = await asyncio.to_thread(
+                    rerank_documents, query, [c.content for c in pool]
+                )
                 for item, r_score in zip(pool, rerank_scores, strict=True):
                     item.rerank_score = r_score
                     item.score = r_score
