@@ -168,7 +168,16 @@ export function App() {
       });
 
       if (!resp.ok || !resp.body) {
-        const text = await resp.text().catch(() => "Request failed");
+        let friendlyMessage = "Request failed. Please try again.";
+        if (resp.status === 429) {
+          friendlyMessage =
+            "Demo is temporarily busy or rate-limited — please try again shortly.";
+        } else {
+          const err = await resp.json().catch(() => null);
+          if (err && typeof err.detail === "string") {
+            friendlyMessage = err.detail;
+          }
+        }
         updateTurn(turnId, (t) => ({
           ...t,
           streaming: false,
@@ -177,8 +186,8 @@ export function App() {
             {
               schema_version: "1.0",
               type: "error",
-              code: `http_${resp.status}`,
-              message: text,
+              code: resp.status === 429 ? "rate_limited" : `http_${resp.status}`,
+              message: friendlyMessage,
             },
           ],
         }));

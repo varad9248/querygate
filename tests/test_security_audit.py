@@ -73,6 +73,10 @@ async def test_cross_workspace_isolation_across_all_protected_endpoints(client):
     )
     cross_job = await client.get(f"/documents/jobs/{job_id}", headers=ops_headers)
     assert cross_job.status_code == 403
+    # Pop the synthetic test job so it does not pollute subsequent worker tests
+    from app.services.queue import pop_ingest_job
+
+    await pop_ingest_job(timeout_seconds=1)
 
     # 2. Propose & confirm a ws_eng approval; verify ws_ops cannot confirm or see ticket/audit
     marker = uuid.uuid4().hex[:8]
@@ -141,8 +145,8 @@ async def test_oversized_inputs_rejected(client):
 
 
 @pytest.mark.asyncio
-async def test_login_rate_limiting_returns_429(client):
-    email = "alice.public@querygate.local"
+async def test_login_rate_limiting_counts_only_failures_and_scopes_by_ip_and_email(client):
+    email = "bob.eng@querygate.local"
     redis_client = get_redis_client()
     try:
         async for key in redis_client.scan_iter("ratelimit:login:*"):
@@ -152,16 +156,46 @@ async def test_login_rate_limiting_returns_429(client):
 
     settings = get_settings()
     with patch.object(settings, "login_rate_limit_per_15m", 3):
-        r1 = await client.post("/auth/login", json={"email": email, "password": "wrong"})
-        r2 = await client.post("/auth/login", json={"email": email, "password": "wrong"})
-        r3 = await client.post("/auth/login", json={"email": email, "password": "wrong"})
-        r4 = await client.post("/auth/login", json={"email": email, "password": "wrong"})
+        # 1. 20 consecutive SUCCESSFUL logins to the same demo account MUST all return 200
+        for _ in range(20):
+            ok = await client.post(
+                "/auth/login",
+                headers={"X-Forwarded-For": "203.0.113.10"},
+                json={"email": email, "password": "password123"},
+            )
+            assert ok.status_code == 200
 
-    assert r1.status_code == 401
-    assert r2.status_code == 401
-    assert r3.status_code == 401
-    assert r4.status_code == 429
-    assert "Retry-After" in r4.headers
+        # 2. Repeated FAILED logins from one (IP, email) trigger 429
+        r1 = await client.post(
+            "/auth/login",
+            headers={"X-Forwarded-For": "203.0.113.10"},
+            json={"email": email, "password": "wrong"},
+        )
+        r2 = await client.post(
+            "/auth/login",
+            headers={"X-Forwarded-For": "203.0.113.10"},
+            json={"email": email, "password": "wrong"},
+        )
+        r3 = await client.post(
+            "/auth/login",
+            headers={"X-Forwarded-For": "203.0.113.10"},
+            json={"email": email, "password": "wrong"},
+        )
+        r4 = await client.post(
+            "/auth/login",
+            headers={"X-Forwarded-For": "203.0.113.10"},
+            json={"email": email, "password": "wrong"},
+        )
+        assert (r1.status_code, r2.status_code, r3.status_code, r4.status_code) == (401, 401, 401, 429)
+        assert "Retry-After" in r4.headers
+
+        # 3. Different IP using the same demo email is NOT locked out
+        other_ip_ok = await client.post(
+            "/auth/login",
+            headers={"X-Forwarded-For": "198.51.100.77"},
+            json={"email": email, "password": "password123"},
+        )
+        assert other_ip_ok.status_code == 200
 
     redis_client = get_redis_client()
     try:

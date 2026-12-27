@@ -100,16 +100,11 @@ def _global_daily_llm_key() -> str:
 
 
 async def _enforce_query_rate_limit(user_id: str, client_ip: str, limit_per_hour: int) -> None:
-    """Proxy-safe Redis fixed-window limiter keyed primarily on authenticated user_id."""
+    """Per-(user_id, client_ip) Redis fixed-window limiter so shared demo visitors don't block each other."""
     if limit_per_hour <= 0:
         return
     bucket = int(time.time() // 3600)
-    # Key on authenticated user_id when present so visitors behind a shared proxy IP don't collide
-    identity_key = (
-        f"ratelimit:query:user:{user_id}:{bucket}"
-        if user_id
-        else f"ratelimit:query:ip:{client_ip}:{bucket}"
-    )
+    identity_key = f"ratelimit:query:{user_id}:{client_ip}:{bucket}"
     client = get_redis_client()
     try:
         count = await client.incr(identity_key)
@@ -119,7 +114,7 @@ async def _enforce_query_rate_limit(user_id: str, client_ip: str, limit_per_hour
             ttl = max(1, await client.ttl(identity_key))
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail=f"Rate limit exceeded ({limit_per_hour} queries/hour). Retry in {ttl}s.",
+                detail="Demo is temporarily busy or rate-limited — please try again shortly.",
                 headers={"Retry-After": str(ttl)},
             )
     finally:
@@ -138,7 +133,7 @@ async def _check_global_daily_llm_limit(limit: int) -> None:
             ttl = max(1, await client.ttl(key))
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail=f"Global daily LLM quota reached ({limit}/day). Retry in {ttl}s.",
+                detail="Demo is temporarily busy or daily quota is reached — please try again shortly.",
                 headers={"Retry-After": str(ttl)},
             )
     finally:
@@ -329,14 +324,23 @@ async def query_stream(
                     )
                 except Exception:
                     logger.exception("Failed to write semantic cache entry")
-        except Exception:
+        except Exception as exc:
             logger.exception("Error during /query/stream")
-            yield format_sse_event(
-                ErrorComponent(
-                    code="query_stream_error",
-                    message="An internal error occurred while processing your query.",
+            err_text = str(exc)
+            if "429" in err_text or "RESOURCE_EXHAUSTED" in err_text or "quota" in err_text.lower():
+                yield format_sse_event(
+                    ErrorComponent(
+                        code="rate_limited",
+                        message="Demo is temporarily busy or rate-limited — please try again shortly.",
+                    )
                 )
-            )
+            else:
+                yield format_sse_event(
+                    ErrorComponent(
+                        code="query_stream_error",
+                        message="An internal error occurred while processing your query.",
+                    )
+                )
         finally:
             total_ms = (time.perf_counter() - start_ts) * 1000.0
             try:

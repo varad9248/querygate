@@ -23,9 +23,10 @@ def _derive_test_database_url() -> str:
     return urlunparse(parsed._replace(path="/querygate_test"))
 
 
-# CRITICAL: Point Settings / SQLAlchemy engine at querygate_test BEFORE importing app.db.session or app.main
+# CRITICAL: Point Settings / SQLAlchemy engine at querygate_test and isolate Redis ingest queue
 TEST_DB_URL = _derive_test_database_url()
 os.environ["DATABASE_URL"] = TEST_DB_URL
+os.environ["INGEST_QUEUE_KEY"] = "querygate:ingest:test_queue"
 get_settings.cache_clear()
 
 from app.db.migrate import run_migrations  # noqa: E402
@@ -63,6 +64,14 @@ async def setup_database():
         )
     await seed_users()
     await seed_corpus()
+    # Clear isolated Redis test ingest queue so stale jobs never leak between runs
+    from app.services.queue import get_redis_client
+
+    r = get_redis_client()
+    try:
+        await r.delete(get_settings().ingest_queue_key)
+    finally:
+        await r.aclose()
     yield
     await engine.dispose()
 
