@@ -74,6 +74,11 @@ A bounded experiment tested always-on intent-preserving query rewriting (includi
 - **Decision: REVERTED.** Because overall `dev.json` answerable pass rate did not improve (`22/25` → `22/25`), always-on turn-1 rewriting was not kept. Multi-turn-only rewriting remains active, avoiding an extra Gemini call on every turn-1 query and refusal.
 - **Root cause:** Broad questions like `"document an incident"` span multiple documents (`oncall_escalation.md` and `deployment_runbook.md`) without matching a single high-density phrase, so `ms-marco-MiniLM-L-6-v2` scores them conservatively below `-1.6258`.
 
+### Known Limitation: Typo Sensitivity
+
+- PostgreSQL full-text search (`to_tsvector('english', ...)` / `to_tsquery`) uses stemming but **not** fuzzy/trigram matching (`pg_trgm`), and exact typos can also reduce cross-encoder rerank scores—causing misspelled queries (e.g., `"deploymnet rolback"`) to score below `-1.6258` and abstain safely rather than guessing.
+- This is an acceptable tradeoff for a precision-first demo; production typo tolerance would add `pg_trgm` fuzzy matching or a lightweight spell-normalization step before retrieval.
+
 ---
 
 ## 4. Clean-DB Semantic Cache Benchmark & Cold-Miss Stage Profiling

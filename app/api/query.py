@@ -10,11 +10,13 @@ import time
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import get_trusted_client_ip
 from app.api.deps import get_current_user
 from app.core.config import get_settings
+from app.db.models import Document
 from app.db.session import get_db
 from app.llm.citations import verify_citations
 from app.llm.gemini import stream_grounded_answer
@@ -44,43 +46,73 @@ logger = logging.getLogger("querygate.query")
 
 router = APIRouter(prefix="/query", tags=["query"])
 
-_GREETING_RE = re.compile(
-    r"^\s*(hi|hello|hey|yo|good\s+(morning|afternoon|evening)|how\s+are\s+you|who\s+are\s+you|help|thanks|thank\s+you|bye|goodbye)[!.,?\s]*$",
+# Entire normalized message must match a standalone greeting or thanks (never partial substring).
+_GREETING_ONLY_RE = re.compile(
+    r"^(?:hi|hello|hey|yo|good\s+(?:morning|afternoon|evening)|thanks|thank\s+you|bye|goodbye)$",
     re.IGNORECASE,
 )
 
-_META_HELP_RE = re.compile(
-    r"\b(what\s+(is|are)\s+(your|you)\s+(work|role|job|purpose|capabilities)|"
-    r"how\s+can\s+you\s+help|"
-    r"what\s+can\s+you\s+do|"
-    r"how\s+do\s+(you|i)\s+(work|use\s+you)|"
-    r"who\s+are\s+you)\b",
+# Clear first-person questions strictly about the authenticated user's own access/roles/docs.
+_MY_ACCESS_RE = re.compile(
+    r"^(?:"
+    r"what(?:\s+is|'s|\s+are)\s+my\s+(?:access|roles?|permissions?|workspace)"
+    r"|which\s+(?:documents|docs|files)\s+can\s+i\s+(?:access|read|see|view)"
+    r"|what\s+(?:documents|docs|files)\s+(?:can\s+i\s+(?:access|read|see|view)|do\s+i\s+have\s+access\s+to)"
+    r"|what\s+permissions\s+do\s+i\s+have"
+    r"|what\s+roles?\s+do\s+i\s+have"
+    r"|which\s+workspace\s+am\s+i\s+in"
+    r"|show\s+my\s+(?:access|roles?|permissions?|documents|docs)"
+    r")$",
     re.IGNORECASE,
 )
+
+
+def _normalize_shortcut_text(query: str) -> str:
+    """Lowercase, strip surrounding punctuation/whitespace, and collapse internal spaces."""
+    cleaned = re.sub(r"[^\w\s']", " ", query.strip().lower())
+    return re.sub(r"\s+", " ", cleaned).strip()
 
 
 def _friendly_reply(query: str, workspace_id: str) -> str | None:
-    if _META_HELP_RE.search(query):
-        return (
-            f"I'm **QueryGate**, your workspace assistant for `{workspace_id}`. Here's how I can help:\n"
-            "- **Answer questions** strictly from your authorized runbooks, policies, and incident docs with clickable sources.\n"
-            "- **Protect sensitive data** by respecting your workspace and role permissions (I abstain instead of guessing).\n"
-            "- **Propose ticket creation** — just say *create a ticket* and I'll queue an approval card for you to confirm."
-        )
-
-    match = _GREETING_RE.match(query)
-    if not match:
+    normalized = _normalize_shortcut_text(query)
+    if not _GREETING_ONLY_RE.fullmatch(normalized):
         return None
-    token = match.group(1).lower()
-    if token.startswith(("thank",)):
+    if normalized.startswith("thank"):
         return "You're welcome! Let me know if you need anything else from your workspace docs."
-    if token in {"bye", "goodbye"}:
+    if normalized in {"bye", "goodbye"}:
         return "Goodbye! Come back anytime you need help with your runbooks or policies."
     return (
-        f"Hi! I'm **QueryGate**, your assistant for the `{workspace_id}` workspace. "
-        "Ask me anything about your runbooks, policies, or incidents—or ask me to create a ticket "
+        f"Hi! I'm QueryGate, your assistant for the {workspace_id} workspace. "
+        "Ask me anything about your authorized runbooks, policies, or incidents—or ask me to create a ticket "
         "and I'll queue it for your approval."
     )
+
+
+def _is_my_access_query(query: str) -> bool:
+    normalized = _normalize_shortcut_text(query)
+    return bool(_MY_ACCESS_RE.fullmatch(normalized))
+
+
+async def _build_my_access_reply(db: AsyncSession, user: CurrentUser) -> str:
+    """Build an exact access summary strictly from verified JWT claims and SQL-filtered documents."""
+    stmt = (
+        select(Document.title, Document.source_filename)
+        .where(
+            Document.workspace_id == user.workspace_id,
+            Document.allowed_roles.overlap(user.roles),
+        )
+        .order_by(Document.title.asc())
+    )
+    rows = (await db.execute(stmt)).all()
+    roles_text = ", ".join(sorted(user.roles))
+    lines = [
+        f"Workspace: {user.workspace_id}",
+        f"Roles: {roles_text}",
+        f"Accessible documents ({len(rows)}):",
+    ]
+    for title, filename in rows:
+        lines.append(f"- {title} ({filename})")
+    return "\n".join(lines)
 
 
 class QueryStreamRequest(BaseModel):
@@ -161,7 +193,7 @@ async def query_stream(
     settings = get_settings()
     client_ip = get_trusted_client_ip(request)
     await _enforce_query_rate_limit(user.user_id, client_ip, settings.query_rate_limit_per_hour)
-    if _friendly_reply(payload.query, user.workspace_id) is None:
+    if _friendly_reply(payload.query, user.workspace_id) is None and not _is_my_access_query(payload.query):
         await _check_global_daily_llm_limit(settings.global_daily_llm_limit)
 
     async def event_generator() -> AsyncIterator[str]:
@@ -188,6 +220,14 @@ async def query_stream(
                         ttft_ms = (time.perf_counter() - start_ts) * 1000.0
                     yield format_sse_event(AnswerComponent(delta=chunk, done=False))
                     await asyncio.sleep(0.025)
+                yield format_sse_event(AnswerComponent(delta="", done=True))
+                return
+
+            if _is_my_access_query(payload.query):
+                yield _sse_status("Reading your verified JWT claims and authorized documents…")
+                access_reply = await _build_my_access_reply(db, user)
+                ttft_ms = (time.perf_counter() - start_ts) * 1000.0
+                yield format_sse_event(AnswerComponent(delta=access_reply, done=False))
                 yield format_sse_event(AnswerComponent(delta="", done=True))
                 return
 
