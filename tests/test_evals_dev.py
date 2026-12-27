@@ -13,7 +13,7 @@ def test_evals_dev_json_has_30_valid_questions_with_unanswerable_cases():
 
     assert data["split"] == "dev"
     questions = data["questions"]
-    assert len(questions) == 30, f"Expected 30 questions in evals/dev.json, found {len(questions)}"
+    assert len(questions) >= 30, f"Expected >= 30 questions in evals/dev.json, found {len(questions)}"
 
     valid_doc_ids = {doc["id"] for doc in manifest["documents"]}
     seen_ids = set()

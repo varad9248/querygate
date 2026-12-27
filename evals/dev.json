@@ -272,6 +272,15 @@
       "answerable": false,
       "expected_doc_ids": [],
       "expected_answer_contains": []
+    },
+    {
+      "id": "dev-31",
+      "workspace_id": "ws_eng",
+      "user_roles": ["public_employee", "engineer"],
+      "question": "How do I document an incident and what are my next steps?",
+      "answerable": true,
+      "expected_doc_ids": ["eng-oncall-escalation", "eng-deploy-runbook"],
+      "expected_answer_contains": ["#incident-bridge", "15 minutes"]
     }
   ]
 }

@@ -284,10 +284,10 @@ async def query_stream(
             sig = inspect.signature(target_fn)
             if "usage_out" in sig.parameters:
                 token_stream = stream_grounded_answer(
-                    payload.query, chunks, usage_out=usage
+                    effective_query, chunks, usage_out=usage
                 )
             else:
-                token_stream = stream_grounded_answer(payload.query, chunks)
+                token_stream = stream_grounded_answer(effective_query, chunks)
 
             async for delta in token_stream:
                 if ttft_ms is None:

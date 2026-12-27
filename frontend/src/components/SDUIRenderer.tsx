@@ -92,10 +92,14 @@ function renderFormattedAnswer(
     nodes.push(text.slice(lastIndex));
   }
 
-  // Collapse any double-space or space-before-punctuation left by stripped UUIDs
+  // Collapse any double-space, space-before-punctuation, or stray Markdown asterisks
   return nodes.map((node, idx) => {
     if (typeof node === "string") {
-      const cleaned = node.replace(/\s+([.,;:!?])/g, "$1").replace(/ {2,}/g, " ");
+      const cleaned = node
+        .replace(/:\*/g, ":")
+        .replace(/\*{1,2}/g, "")
+        .replace(/\s+([.,;:!?])/g, "$1")
+        .replace(/ {2,}/g, " ");
       return <Fragment key={`txt-${idx}`}>{cleaned}</Fragment>;
     }
     return node;
