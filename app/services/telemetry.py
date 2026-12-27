@@ -5,14 +5,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import QueryLog
 
-# Gemini 2.5 Flash indicative pricing per 1M tokens (USD)
+# Gemini Flash-Lite indicative pricing per 1M tokens (USD)
 # Kept configurable here for transparent cost estimation.
 MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
-    "gemini-2.5-flash": (0.15, 0.60),
+    "gemini-3.5-flash-lite": (0.10, 0.40),
+    "gemini-helium": (0.15, 0.60),
     "gemini-2.0-flash-lite": (0.075, 0.30),
-    "gemini-2.0-flash": (0.10, 0.40),
 }
-DEFAULT_PRICING = (0.15, 0.60)
+DEFAULT_PRICING = (0.10, 0.40)
 
 
 def estimate_cost_usd(model_name: str, tokens_in: int, tokens_out: int) -> Decimal:

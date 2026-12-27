@@ -27,11 +27,13 @@ flowchart LR
 
 ## Measured Benchmark Results (`evals/test.json`, `n=70`, `top_k=5`)
 
-| Mode | Recall@5 | MRR | RBAC Leaks | Avg Latency (ms) |
+*Retrieval `Recall@5` and `MRR` are computed strictly on the **51 answerable** held-out questions (`45` general + `6` admin-authorized). RBAC leakage is tested on the `9` restricted non-admin probes, and abstention is tested on all `19` unanswerable/restricted queries.*
+
+| Mode | Recall@5 (n=51) | MRR (n=51) | RBAC Leaks (n=9) | Avg Latency (ms) |
 |---|---:|---:|---:|---:|
-| `vector` | 1.0000 | 0.9559 | 0/9 | 32.0 |
-| `hybrid` | 0.9804 | 0.9706 | 0/9 | 32.7 |
-| `hybrid_rerank` | 1.0000 | 0.9902 | 0/9 | 1500.9 |
+| `vector` | 0.9804 | 0.9477 | 0/9 | 60.3 |
+| `hybrid` | 0.9804 | 0.9657 | 0/9 | 65.8 |
+| `hybrid_rerank` | 1.0000 | 0.9902 | 0/9 | 1766.4 |
 
 - **Abstention Gate** (threshold **`-1.6258`**, tuned strictly on `evals/dev.json`):
   - **Correct Abstention Rate (all unanswerable on held-out `test.json`):** `19/19 (100.00%)` (`10/10` out-of-scope + `9/9` RBAC-restricted non-admin)
@@ -41,12 +43,12 @@ See [evals/report.md](evals/report.md) for full methodology and failure analyses
 
 ---
 
-## 5-Step Local Quickstart
+## 5-Step Local Quickstart (Local Development Server)
 
 1. **Configure environment:**
    ```powershell
    Copy-Item .env.example .env
-   # Add your GEMINI_API_KEY to .env (GEMINI_MODEL defaults to gemini-2.5-flash)
+   # Add your GEMINI_API_KEY to .env (GEMINI_MODEL defaults to gemini-3.5-flash-lite)
    ```
 2. **Start PostgreSQL (`pgvector:0.8.0-pg16`) and Redis:**
    ```powershell

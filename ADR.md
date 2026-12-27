@@ -7,7 +7,7 @@ This document records the core architectural decisions behind **QueryGate** and 
 ## ADR-001: Official `google-genai` SDK Over Orchestration Frameworks
 
 - **Status:** Accepted
-- **Decision:** Call Gemini directly through the official `google-genai` SDK (`from google import genai`) in [gemini.py](app/llm/gemini.py), reading `GEMINI_MODEL` (`gemini-2.5-flash` by default) from `.env`. Do **not** install `langchain`, `langchain-community`, `llama-index`, `langgraph`, or deprecated `google-generativeai`.
+- **Decision:** Call Gemini directly through the official `google-genai` SDK (`from google import genai`) in [gemini.py](app/llm/gemini.py), reading `GEMINI_MODEL` (`gemini-3.5-flash-lite` by default) from `.env`. Do **not** install `langchain`, `langchain-community`, `llama-index`, `langgraph`, or deprecated `google-generativeai`.
 - **Rationale:**
   - Full control over SSE event framing, TTFT measurement, token usage capture, and post-stream citation validation.
   - Smaller dependency surface, faster installs, predictable async behavior with FastAPI.
@@ -76,7 +76,7 @@ This document records the core architectural decisions behind **QueryGate** and 
 ## ADR-007: Multi-Turn Contextual Query Rewriting Before Hybrid Retrieval
 
 - **Status:** Accepted
-- **Decision:** Accept up to 4 recent turns of conversation `history` in `POST /query/stream`. When non-empty, call `gemini-2.5-flash` (`temperature=0.0`) via raw `google-genai` in [rewriter.py](app/llm/rewriter.py) to rewrite pronoun-heavy follow-ups into standalone search queries before embedding and retrieval, surfacing the rewritten query in the SSE `status` reasoning panel.
+- **Decision:** Accept up to 4 recent turns of conversation `history` in `POST /query/stream`. When non-empty, call `gemini-3.5-flash-lite` (`temperature=0.0`) via raw `google-genai` in [rewriter.py](app/llm/rewriter.py) to rewrite pronoun-heavy follow-ups into standalone search queries before embedding and retrieval, surfacing the rewritten query in the SSE `status` reasoning panel.
 - **Measured Result (`evals/multiturn.json`, `n=10`):**
   - Without rewriting: Recall@5 `1.0000`, MRR `0.9500`
   - With Gemini rewriting: Recall@5 `1.0000`, MRR **`1.0000`**
@@ -87,9 +87,12 @@ This document records the core architectural decisions behind **QueryGate** and 
 ## ADR-008: Role-Scoped Redis Semantic Cache with Write-Time Invalidation
 
 - **Status:** Accepted
-- **Decision:** Cache grounded, non-abstained, non-approval responses in Redis partitioned strictly by `semcache:{workspace_id}:{sha256(sorted(roles))[:16]}` with cosine similarity threshold `>= 0.95` over 384-dim `bge-small-en-v1.5` query embeddings ([semantic_cache.py](app/services/semantic_cache.py)). Invalidate all cache buckets for a workspace whenever a new (non-deduplicated) document is ingested.
-- **Measured Result (`evals/run_cache_benchmark.py`, `n=5` paraphrased pairs):**
-  - Cold miss: `6885.3 ms` | Semantic cache hit: **`44.3 ms`** (**`155.6x` faster**)
-  - Hit rate at strict `0.95` threshold: `2/5` (**40% LLM calls saved**)
+- **Decision:** Cache grounded, non-abstained, non-approval responses in Redis partitioned strictly by `semcache:{workspace_id}:{sha256(sorted(roles))[:16]}` with cosine similarity threshold `>= 0.95` over 384-dim `bge-small-en-v1.5` query embeddings ([semantic_cache.py](app/services/semantic_cache.py)).
+  - **Action bypass:** Ticket-creation intent bypasses both cache lookup and cache write so a cache hit can never replay a stale `approval_card`.
+  - **Rewritten-query keying:** Multi-turn rewriting always runs *before* cache lookup and write so ambiguous follow-ups never collide across chats.
+  - **Invalidation scope:** Invalidate all cache buckets for a workspace whenever a new (non-deduplicated) document is ingested. *Note: only additive document ingestion is currently exposed (no document-delete or role-update endpoints exist yet); any future delete/role mutation endpoint must call `invalidate_workspace_cache(workspace_id)`.*
+- **Measured Result (`evals/run_cache_benchmark.py`, `n=5` paraphrased pairs, warmed-up local CPU):**
+  - Cold miss (`embed + hybrid_rerank + store`): `6182.3 ms` | Semantic cache hit (`embed + Redis cosine`): `44.2 ms`
+  - Hit rate at strict `0.95` threshold: `2/5` (small sample — directional only, not a production SLA)
 - **Security Rationale:** Partitioning by exact `(workspace_id, roles_hash)` prevents an `admin`'s cached answer from ever being served to a `public_employee` or `engineer`.
 

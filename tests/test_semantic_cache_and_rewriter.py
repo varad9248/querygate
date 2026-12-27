@@ -164,3 +164,71 @@ async def test_multiturn_followup_rewrites_query_before_retrieval(client):
     assert captured_queries == [rewritten_q]
     status_steps = [e.get("step", "") for e in events if e.get("_event") == "status"]
     assert any(rewritten_q in step for step in status_steps)
+
+
+@pytest.mark.asyncio
+async def test_ticket_intent_bypasses_semantic_cache_lookup_and_write(client):
+    await invalidate_workspace_cache("ws_eng")
+    eng_login = await login_as(client, "bob.eng@querygate.local")
+    headers = auth_headers(eng_login["access_token"])
+    marker = uuid.uuid4().hex[:8]
+    ticket_q = f"Please create a high priority ticket to review deployment rollback {marker}"
+
+    async def _fake_stream(question, chunks, usage_out=None):
+        yield f"Rollback uses kubectl rollout undo [{chunks[0].chunk_id}]."
+
+    settings = get_settings()
+    with patch.object(settings, "abstention_threshold", -99.0), patch(
+        "app.api.query.stream_grounded_answer", side_effect=_fake_stream
+    ), patch(
+        "app.api.query.lookup_semantic_cache", new=AsyncMock(return_value=None)
+    ) as mock_lookup, patch(
+        "app.api.query.store_semantic_cache", new=AsyncMock()
+    ) as mock_store:
+        resp = await client.post("/query/stream", headers=headers, json={"query": ticket_q})
+        assert resp.status_code == 200
+        events = _parse_sse_events(resp.text)
+
+    assert any(e.get("type") == "approval_card" for e in events)
+    mock_lookup.assert_not_awaited()
+    mock_store.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_semantic_cache_lookup_uses_rewritten_standalone_query(client):
+    await invalidate_workspace_cache("ws_eng")
+    eng_login = await login_as(client, "bob.eng@querygate.local")
+    headers = auth_headers(eng_login["access_token"])
+
+    rewritten_q = "What are the API Gateway rate limits for public_employee tokens?"
+    captured_embed_inputs: list[str] = []
+
+    def _spy_embed(texts):
+        captured_embed_inputs.extend(texts)
+        return embed_texts(texts)
+
+    with patch(
+        "app.api.query.rewrite_query_with_history",
+        new=AsyncMock(return_value=rewritten_q),
+    ), patch(
+        "app.api.query.embed_texts",
+        side_effect=_spy_embed,
+    ), patch(
+        "app.api.query.retrieve",
+        new=AsyncMock(return_value=([], 1.0)),
+    ):
+        resp = await client.post(
+            "/query/stream",
+            headers=headers,
+            json={
+                "query": "What about its limits?",
+                "history": [
+                    {"role": "user", "content": "Tell me about the API Gateway."},
+                    {"role": "assistant", "content": "It enforces rate limits per role."},
+                ],
+            },
+        )
+        assert resp.status_code == 200
+
+    assert captured_embed_inputs[0] == rewritten_q
+

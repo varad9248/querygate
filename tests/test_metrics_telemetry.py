@@ -10,9 +10,9 @@ from app.services.telemetry import estimate_cost_usd
 from tests.conftest import auth_headers, login_as
 
 
-def test_estimate_cost_usd_gemini_2_5_flash():
-    cost = estimate_cost_usd("gemini-2.5-flash", tokens_in=1_000_000, tokens_out=1_000_000)
-    assert float(cost) == pytest.approx(0.75, rel=1e-6)
+def test_estimate_cost_usd_gemini_3_5_flash_lite():
+    cost = estimate_cost_usd("gemini-3.5-flash-lite", tokens_in=1_000_000, tokens_out=1_000_000)
+    assert float(cost) == pytest.approx(0.50, rel=1e-6)
 
 
 @pytest.mark.asyncio

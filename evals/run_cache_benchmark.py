@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app.db.session import AsyncSessionLocal, engine
+from app.retrieval.reranker import rerank_documents
 from app.retrieval.search import retrieve
 from app.services.embeddings import embed_texts
 from app.services.semantic_cache import (
@@ -42,6 +43,10 @@ async def main() -> None:
     workspace = "ws_eng"
     roles = ["public_employee", "engineer"]
     await invalidate_workspace_cache(workspace)
+
+    # Warm up local ONNX embedding & cross-encoder models BEFORE starting timers
+    _ = embed_texts(["warmup query"])
+    _ = rerank_documents("warmup query", ["warmup document text"])
 
     cold_latencies: list[float] = []
     warm_latencies: list[float] = []
