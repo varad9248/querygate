@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60
 
     embedding_model: str = "BAAI/bge-small-en-v1.5"
+    reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+    retrieval_candidate_k: int = 20
+    retrieval_rrf_k: int = 60
+    retrieval_top_k: int = 5
     chunk_target_tokens: int = 360
     chunk_max_tokens: int = 400
     chunk_overlap_tokens: int = 40
