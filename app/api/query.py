@@ -12,6 +12,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.auth import get_trusted_client_ip
 from app.api.deps import get_current_user
 from app.core.config import get_settings
 from app.db.session import get_db
@@ -83,24 +84,14 @@ def _friendly_reply(query: str, workspace_id: str) -> str | None:
 
 
 class QueryStreamRequest(BaseModel):
-    query: str = Field(..., min_length=1, max_length=2000)
+    query: str = Field(..., min_length=1, max_length=1000)
     top_k: int = Field(default=5, ge=1, le=20)
-    history: list[ChatHistoryTurn] = Field(default_factory=list, max_length=8)
+    history: list[ChatHistoryTurn] = Field(default_factory=list, max_length=6)
 
 
 def _sse_status(step: str) -> str:
     """Out-of-band progress event for the UI's collapsible reasoning steps panel."""
     return f"event: status\ndata: {json.dumps({'step': step})}\n\n"
-
-
-def _client_ip(request: Request) -> str:
-    """Read first entry from X-Forwarded-For behind Render/Vercel proxies."""
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        first = forwarded.split(",")[0].strip()
-        if first:
-            return first
-    return request.client.host if request.client else "unknown"
 
 
 def _global_daily_llm_key() -> str:
@@ -173,7 +164,7 @@ async def query_stream(
     db: AsyncSession = Depends(get_db),
 ) -> StreamingResponse:
     settings = get_settings()
-    client_ip = _client_ip(request)
+    client_ip = get_trusted_client_ip(request)
     await _enforce_query_rate_limit(user.user_id, client_ip, settings.query_rate_limit_per_hour)
     if _friendly_reply(payload.query, user.workspace_id) is None:
         await _check_global_daily_llm_limit(settings.global_daily_llm_limit)
@@ -338,12 +329,12 @@ async def query_stream(
                     )
                 except Exception:
                     logger.exception("Failed to write semantic cache entry")
-        except Exception as exc:
+        except Exception:
             logger.exception("Error during /query/stream")
             yield format_sse_event(
                 ErrorComponent(
                     code="query_stream_error",
-                    message=str(exc),
+                    message="An internal error occurred while processing your query.",
                 )
             )
         finally:

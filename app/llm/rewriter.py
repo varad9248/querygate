@@ -24,7 +24,7 @@ REWRITE_SYSTEM_INSTRUCTION = (
 
 class ChatHistoryTurn(BaseModel):
     role: Literal["user", "assistant"]
-    content: str = Field(..., min_length=1, max_length=2000)
+    content: str = Field(..., min_length=1, max_length=1000)
 
 
 def _format_history(history: list[ChatHistoryTurn], max_turns: int = 4) -> str:

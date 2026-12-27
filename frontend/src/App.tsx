@@ -318,6 +318,9 @@ export function App() {
             <button type="submit" className="btn-primary">
               Login
             </button>
+            <p className="muted small demo-notice">
+              Shared public demo — do not enter real or private data.
+            </p>
           </form>
         </main>
       ) : (
@@ -439,6 +442,9 @@ export function App() {
                 {streaming ? "Sending…" : "Send"}
               </button>
             </form>
+            <p className="muted small demo-notice">
+              Shared public demo — do not enter real or private data.
+            </p>
           </footer>
 
           <OpsAuditDrawer

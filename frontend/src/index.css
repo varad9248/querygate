@@ -394,6 +394,11 @@ body,
   color: #991b1b;
 }
 
+.demo-notice {
+  text-align: center;
+  margin-top: 0.4rem;
+}
+
 .header h1 {
   margin: 0;
   font-size: 1.4rem;

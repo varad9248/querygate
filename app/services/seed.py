@@ -15,7 +15,15 @@ from app.services.ingestion import ingest_document
 CORPUS_DIR = Path(__file__).resolve().parents[2] / "data" / "corpus"
 
 def _admin_password() -> str:
-    return os.environ.get("SEED_ADMIN_PASSWORD") or "password123"
+    env = os.environ.get("ENV", "development").strip().lower()
+    pw = os.environ.get("SEED_ADMIN_PASSWORD", "").strip()
+    if env == "production" and (
+        not pw or pw in {"password123", "change-me-admin-password"} or len(pw) < 12
+    ):
+        raise RuntimeError(
+            "SECURITY: SEED_ADMIN_PASSWORD must be set to a strong password (>= 12 chars) in production."
+        )
+    return pw or "password123"
 
 
 def _default_users() -> list[dict]:

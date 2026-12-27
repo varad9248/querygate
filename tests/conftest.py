@@ -81,6 +81,16 @@ async def client():
 
 
 async def login_as(client: AsyncClient, email: str, password: str = "password123") -> dict:
+    # Reset login rate-limit keys for helper calls (dedicated rate-limit test calls /auth/login directly)
+    from app.services.queue import get_redis_client
+
+    r = get_redis_client()
+    try:
+        async for key in r.scan_iter("ratelimit:login:*"):
+            await r.delete(key)
+    finally:
+        await r.aclose()
+
     resp = await client.post("/auth/login", json={"email": email, "password": password})
     assert resp.status_code == 200, resp.text
     return resp.json()

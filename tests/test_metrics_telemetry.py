@@ -70,15 +70,26 @@ async def test_query_logs_persisted_for_answered_and_abstained_and_workspace_iso
     assert answered_row.tokens_out == 40
     assert float(answered_row.estimated_cost_usd) > 0
 
-    # 3. Verify GET /metrics/queries returns ws_eng stats and NEVER leaks to ws_ops
+    # 3. Verify GET /metrics/queries hides raw logs for non-admins and isolates workspaces
+    eng_admin_login = await login_as(client, "carol.admin@querygate.local")
+    ops_admin_login = await login_as(client, "eve.admin@querygate.local")
+
     eng_metrics = (await client.get("/metrics/queries", headers=eng_headers)).json()
+    eng_admin_metrics = (
+        await client.get("/metrics/queries", headers=auth_headers(eng_admin_login["access_token"]))
+    ).json()
     ops_metrics = (await client.get("/metrics/queries", headers=ops_headers)).json()
+    ops_admin_metrics = (
+        await client.get("/metrics/queries", headers=auth_headers(ops_admin_login["access_token"]))
+    ).json()
 
     assert eng_metrics["workspace_id"] == "ws_eng"
     assert eng_metrics["total_queries"] >= 2
     assert eng_metrics["total_tokens_in"] >= 250
     assert eng_metrics["total_tokens_out"] >= 40
-    assert any(marker in row["query"] for row in eng_metrics["recent_logs"])
+    assert eng_metrics["recent_logs"] == []  # Non-admin receives aggregate metrics only
+    assert any(marker in row["query"] for row in eng_admin_metrics["recent_logs"])
 
     assert ops_metrics["workspace_id"] == "ws_ops"
-    assert not any(marker in row["query"] for row in ops_metrics["recent_logs"])
+    assert ops_metrics["recent_logs"] == []
+    assert not any(marker in row["query"] for row in ops_admin_metrics["recent_logs"])

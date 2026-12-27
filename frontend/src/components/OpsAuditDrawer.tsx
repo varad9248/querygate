@@ -111,6 +111,9 @@ export function OpsAuditDrawer({
         {metrics && (
           <section className="drawer-section">
             <div className="card-label">Query Metrics ({metrics.workspace_id})</div>
+            <p className="muted small">
+              Non-admin accounts see aggregate metrics and their own tickets/audit entries only.
+            </p>
             <div className="metric-grid">
               <div className="metric-card">
                 <span className="metric-val">{metrics.total_queries}</span>

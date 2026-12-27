@@ -44,6 +44,12 @@ async def get_query_metrics(
     tokens_out = sum(int(r.tokens_out) for r in rows)
     total_cost = sum(float(r.estimated_cost_usd) for r in rows)
 
+    is_admin = "admin" in user.roles
+    # Non-admin shared demo accounts receive aggregate metrics only (no raw query strings)
+    recent_logs = (
+        [QueryLogOut.model_validate(r) for r in rows[:limit]] if is_admin else []
+    )
+
     return QueryMetricsSummary(
         workspace_id=user.workspace_id,
         total_queries=total,
@@ -57,5 +63,5 @@ async def get_query_metrics(
         total_tokens_in=tokens_in,
         total_tokens_out=tokens_out,
         total_estimated_cost_usd=round(total_cost, 8),
-        recent_logs=[QueryLogOut.model_validate(r) for r in rows[:limit]],
+        recent_logs=recent_logs,
     )

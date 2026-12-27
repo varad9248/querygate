@@ -98,13 +98,10 @@ async def list_tickets(
     user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> list[TicketOut]:
-    rows = (
-        await db.execute(
-            select(Ticket)
-            .where(Ticket.workspace_id == user.workspace_id)
-            .order_by(Ticket.created_at.desc())
-        )
-    ).scalars().all()
+    stmt = select(Ticket).where(Ticket.workspace_id == user.workspace_id)
+    if "admin" not in user.roles:
+        stmt = stmt.where(Ticket.created_by_user_id == uuid.UUID(user.user_id))
+    rows = (await db.execute(stmt.order_by(Ticket.created_at.desc()))).scalars().all()
     return [TicketOut.model_validate(t) for t in rows]
 
 
@@ -113,11 +110,8 @@ async def list_audit_logs(
     user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> list[AuditLogOut]:
-    rows = (
-        await db.execute(
-            select(AuditLog)
-            .where(AuditLog.workspace_id == user.workspace_id)
-            .order_by(AuditLog.created_at.desc())
-        )
-    ).scalars().all()
+    stmt = select(AuditLog).where(AuditLog.workspace_id == user.workspace_id)
+    if "admin" not in user.roles:
+        stmt = stmt.where(AuditLog.user_id == uuid.UUID(user.user_id))
+    rows = (await db.execute(stmt.order_by(AuditLog.created_at.desc()))).scalars().all()
     return [AuditLogOut.model_validate(log) for log in rows]
