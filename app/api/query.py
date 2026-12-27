@@ -1,6 +1,9 @@
+import asyncio
 from collections.abc import AsyncIterator
 import inspect
+import json
 import logging
+import re
 import time
 
 from fastapi import APIRouter, Depends
@@ -34,10 +37,53 @@ logger = logging.getLogger("querygate.query")
 
 router = APIRouter(prefix="/query", tags=["query"])
 
+_GREETING_RE = re.compile(
+    r"^\s*(hi|hello|hey|yo|good\s+(morning|afternoon|evening)|how\s+are\s+you|who\s+are\s+you|help|thanks|thank\s+you|bye|goodbye)[!.,?\s]*$",
+    re.IGNORECASE,
+)
+
+_META_HELP_RE = re.compile(
+    r"\b(what\s+(is|are)\s+(your|you)\s+(work|role|job|purpose|capabilities)|"
+    r"how\s+can\s+you\s+help|"
+    r"what\s+can\s+you\s+do|"
+    r"how\s+do\s+(you|i)\s+(work|use\s+you)|"
+    r"who\s+are\s+you)\b",
+    re.IGNORECASE,
+)
+
+
+def _friendly_reply(query: str, workspace_id: str) -> str | None:
+    if _META_HELP_RE.search(query):
+        return (
+            f"I'm **QueryGate**, your workspace assistant for `{workspace_id}`. Here's how I can help:\n"
+            "- **Answer questions** strictly from your authorized runbooks, policies, and incident docs with clickable sources.\n"
+            "- **Protect sensitive data** by respecting your workspace and role permissions (I abstain instead of guessing).\n"
+            "- **Propose ticket creation** — just say *create a ticket* and I'll queue an approval card for you to confirm."
+        )
+
+    match = _GREETING_RE.match(query)
+    if not match:
+        return None
+    token = match.group(1).lower()
+    if token.startswith(("thank",)):
+        return "You're welcome! Let me know if you need anything else from your workspace docs."
+    if token in {"bye", "goodbye"}:
+        return "Goodbye! Come back anytime you need help with your runbooks or policies."
+    return (
+        f"Hi! I'm **QueryGate**, your assistant for the `{workspace_id}` workspace. "
+        "Ask me anything about your runbooks, policies, or incidents—or ask me to create a ticket "
+        "and I'll queue it for your approval."
+    )
+
 
 class QueryStreamRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=2000)
     top_k: int = Field(default=5, ge=1, le=20)
+
+
+def _sse_status(step: str) -> str:
+    """Out-of-band progress event for the UI's collapsible reasoning steps panel."""
+    return f"event: status\ndata: {json.dumps({'step': step})}\n\n"
 
 
 @router.post("/stream")
@@ -56,6 +102,25 @@ async def query_stream(
         usage: dict[str, int] = {"tokens_in": 0, "tokens_out": 0}
 
         try:
+            greeting = _friendly_reply(payload.query, user.workspace_id)
+            if greeting is not None:
+                yield _sse_status("Understanding your message…")
+                await asyncio.sleep(0.18)
+                yield _sse_status(f"Responding directly for workspace {user.workspace_id} (no document lookup needed)")
+                await asyncio.sleep(0.18)
+
+                tokens = re.findall(r"\S+\s*|\n", greeting)
+                for chunk in tokens:
+                    if ttft_ms is None:
+                        ttft_ms = (time.perf_counter() - start_ts) * 1000.0
+                    yield format_sse_event(AnswerComponent(delta=chunk, done=False))
+                    await asyncio.sleep(0.025)
+                yield format_sse_event(AnswerComponent(delta="", done=True))
+                return
+
+            yield _sse_status(
+                f"Searching authorized documents in {user.workspace_id} (vector + keyword hybrid)…"
+            )
             chunks, _ = await retrieve(
                 db,
                 query=payload.query,
@@ -68,6 +133,7 @@ async def query_stream(
             top_score = float(chunks[0].score) if chunks else None
             if not chunks or top_score is None or top_score < settings.abstention_threshold:
                 abstained = True
+                yield _sse_status("Low confidence in accessible documents — abstaining safely")
                 reason = (
                     "No authorized documents matched the query."
                     if not chunks
@@ -82,6 +148,11 @@ async def query_stream(
                     )
                 )
                 return
+
+            yield _sse_status(
+                f"Reranked top {len(chunks)} authorized chunks — confidence check passed"
+            )
+            yield _sse_status(f"Generating grounded answer with {settings.gemini_model}…")
 
             full_answer_parts: list[str] = []
             # Pass usage_out when supported (also unwraps unittest.mock.side_effect)
@@ -101,6 +172,7 @@ async def query_stream(
                 yield format_sse_event(AnswerComponent(delta=delta, done=False))
 
             yield format_sse_event(AnswerComponent(delta="", done=True))
+            yield _sse_status("Verifying inline citations against retrieved sources…")
 
             full_answer = "".join(full_answer_parts)
             verified_citations, dropped_ids = verify_citations(full_answer, chunks)
@@ -113,6 +185,7 @@ async def query_stream(
 
             # Governed action proposal: NEVER execute mutating tools directly
             if detect_create_ticket_intent(payload.query):
+                yield _sse_status("Detected ticket request — creating pending approval card…")
                 ticket_payload = build_ticket_payload(payload.query, verified_citations)
                 approval = await propose_create_ticket(
                     db,

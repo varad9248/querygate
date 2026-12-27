@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import type {
   AnySDUIPayload,
   ApprovalCardComponent,
@@ -18,15 +18,117 @@ function isKnownComponent(payload: AnySDUIPayload): payload is SDUIComponent {
   );
 }
 
+/**
+ * Strip raw markdown markers (headings, bold, backticks) for clean snippet previews.
+ */
+function cleanSnippet(raw: string): string {
+  return raw
+    .replace(/(^|\s)#{1,6}\s+/g, "$1")
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Safely render inline code (`...`), bold (**...**), and [chunk_id] badges
+ * as pure React elements (never raw HTML / dangerouslySetInnerHTML).
+ */
+function renderFormattedAnswer(
+  text: string,
+  citations: CitationItem[],
+  onSelectCitation?: (chunkId: string) => void
+): ReactNode[] {
+  const indexById = new Map<string, number>();
+  citations.forEach((c, idx) => indexById.set(c.chunk_id, idx + 1));
+
+  // Match inline [uuid] citations, `code`, **bold**, or *italic*
+  const tokenRe =
+    /\[([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\]|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\n]+)\*/gi;
+
+  const nodes: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let keyCounter = 0;
+
+  while ((match = tokenRe.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+
+    const [, chunkId, codeText, boldText, italicText] = match;
+    if (chunkId) {
+      const citNum = indexById.get(chunkId);
+      if (citNum !== undefined) {
+        nodes.push(
+          <button
+            key={`cit-${keyCounter++}`}
+            type="button"
+            className="inline-citation"
+            title={`Jump to source [${citNum}]`}
+            onClick={() => onSelectCitation?.(chunkId)}
+          >
+            [{citNum}]
+          </button>
+        );
+      }
+      // Hide unverified/in-flight raw UUIDs from the visible answer text
+    } else if (codeText !== undefined) {
+      nodes.push(
+        <code key={`code-${keyCounter++}`} className="inline-code">
+          {codeText}
+        </code>
+      );
+    } else if (boldText !== undefined) {
+      nodes.push(<strong key={`bold-${keyCounter++}`}>{boldText}</strong>);
+    } else if (italicText !== undefined) {
+      nodes.push(<em key={`em-${keyCounter++}`}>{italicText}</em>);
+    }
+
+    lastIndex = tokenRe.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+
+  // Collapse any double-space or space-before-punctuation left by stripped UUIDs
+  return nodes.map((node, idx) => {
+    if (typeof node === "string") {
+      const cleaned = node.replace(/\s+([.,;:!?])/g, "$1").replace(/ {2,}/g, " ");
+      return <Fragment key={`txt-${idx}`}>{cleaned}</Fragment>;
+    }
+    return node;
+  });
+}
+
 interface CitationListProps {
   citations: CitationItem[];
   droppedIds: string[];
+  expandedId?: string | null;
+  onToggle?: (chunkId: string | null) => void;
 }
 
-function CitationListView({ citations, droppedIds }: CitationListProps) {
-  const [expandedId, setExpandedId] = useState<string | null>(
+function CitationListView({
+  citations,
+  droppedIds,
+  expandedId: controlledExpanded,
+  onToggle,
+}: CitationListProps) {
+  const [localExpanded, setLocalExpanded] = useState<string | null>(
     citations[0]?.chunk_id ?? null
   );
+  const expandedId =
+    controlledExpanded !== undefined ? controlledExpanded : localExpanded;
+
+  function handleToggle(chunkId: string) {
+    const next = expandedId === chunkId ? null : chunkId;
+    if (onToggle) {
+      onToggle(next);
+    } else {
+      setLocalExpanded(next);
+    }
+  }
 
   if (citations.length === 0) {
     return (
@@ -35,7 +137,7 @@ function CitationListView({ citations, droppedIds }: CitationListProps) {
         <p className="muted">No verified inline citations returned.</p>
         {droppedIds.length > 0 && (
           <p className="muted small">
-            Dropped unverified citation IDs: {droppedIds.join(", ")}
+            {droppedIds.length} unverified reference(s) filtered out.
           </p>
         )}
       </div>
@@ -49,21 +151,23 @@ function CitationListView({ citations, droppedIds }: CitationListProps) {
         {citations.map((item, idx) => {
           const isOpen = expandedId === item.chunk_id;
           return (
-            <li key={item.chunk_id} className={`citation-item ${isOpen ? "open" : ""}`}>
+            <li
+              key={item.chunk_id}
+              id={`source-${item.chunk_id}`}
+              className={`citation-item ${isOpen ? "open" : ""}`}
+            >
               <button
                 type="button"
                 className="citation-toggle"
-                onClick={() => setExpandedId(isOpen ? null : item.chunk_id)}
+                onClick={() => handleToggle(item.chunk_id)}
               >
                 <span className="citation-badge">[{idx + 1}]</span>
                 <span className="citation-title">{item.title}</span>
                 <span className="citation-meta">{item.source_filename}</span>
-                <span className="citation-score">{item.score.toFixed(2)}</span>
               </button>
               {isOpen && (
                 <div className="citation-body">
-                  <p className="snippet">{item.snippet}</p>
-                  <code className="chunk-id">chunk_id: {item.chunk_id}</code>
+                  <p className="snippet">{cleanSnippet(item.snippet)}</p>
                 </div>
               )}
             </li>
@@ -72,7 +176,7 @@ function CitationListView({ citations, droppedIds }: CitationListProps) {
       </ul>
       {droppedIds.length > 0 && (
         <p className="muted small">
-          Filtered out hallucinated citation IDs: {droppedIds.join(", ")}
+          {droppedIds.length} unverified reference(s) filtered out.
         </p>
       )}
     </div>
@@ -147,9 +251,6 @@ function ApprovalCardView({ component, apiBase, authToken }: ApprovalCardViewPro
         <strong>{component.summary}</strong> · Priority: <code>{priority}</code>
       </p>
       {description && <p className="snippet muted">{description}</p>}
-      <p className="muted small">
-        Approval ID: <code>{component.approval_id}</code>
-      </p>
 
       {status === "PENDING" || status === "FAILED" ? (
         <div className="approval-actions">
@@ -187,9 +288,19 @@ interface SDUIRendererProps {
   component: AnySDUIPayload;
   apiBase?: string;
   authToken?: string;
+  citations?: CitationItem[];
+  expandedCitationId?: string | null;
+  onSelectCitation?: (chunkId: string | null) => void;
 }
 
-export function SDUIRenderer({ component, apiBase, authToken }: SDUIRendererProps) {
+export function SDUIRenderer({
+  component,
+  apiBase,
+  authToken,
+  citations = [],
+  expandedCitationId,
+  onSelectCitation,
+}: SDUIRendererProps) {
   if (!isKnownComponent(component)) {
     return (
       <div className="card card-fallback">
@@ -206,7 +317,13 @@ export function SDUIRenderer({ component, apiBase, authToken }: SDUIRendererProp
       return (
         <div className="card card-answer">
           <div className="card-label">Answer</div>
-          <p className="answer-text">{component.delta}</p>
+          <p className="answer-text">
+            {renderFormattedAnswer(
+              component.delta,
+              citations,
+              (id) => onSelectCitation?.(id)
+            )}
+          </p>
         </div>
       );
 
@@ -215,6 +332,8 @@ export function SDUIRenderer({ component, apiBase, authToken }: SDUIRendererProp
         <CitationListView
           citations={component.citations}
           droppedIds={component.dropped_hallucinated_ids}
+          expandedId={expandedCitationId}
+          onToggle={onSelectCitation}
         />
       );
 
@@ -223,7 +342,9 @@ export function SDUIRenderer({ component, apiBase, authToken }: SDUIRendererProp
         <div className="card card-abstain">
           <div className="card-label">Abstained</div>
           <p className="abstain-msg">{component.message}</p>
-          <p className="muted small">{component.reason}</p>
+          <p className="muted small">
+            Try rephrasing your question or asking about runbooks, policies, or incidents in your workspace.
+          </p>
         </div>
       );
 
