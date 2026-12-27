@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.approvals import router as approvals_router
 from app.api.auth import router as auth_router
 from app.api.documents import router as documents_router
 from app.api.query import router as query_router
@@ -12,8 +13,8 @@ def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
         title="QueryGate API",
-        version="0.3.0",
-        description="Permission-Aware Enterprise RAG + Governed Action Platform (Phase 3: Answers + SDUI)",
+        version="0.4.0",
+        description="Permission-Aware Enterprise RAG + Governed Action Platform (Phase 4: Approval Action)",
     )
 
     origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
@@ -27,12 +28,13 @@ def create_app() -> FastAPI:
 
     @app.get("/health", tags=["health"])
     async def health() -> dict[str, str]:
-        return {"status": "ok", "phase": "3-answers-sdui"}
+        return {"status": "ok", "phase": "4-approvals"}
 
     app.include_router(auth_router)
     app.include_router(documents_router)
     app.include_router(retrieval_router)
     app.include_router(query_router)
+    app.include_router(approvals_router)
     return app
 
 

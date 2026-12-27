@@ -38,15 +38,16 @@ class AbstainNoticeComponent(BaseModel):
 
 
 class ApprovalCardComponent(BaseModel):
-    """Typed SDUI schema only. Tool execution is implemented in Phase 4."""
+    """Typed SDUI payload referencing a server-persisted PENDING approval request."""
 
     schema_version: Literal["1.0"] = SCHEMA_VERSION
     type: Literal["approval_card"] = "approval_card"
     approval_id: str
     tool_name: str
     summary: str
+    idempotency_key: str = ""
     parameters: dict[str, Any] = Field(default_factory=dict)
-    status: Literal["pending", "approved", "rejected"] = "pending"
+    status: Literal["PENDING", "APPROVED", "REJECTED", "EXECUTED", "FAILED"] = "PENDING"
 
 
 class ErrorComponent(BaseModel):

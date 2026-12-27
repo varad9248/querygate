@@ -16,9 +16,15 @@ from app.schemas.auth import CurrentUser
 from app.schemas.sdui import (
     AbstainNoticeComponent,
     AnswerComponent,
+    ApprovalCardComponent,
     CitationListComponent,
     ErrorComponent,
     format_sse_event,
+)
+from app.services.approvals import (
+    build_ticket_payload,
+    detect_create_ticket_intent,
+    propose_create_ticket,
 )
 
 logger = logging.getLogger("querygate.query")
@@ -82,6 +88,25 @@ async def query_stream(
                     dropped_hallucinated_ids=dropped_ids,
                 )
             )
+
+            # Governed action proposal: NEVER execute mutating tools directly
+            if detect_create_ticket_intent(payload.query):
+                ticket_payload = build_ticket_payload(payload.query, verified_citations)
+                approval = await propose_create_ticket(
+                    db,
+                    user=user,
+                    payload=ticket_payload,
+                )
+                yield format_sse_event(
+                    ApprovalCardComponent(
+                        approval_id=str(approval.id),
+                        tool_name=approval.tool_name,
+                        summary=ticket_payload["title"],
+                        idempotency_key=approval.idempotency_key,
+                        parameters=ticket_payload,
+                        status="PENDING",
+                    )
+                )
         except Exception as exc:
             logger.exception("Error during /query/stream")
             yield format_sse_event(

@@ -1,5 +1,12 @@
 import { useState } from "react";
-import type { AnySDUIPayload, CitationItem, SDUIComponent } from "../types/sdui";
+import type {
+  AnySDUIPayload,
+  ApprovalCardComponent,
+  ApprovalDecisionResponse,
+  ApprovalStatus,
+  CitationItem,
+  SDUIComponent,
+} from "../types/sdui";
 
 function isKnownComponent(payload: AnySDUIPayload): payload is SDUIComponent {
   return (
@@ -72,11 +79,117 @@ function CitationListView({ citations, droppedIds }: CitationListProps) {
   );
 }
 
-interface SDUIRendererProps {
-  component: AnySDUIPayload;
+interface ApprovalCardViewProps {
+  component: ApprovalCardComponent;
+  apiBase?: string;
+  authToken?: string;
 }
 
-export function SDUIRenderer({ component }: SDUIRendererProps) {
+function ApprovalCardView({ component, apiBase, authToken }: ApprovalCardViewProps) {
+  const [status, setStatus] = useState<ApprovalStatus>(component.status);
+  const [busy, setBusy] = useState(false);
+  const [resultMsg, setResultMsg] = useState<string | null>(null);
+  const [ticketId, setTicketId] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  async function decide(action: "confirm" | "reject") {
+    if (!apiBase || !authToken || busy) return;
+    setBusy(true);
+    setErrorMsg(null);
+    setResultMsg(null);
+
+    try {
+      const headers: Record<string, string> = {
+        Authorization: `Bearer ${authToken}`,
+      };
+      if (action === "confirm" && component.idempotency_key) {
+        headers["Idempotency-Key"] = component.idempotency_key;
+      }
+
+      const resp = await fetch(
+        `${apiBase}/approvals/${component.approval_id}/${action}`,
+        { method: "POST", headers }
+      );
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
+        setErrorMsg(err.detail ?? `Request failed (${resp.status})`);
+        return;
+      }
+
+      const data = (await resp.json()) as ApprovalDecisionResponse;
+      setStatus(data.approval.status);
+      setResultMsg(data.message);
+      if (data.ticket) {
+        setTicketId(data.ticket.id);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Network error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const priority =
+    typeof component.parameters.priority === "string"
+      ? component.parameters.priority
+      : "medium";
+  const description =
+    typeof component.parameters.description === "string"
+      ? component.parameters.description
+      : "";
+
+  return (
+    <div className="card card-approval">
+      <div className="card-label">
+        Approval Required — {component.tool_name} ({status})
+      </div>
+      <p style={{ margin: "0 0 0.4rem 0" }}>
+        <strong>{component.summary}</strong> · Priority: <code>{priority}</code>
+      </p>
+      {description && <p className="snippet muted">{description}</p>}
+      <p className="muted small">
+        Approval ID: <code>{component.approval_id}</code>
+      </p>
+
+      {status === "PENDING" || status === "FAILED" ? (
+        <div className="approval-actions">
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={busy || !authToken}
+            onClick={() => decide("confirm")}
+          >
+            {busy ? "Processing…" : "Approve"}
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={busy || !authToken}
+            onClick={() => decide("reject")}
+          >
+            Reject
+          </button>
+        </div>
+      ) : null}
+
+      {ticketId && (
+        <p className="success-inline">
+          Ticket created: <code>{ticketId}</code>
+        </p>
+      )}
+      {resultMsg && !ticketId && <p className="muted small">{resultMsg}</p>}
+      {errorMsg && <p className="error-inline">{errorMsg}</p>}
+    </div>
+  );
+}
+
+interface SDUIRendererProps {
+  component: AnySDUIPayload;
+  apiBase?: string;
+  authToken?: string;
+}
+
+export function SDUIRenderer({ component, apiBase, authToken }: SDUIRendererProps) {
   if (!isKnownComponent(component)) {
     return (
       <div className="card card-fallback">
@@ -116,15 +229,11 @@ export function SDUIRenderer({ component }: SDUIRendererProps) {
 
     case "approval_card":
       return (
-        <div className="card card-approval">
-          <div className="card-label">Approval Requested ({component.status})</div>
-          <p>
-            <strong>{component.tool_name}:</strong> {component.summary}
-          </p>
-          <p className="muted small">
-            Approval ID: <code>{component.approval_id}</code> (Execution enabled in Phase 4)
-          </p>
-        </div>
+        <ApprovalCardView
+          component={component}
+          apiBase={apiBase}
+          authToken={authToken}
+        />
       );
 
     case "error":

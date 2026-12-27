@@ -34,14 +34,37 @@ export interface AbstainNoticeComponent {
   threshold: number;
 }
 
+export type ApprovalStatus =
+  | "PENDING"
+  | "APPROVED"
+  | "REJECTED"
+  | "EXECUTED"
+  | "FAILED";
+
 export interface ApprovalCardComponent {
   schema_version: typeof SCHEMA_VERSION;
   type: "approval_card";
   approval_id: string;
   tool_name: string;
   summary: string;
+  idempotency_key: string;
   parameters: Record<string, unknown>;
-  status: "pending" | "approved" | "rejected";
+  status: ApprovalStatus;
+}
+
+export interface ApprovalDecisionResponse {
+  approval: {
+    id: string;
+    status: ApprovalStatus;
+    idempotency_key: string;
+  };
+  ticket: {
+    id: string;
+    title: string;
+    priority: string;
+  } | null;
+  idempotent_replay: boolean;
+  message: string;
 }
 
 export interface ErrorComponent {

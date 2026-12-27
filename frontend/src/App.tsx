@@ -192,7 +192,12 @@ export function App() {
               />
             )}
             {components.map((comp, idx) => (
-              <SDUIRenderer key={`${comp.type}-${idx}`} component={comp} />
+              <SDUIRenderer
+                key={`${comp.type}-${idx}`}
+                component={comp}
+                apiBase={API_BASE}
+                authToken={auth.access_token}
+              />
             ))}
           </section>
         </>
