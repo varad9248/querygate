@@ -4,9 +4,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_rls_db
 from app.db.models import ApprovalRequest, AuditLog, Ticket
-from app.db.session import get_db
 from app.schemas.approvals import (
     ApprovalDecisionResponse,
     ApprovalRequestOut,
@@ -28,7 +27,7 @@ router = APIRouter(tags=["approvals"])
 async def propose_ticket_approval(
     payload: ProposeTicketRequest,
     user: CurrentUser = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_rls_db),
 ) -> ApprovalRequestOut:
     approval = await propose_create_ticket(
         db,
@@ -42,7 +41,7 @@ async def propose_ticket_approval(
 async def get_approval(
     approval_id: uuid.UUID,
     user: CurrentUser = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_rls_db),
 ) -> ApprovalRequestOut:
     approval = (
         await db.execute(select(ApprovalRequest).where(ApprovalRequest.id == approval_id))
@@ -62,7 +61,7 @@ async def confirm_approval_endpoint(
     approval_id: uuid.UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     user: CurrentUser = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_rls_db),
 ) -> ApprovalDecisionResponse:
     approval, ticket, replay = await confirm_approval(
         db,
@@ -82,7 +81,7 @@ async def confirm_approval_endpoint(
 async def reject_approval_endpoint(
     approval_id: uuid.UUID,
     user: CurrentUser = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_rls_db),
 ) -> ApprovalDecisionResponse:
     approval, replay = await reject_approval(db, approval_id=approval_id, user=user)
     return ApprovalDecisionResponse(
@@ -96,7 +95,7 @@ async def reject_approval_endpoint(
 @router.get("/tickets", response_model=list[TicketOut])
 async def list_tickets(
     user: CurrentUser = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_rls_db),
 ) -> list[TicketOut]:
     stmt = select(Ticket).where(Ticket.workspace_id == user.workspace_id)
     if "admin" not in user.roles:
@@ -108,7 +107,7 @@ async def list_tickets(
 @router.get("/audit-logs", response_model=list[AuditLogOut])
 async def list_audit_logs(
     user: CurrentUser = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_rls_db),
 ) -> list[AuditLogOut]:
     stmt = select(AuditLog).where(AuditLog.workspace_id == user.workspace_id)
     if "admin" not in user.roles:

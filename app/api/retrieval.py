@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user
-from app.db.session import get_db
+from app.api.deps import get_current_user, get_rls_db
 from app.retrieval.search import retrieve
 from app.schemas.auth import CurrentUser
 from app.schemas.retrieval import RetrievedChunkOut, SearchRequest, SearchResponse
@@ -14,7 +13,7 @@ router = APIRouter(prefix="/retrieval", tags=["retrieval"])
 async def search_documents(
     payload: SearchRequest,
     user: CurrentUser = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_rls_db),
 ) -> SearchResponse:
     chunks, latency_ms = await retrieve(
         db,

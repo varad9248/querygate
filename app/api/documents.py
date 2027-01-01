@@ -5,10 +5,9 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import enforce_workspace_access, get_current_user, require_roles
+from app.api.deps import enforce_workspace_access, get_current_user, get_rls_db, require_roles
 from app.core.config import get_settings
 from app.db.models import Document, DocumentChunk
-from app.db.session import get_db
 from app.schemas.auth import CurrentUser
 from app.schemas.documents import (
     DocumentDetailOut,
@@ -166,7 +165,7 @@ async def get_ingestion_job(
 async def list_documents(
     workspace_id: str | None = Query(default=None),
     user: CurrentUser = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_rls_db),
 ) -> list[DocumentOut]:
     if workspace_id is not None:
         enforce_workspace_access(workspace_id, user)
@@ -187,7 +186,7 @@ async def list_documents(
 async def get_document(
     document_id: uuid.UUID,
     user: CurrentUser = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_rls_db),
 ) -> DocumentDetailOut:
     stmt = select(Document).where(Document.id == document_id)
     doc = (await db.execute(stmt)).scalar_one_or_none()

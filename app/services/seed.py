@@ -11,7 +11,7 @@ from app.core.config import get_settings
 from app.core.security import hash_password
 from app.db.migrate import run_migrations
 from app.db.models import User
-from app.db.session import AsyncSessionLocal
+from app.db.session import AsyncSessionLocal, set_rls_bypass
 from app.services.ingestion import ingest_document
 
 CORPUS_DIR = Path(__file__).resolve().parents[2] / "data" / "corpus"
@@ -102,6 +102,7 @@ async def seed_corpus() -> tuple[int, int]:
     dedup_docs = 0
 
     async with AsyncSessionLocal() as session:
+        await set_rls_bypass(session)
         for entry in manifest["documents"]:
             file_path = CORPUS_DIR / entry["path"]
             content = file_path.read_text(encoding="utf-8")

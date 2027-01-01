@@ -1,24 +1,31 @@
+"""Programmatic Alembic migration runner."""
+
 import asyncio
-import sys
 from pathlib import Path
 
-from sqlalchemy import text
+from alembic import command
+from alembic.config import Config
 
-from app.db.session import engine
+from app.core.config import get_settings
 
-MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "migrations"
+ALEMBIC_INI_PATH = Path(__file__).resolve().parents[2] / "alembic.ini"
 
 
-async def run_migrations() -> None:
-    sql_files = sorted(MIGRATIONS_DIR.glob("*.sql"))
-    async with engine.begin() as conn:
-        for sql_file in sql_files:
-            sql_text = sql_file.read_text(encoding="utf-8")
-            await conn.execute(text(sql_text))
+def _build_alembic_config(database_url: str | None = None) -> Config:
+    cfg = Config(str(ALEMBIC_INI_PATH))
+    cfg.set_main_option("sqlalchemy.url", database_url or get_settings().database_url)
+    return cfg
+
+
+def upgrade_head_sync(database_url: str | None = None) -> None:
+    command.upgrade(_build_alembic_config(database_url), "head")
+
+
+async def run_migrations(database_url: str | None = None) -> None:
+    """Apply Alembic migrations up to head without blocking the event loop."""
+    await asyncio.to_thread(upgrade_head_sync, database_url)
 
 
 if __name__ == "__main__":
-    if sys.platform == "win32":
-        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-    asyncio.run(run_migrations())
-    print("Migrations applied successfully.")
+    upgrade_head_sync()
+    print("Alembic migrations applied successfully (head).")

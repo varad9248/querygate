@@ -1,8 +1,12 @@
+from collections.abc import AsyncGenerator
+
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import decode_access_token
+from app.db.session import AsyncSessionLocal, set_rls_context
 from app.schemas.auth import CurrentUser
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -61,3 +65,12 @@ def require_roles(*allowed_roles: str):
         return user
 
     return _checker
+
+
+async def get_rls_db(
+    user: CurrentUser = Depends(get_current_user),
+) -> AsyncGenerator[AsyncSession, None]:
+    """Yield an async DB session scoped to the authenticated user's RLS context."""
+    async with AsyncSessionLocal() as session:
+        await set_rls_context(session, workspace_id=user.workspace_id, roles=user.roles)
+        yield session
