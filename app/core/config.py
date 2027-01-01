@@ -36,6 +36,7 @@ class Settings(BaseSettings):
 
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+    enable_reranker: bool = False
     retrieval_candidate_k: int = 20
     retrieval_rrf_k: int = 60
     retrieval_top_k: int = 5

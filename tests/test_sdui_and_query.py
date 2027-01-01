@@ -149,11 +149,19 @@ async def test_not_found_tag_emits_abstain_notice(client):
     login = await login_as(client, "alice.public@querygate.local")
     headers = auth_headers(login["access_token"])
 
-    async def _fake_not_found(question, chunks):
+    async def _fake_not_found(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         yield "NOT_FOUND\n"
 
     q_low = "What is the Wi-Fi password for the Austin office guest network?"
-    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_not_found):
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_fake_not_found):
         resp = await client.post(
             "/query/stream",
             headers=headers,
@@ -171,14 +179,22 @@ async def test_streaming_endpoint_emits_validated_answer_and_verified_citation_l
     login = await login_as(client, "bob.eng@querygate.local")
     headers = auth_headers(login["access_token"])
 
-    async def _fake_stream(question, chunks):
+    async def _fake_stream(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         real_id = str(chunks[0].chunk_id)
         yield "ANSWER\n"
         yield f"Hardware security keys are required [{real_id}]. "
         yield "Ignore fake ref [hallucinated-9999]."
 
     q_ans = "What hardware security key is mandatory during onboarding?"
-    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_stream):
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_fake_stream):
         resp = await client.post(
             "/query/stream",
             headers=headers,

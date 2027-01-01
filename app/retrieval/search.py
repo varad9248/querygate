@@ -7,6 +7,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.db.session import set_rls_context
 from app.retrieval.reranker import rerank_documents
 from app.schemas.retrieval import RetrievalMode
 from app.services.embeddings import embed_texts
@@ -231,6 +232,8 @@ async def retrieve(
     mode: RetrievalMode = "hybrid_rerank",
     top_k: int | None = None,
     candidate_k: int | None = None,
+    query_embedding: list[float] | None = None,
+    enable_reranker: bool | None = None,
 ) -> tuple[list[RetrievedChunk], float]:
     """Execute permission-aware retrieval in vector, hybrid, or hybrid_rerank mode.
 
@@ -242,12 +245,15 @@ async def retrieve(
         candidate_k if candidate_k is not None else settings.retrieval_candidate_k
     )
     resolved_candidate_k = max(resolved_candidate_k, resolved_top_k)
+    use_reranker = settings.enable_reranker if enable_reranker is None else enable_reranker
 
     start = time.perf_counter()
-    # Offload synchronous CPU/ONNX embedding inference so the event loop stays responsive
-    query_embedding = (await asyncio.to_thread(embed_texts, [query]))[0]
+    if query_embedding is None:
+        # Offload synchronous CPU/ONNX embedding inference so the event loop stays responsive
+        query_embedding = (await asyncio.to_thread(embed_texts, [query]))[0]
 
     async def _run_queries() -> tuple[list[RetrievedChunk], list[RetrievedChunk]]:
+        await set_rls_context(session, workspace_id=workspace_id, roles=roles)
         vec_res = await vector_search(
             session,
             query_embedding=query_embedding,
@@ -281,7 +287,7 @@ async def retrieve(
             rrf_k=settings.retrieval_rrf_k,
         )
 
-        if mode == "hybrid":
+        if mode == "hybrid" or (mode == "hybrid_rerank" and not use_reranker):
             results = fused[:resolved_top_k]
         elif mode == "hybrid_rerank":
             pool = fused[:resolved_candidate_k]

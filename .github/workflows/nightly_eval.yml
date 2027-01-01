@@ -45,6 +45,7 @@ jobs:
       JWT_SECRET: nightly-eval-secret-not-for-production-32bytes
       EMBEDDING_MODEL: BAAI/bge-small-en-v1.5
       RERANKER_MODEL: Xenova/ms-marco-MiniLM-L-6-v2
+      ENABLE_RERANKER: "false"
       ABSTENTION_THRESHOLD: "-1.6258"
       GEMINI_MODEL: gemini-3.5-flash-lite
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -69,5 +70,7 @@ jobs:
           python -m app.db.migrate
           python -m app.services.seed
 
-      - name: Run held-out abstention and live Gemini citation eval
-        run: python evals/run_answer_eval.py --with-llm --llm-samples "${{ github.event.inputs.llm_samples || '10' }}"
+      # Single-call tagged generation always invokes Gemini on each evaluated question,
+      # so --with-llm and --llm-samples were removed in favor of --dataset and --limit.
+      - name: Run held-out single-call Gemini answer and citation eval
+        run: python evals/run_answer_eval.py --dataset test --limit "${{ github.event.inputs.llm_samples || '10' }}" --show-failures

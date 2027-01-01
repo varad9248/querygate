@@ -29,7 +29,8 @@ if str(ROOT) not in sys.path:
 
 from sqlalchemy import select
 
-from app.api.query import _is_transient_gemini_error, _parse_first_line_tag
+from app.services.generation import is_transient_gemini_error as _is_transient_gemini_error
+from app.services.generation import parse_first_line_tag as _parse_first_line_tag
 from app.core.config import get_settings
 from app.db.models import Document
 from app.db.session import AsyncSessionLocal, engine
@@ -110,6 +111,7 @@ async def main(
     limit: int | None = None,
     output_path: str | None = None,
     show_failures: bool = False,
+    enable_reranker: bool | None = None,
 ) -> None:
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
@@ -117,6 +119,7 @@ async def main(
     settings = get_settings()
     if not settings.gemini_api_key:
         raise SystemExit("GEMINI_API_KEY must be set to run the live answer eval.")
+    use_reranker = settings.enable_reranker if enable_reranker is None else enable_reranker
 
     eval_path = DEV_EVAL_PATH if dataset == "dev" else TEST_EVAL_PATH
     data = json.loads(eval_path.read_text(encoding="utf-8"))
@@ -161,8 +164,9 @@ async def main(
                 query=q["question"],
                 workspace_id=q["workspace_id"],
                 roles=q["user_roles"],
-                mode="hybrid_rerank",
+                mode="hybrid_rerank" if use_reranker else "hybrid",
                 top_k=5,
+                enable_reranker=use_reranker,
             )
             titles = await _readable_titles(session, q["workspace_id"], q["user_roles"])
         t_ret = (time.perf_counter() - t0) * 1000.0
@@ -329,6 +333,12 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--output", type=str, default=None)
     parser.add_argument("--show-failures", action="store_true")
+    parser.add_argument(
+        "--rerank",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Override ENABLE_RERANKER setting (--rerank / --no-rerank).",
+    )
     args = parser.parse_args()
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
@@ -339,5 +349,6 @@ if __name__ == "__main__":
             limit=args.limit,
             output_path=args.output,
             show_failures=args.show_failures,
+            enable_reranker=args.rerank,
         )
     )

@@ -25,7 +25,8 @@ async def lifespan(app: FastAPI):
     if os.environ.get("SKIP_MODEL_PRELOAD") != "1":
         # Pre-load local ONNX models off the event loop so first query does not stall
         await asyncio.to_thread(get_embedding_model)
-        await asyncio.to_thread(get_reranker)
+        if get_settings().enable_reranker:
+            await asyncio.to_thread(get_reranker)
     yield
 
 
@@ -78,7 +79,7 @@ def create_app() -> FastAPI:
     async def health() -> dict[str, object]:
         return {
             "status": "ok",
-            "phase": "5-proof",
+            "version": app.version,
             "uploads_enabled": get_settings().uploads_enabled,
         }
 

@@ -4,7 +4,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from app.api.query import _friendly_reply, _is_my_access_query
+from app.services.routing import get_friendly_reply as _friendly_reply
+from app.services.routing import is_my_access_query as _is_my_access_query
 from tests.conftest import auth_headers, login_as
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,11 +33,19 @@ async def test_greeting_prefixed_question_reaches_retrieval(client):
     login = await login_as(client, "bob.eng@querygate.local")
     headers = auth_headers(login["access_token"])
 
-    async def _fake_stream(question, chunks):
+    async def _fake_stream(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         yield "NOT_FOUND\n"
 
-    with patch("app.api.query.retrieve", new=AsyncMock(return_value=([], 1.0))) as mock_retrieve, patch(
-        "app.api.query.stream_grounded_answer", side_effect=_fake_stream
+    with patch("app.services.generation.retrieve", new=AsyncMock(return_value=([], 1.0))) as mock_retrieve, patch(
+        "app.services.generation.stream_grounded_answer", side_effect=_fake_stream
     ):
         resp = await client.post(
             "/query/stream",
@@ -52,11 +61,19 @@ async def test_roles_during_incident_question_reaches_retrieval(client):
     login = await login_as(client, "bob.eng@querygate.local")
     headers = auth_headers(login["access_token"])
 
-    async def _fake_stream(question, chunks):
+    async def _fake_stream(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         yield "NOT_FOUND\n"
 
-    with patch("app.api.query.retrieve", new=AsyncMock(return_value=([], 1.0))) as mock_retrieve, patch(
-        "app.api.query.stream_grounded_answer", side_effect=_fake_stream
+    with patch("app.services.generation.retrieve", new=AsyncMock(return_value=([], 1.0))) as mock_retrieve, patch(
+        "app.services.generation.stream_grounded_answer", side_effect=_fake_stream
     ):
         resp = await client.post(
             "/query/stream",
@@ -84,8 +101,8 @@ async def test_my_access_reply_lists_only_authorized_documents(client):
     pub_login = await login_as(client, "alice.public@querygate.local")
     headers = auth_headers(pub_login["access_token"])
 
-    with patch("app.api.query.stream_grounded_answer") as mock_llm, patch(
-        "app.api.query.retrieve"
+    with patch("app.services.generation.stream_grounded_answer") as mock_llm, patch(
+        "app.services.generation.retrieve"
     ) as mock_retrieve:
         resp = await client.post(
             "/query/stream",
@@ -137,8 +154,8 @@ async def test_accesslist_uses_instant_shortcut_without_retrieval_or_llm(client)
     pub_login = await login_as(client, "alice.public@querygate.local")
     headers = auth_headers(pub_login["access_token"])
 
-    with patch("app.api.query.retrieve") as mock_retrieve, patch(
-        "app.api.query.stream_grounded_answer"
+    with patch("app.services.generation.retrieve") as mock_retrieve, patch(
+        "app.services.generation.stream_grounded_answer"
     ) as mock_llm:
         resp = await client.post(
             "/query/stream",

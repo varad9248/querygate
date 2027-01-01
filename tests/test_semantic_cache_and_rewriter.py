@@ -60,10 +60,18 @@ async def test_zero_cross_role_semantic_cache_leakage(client):
     # Also verify via /query/stream API endpoint: public_employee never receives admin cached answer
     pub_login = await login_as(client, "alice.public@querygate.local")
 
-    async def _fake_not_found(question, chunks, usage_out=None):
+    async def _fake_not_found(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         yield "NOT_FOUND\n"
 
-    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_not_found):
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_fake_not_found):
         resp = await client.post(
             "/query/stream",
             headers=auth_headers(pub_login["access_token"]),
@@ -83,10 +91,18 @@ async def test_semantic_cache_hit_and_invalidation_on_new_document(client, db_se
     marker = uuid.uuid4().hex[:8]
     q = f"What is the rollback command for production querygate-api {marker}?"
 
-    async def _fake_stream(question, chunks, usage_out=None):
+    async def _fake_stream(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         yield f"ANSWER\nRun kubectl rollout undo deployment/querygate-api -n prod [{chunks[0].chunk_id}]."
 
-    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_stream) as mock_llm:
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_fake_stream) as mock_llm:
         # 1. Cold miss -> calls Gemini and populates cache
         r1 = await client.post("/query/stream", headers=headers, json={"query": q})
         assert r1.status_code == 200
@@ -135,21 +151,31 @@ async def test_multiturn_followup_rewrites_query_before_retrieval(client):
     rewritten_q = "What is the API rate limit for authenticated public_employee tokens?"
     captured_queries: list[str] = []
 
-    async def _fake_retrieve(db, *, query, workspace_id, roles, mode, top_k):
+    async def _fake_retrieve(
+        db, *, query, workspace_id, roles, mode, top_k, query_embedding=None, enable_reranker=None
+    ):
         captured_queries.append(query)
         return [], 1.0
 
-    async def _fake_not_found(question, chunks, usage_out=None):
+    async def _fake_not_found(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         yield "NOT_FOUND\n"
 
     with patch(
-        "app.api.query.rewrite_query_with_history",
+        "app.services.generation.rewrite_query_with_history",
         new=AsyncMock(return_value=rewritten_q),
     ) as mock_rewrite, patch(
-        "app.api.query.retrieve",
+        "app.services.generation.retrieve",
         side_effect=_fake_retrieve,
     ), patch(
-        "app.api.query.stream_grounded_answer",
+        "app.services.generation.stream_grounded_answer",
         side_effect=_fake_not_found,
     ):
         resp = await client.post(
@@ -180,13 +206,21 @@ async def test_ticket_intent_bypasses_semantic_cache_lookup_and_write(client):
     marker = uuid.uuid4().hex[:8]
     ticket_q = f"Please create a high priority ticket to review deployment rollback {marker}"
 
-    async def _fake_stream(question, chunks, usage_out=None):
+    async def _fake_stream(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         yield "TICKET\nCreating a ticket requires your approval."
 
-    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_stream), patch(
-        "app.api.query.lookup_semantic_cache", new=AsyncMock(return_value=None)
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_fake_stream), patch(
+        "app.services.generation.lookup_semantic_cache", new=AsyncMock(return_value=None)
     ) as mock_lookup, patch(
-        "app.api.query.store_semantic_cache", new=AsyncMock()
+        "app.services.generation.store_semantic_cache", new=AsyncMock()
     ) as mock_store:
         resp = await client.post("/query/stream", headers=headers, json={"query": ticket_q})
         assert resp.status_code == 200
@@ -210,20 +244,28 @@ async def test_semantic_cache_lookup_uses_rewritten_standalone_query(client):
         captured_embed_inputs.extend(texts)
         return embed_texts(texts)
 
-    async def _fake_not_found(question, chunks, usage_out=None):
+    async def _fake_not_found(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         yield "NOT_FOUND\n"
 
     with patch(
-        "app.api.query.rewrite_query_with_history",
+        "app.services.generation.rewrite_query_with_history",
         new=AsyncMock(return_value=rewritten_q),
     ), patch(
-        "app.api.query.embed_texts",
+        "app.services.generation.embed_texts",
         side_effect=_spy_embed,
     ), patch(
-        "app.api.query.retrieve",
+        "app.services.generation.retrieve",
         new=AsyncMock(return_value=([], 1.0)),
     ), patch(
-        "app.api.query.stream_grounded_answer",
+        "app.services.generation.stream_grounded_answer",
         side_effect=_fake_not_found,
     ):
         resp = await client.post(
@@ -247,11 +289,19 @@ async def test_chat_tag_emits_answer_without_citation_list_or_cache(client):
     pub_login = await login_as(client, "alice.public@querygate.local")
     headers = auth_headers(pub_login["access_token"])
 
-    async def _fake_chat(question, chunks, usage_out=None):
+    async def _fake_chat(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         yield "CHAT\nI help with handbook topics in your workspace."
 
-    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_chat), patch(
-        "app.api.query.store_semantic_cache", new=AsyncMock()
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_fake_chat), patch(
+        "app.services.generation.store_semantic_cache", new=AsyncMock()
     ) as mock_store:
         resp_chat = await client.post(
             "/query/stream",
@@ -266,7 +316,7 @@ async def test_chat_tag_emits_answer_without_citation_list_or_cache(client):
         mock_store.assert_not_awaited()
 
     # my_access shortcut queries PostgreSQL strictly using JWT claims (never LLM)
-    with patch("app.api.query.stream_grounded_answer") as mock_ans:
+    with patch("app.services.generation.stream_grounded_answer") as mock_ans:
         resp_acc = await client.post(
             "/query/stream",
             headers=headers,

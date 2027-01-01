@@ -28,11 +28,19 @@ async def test_ticket_proposal_creates_pending_approval_with_zero_tickets(client
     login = await login_as(client, "bob.eng@querygate.local")
     headers = auth_headers(login["access_token"])
 
-    async def _fake_stream(question, chunks):
+    async def _fake_stream(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         yield "TICKET\nCreating a ticket requires your approval — please review the card below."
 
     ticket_q = "Please create a high priority ticket to review deployment rollback steps"
-    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_stream):
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_fake_stream):
         resp = await client.post(
             "/query/stream",
             headers=headers,

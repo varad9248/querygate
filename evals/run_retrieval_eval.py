@@ -57,6 +57,7 @@ async def evaluate_mode(
                 roles=item["user_roles"],
                 mode=mode,
                 top_k=TOP_K,
+                enable_reranker=(mode == "hybrid_rerank"),
             )
         latencies_ms.append(latency_ms)
         retrieved_files = [c.source_filename for c in chunks]

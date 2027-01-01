@@ -84,12 +84,14 @@ async def test_first_line_tags_chat_ticket_not_found_and_unknown(client):
     headers = auth_headers(eng_login["access_token"])
 
     # 1. CHAT: emits answer only, no citation_list, never writes cache
-    async def _chat_stream(question, chunks):
+    async def _chat_stream(
+        question, chunks, usage_out=None, *, readable_titles=None, history=None, search_query=None
+    ):
         yield "CH"
         yield "AT\nI help with handbook topics."
 
-    with patch("app.api.query.stream_grounded_answer", side_effect=_chat_stream), patch(
-        "app.api.query.store_semantic_cache", new=AsyncMock()
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_chat_stream), patch(
+        "app.services.generation.store_semantic_cache", new=AsyncMock()
     ) as mock_store:
         r_chat = await client.post("/query/stream", headers=headers, json={"query": "Tell me a joke"})
         assert r_chat.status_code == 200
@@ -100,11 +102,13 @@ async def test_first_line_tags_chat_ticket_not_found_and_unknown(client):
         mock_store.assert_not_awaited()
 
     # 2. NOT_FOUND: emits abstain_notice, never writes cache
-    async def _nf_stream(question, chunks):
+    async def _nf_stream(
+        question, chunks, usage_out=None, *, readable_titles=None, history=None, search_query=None
+    ):
         yield "NOT_FOUND\n"
 
-    with patch("app.api.query.stream_grounded_answer", side_effect=_nf_stream), patch(
-        "app.api.query.store_semantic_cache", new=AsyncMock()
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_nf_stream), patch(
+        "app.services.generation.store_semantic_cache", new=AsyncMock()
     ) as mock_store:
         r_nf = await client.post(
             "/query/stream", headers=headers, json={"query": "What is the office lunch menu?"}
@@ -116,11 +120,14 @@ async def test_first_line_tags_chat_ticket_not_found_and_unknown(client):
 
     # 3. TICKET: emits proposal-only approval_card, never writes cache
     marker = uuid.uuid4().hex[:6]
-    async def _ticket_stream(question, chunks):
+
+    async def _ticket_stream(
+        question, chunks, usage_out=None, *, readable_titles=None, history=None, search_query=None
+    ):
         yield "TICKET\nOpening a ticket requires your approval."
 
-    with patch("app.api.query.stream_grounded_answer", side_effect=_ticket_stream), patch(
-        "app.api.query.store_semantic_cache", new=AsyncMock()
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_ticket_stream), patch(
+        "app.services.generation.store_semantic_cache", new=AsyncMock()
     ) as mock_store:
         r_tkt = await client.post(
             "/query/stream",
@@ -133,11 +140,13 @@ async def test_first_line_tags_chat_ticket_not_found_and_unknown(client):
         mock_store.assert_not_awaited()
 
     # 4. Unknown/missing tag: treated as ANSWER and verified; no dropped/0-citation cache write
-    async def _unknown_tag_stream(question, chunks):
+    async def _unknown_tag_stream(
+        question, chunks, usage_out=None, *, readable_titles=None, history=None, search_query=None
+    ):
         yield "SOME_UNKNOWN_HEADER\nAnswer with no citations."
 
-    with patch("app.api.query.stream_grounded_answer", side_effect=_unknown_tag_stream), patch(
-        "app.api.query.store_semantic_cache", new=AsyncMock()
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_unknown_tag_stream), patch(
+        "app.services.generation.store_semantic_cache", new=AsyncMock()
     ) as mock_store:
         r_unk = await client.post(
             "/query/stream", headers=headers, json={"query": "Summarize deployment standards"}
@@ -154,11 +163,13 @@ async def test_semantic_cache_skips_write_when_citation_id_dropped(client):
     eng_login = await login_as(client, "bob.eng@querygate.local")
     headers = auth_headers(eng_login["access_token"])
 
-    async def _hallucinated_stream(question, chunks):
+    async def _hallucinated_stream(
+        question, chunks, usage_out=None, *, readable_titles=None, history=None, search_query=None
+    ):
         yield f"ANSWER\nValid [{chunks[0].chunk_id}] and fake [00000000-0000-0000-0000-000000000000]."
 
-    with patch("app.api.query.stream_grounded_answer", side_effect=_hallucinated_stream), patch(
-        "app.api.query.store_semantic_cache", new=AsyncMock()
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_hallucinated_stream), patch(
+        "app.services.generation.store_semantic_cache", new=AsyncMock()
     ) as mock_store:
         resp = await client.post(
             "/query/stream", headers=headers, json={"query": "What is the production rollback command?"}
@@ -175,15 +186,17 @@ async def test_transient_gemini_error_retries_once_then_emits_friendly_busy_erro
 
     call_count = 0
 
-    async def _succeed_on_second_try(question, chunks):
+    async def _succeed_on_second_try(
+        question, chunks, usage_out=None, *, readable_titles=None, history=None, search_query=None
+    ):
         nonlocal call_count
         call_count += 1
         if call_count == 1:
             raise RuntimeError("503 UNAVAILABLE")
         yield f"ANSWER\nRecovered answer [{chunks[0].chunk_id}]."
 
-    with patch("app.api.query.stream_grounded_answer", side_effect=_succeed_on_second_try), patch(
-        "app.api.query.asyncio.sleep", new=AsyncMock()
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_succeed_on_second_try), patch(
+        "app.services.generation.asyncio.sleep", new=AsyncMock()
     ):
         resp = await client.post(
             "/query/stream",
@@ -197,14 +210,16 @@ async def test_transient_gemini_error_retries_once_then_emits_friendly_busy_erro
 
     fail_calls = 0
 
-    async def _always_429(question, chunks):
+    async def _always_429(
+        question, chunks, usage_out=None, *, readable_titles=None, history=None, search_query=None
+    ):
         nonlocal fail_calls
         fail_calls += 1
         raise RuntimeError("429 RESOURCE_EXHAUSTED")
         yield ""  # pragma: no cover
 
-    with patch("app.api.query.stream_grounded_answer", side_effect=_always_429), patch(
-        "app.api.query.asyncio.sleep", new=AsyncMock()
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_always_429), patch(
+        "app.services.generation.asyncio.sleep", new=AsyncMock()
     ):
         resp = await client.post(
             "/query/stream",
@@ -258,12 +273,15 @@ async def test_health_stays_responsive_during_slow_retrieval(client):
     """Verify asyncio.to_thread keeps the event loop unblocked during ONNX reranking."""
     eng_login = await login_as(client, "bob.eng@querygate.local")
     headers = auth_headers(eng_login["access_token"])
+    settings = get_settings()
 
     def _slow_rerank(query, docs):
         time.sleep(0.35)
         return [1.0 for _ in docs]
 
-    with patch("app.retrieval.search.rerank_documents", side_effect=_slow_rerank):
+    with patch.object(settings, "enable_reranker", True), patch(
+        "app.retrieval.search.rerank_documents", side_effect=_slow_rerank
+    ):
         search_task = asyncio.create_task(
             client.post(
                 "/retrieval/search",
@@ -278,5 +296,52 @@ async def test_health_stays_responsive_during_slow_retrieval(client):
         search_resp = await search_task
 
     assert health_resp.status_code == 200
+    body = health_resp.json()
+    assert body["status"] == "ok"
+    assert "version" in body
+    assert "phase" not in body
     assert search_resp.status_code == 200
     assert health_ms < 150.0, f"/health stalled for {health_ms:.1f}ms during rerank"
+
+
+@pytest.mark.asyncio
+async def test_reranker_skipped_when_disabled_and_query_embedded_once(client):
+    """When ENABLE_RERANKER=false, rerank_documents is never called and query is embedded once."""
+    await invalidate_workspace_cache("ws_eng")
+    eng_login = await login_as(client, "bob.eng@querygate.local")
+    headers = auth_headers(eng_login["access_token"])
+    settings = get_settings()
+    marker = uuid.uuid4().hex[:8]
+
+    from app.services.embeddings import embed_texts as real_embed_texts
+
+    embed_calls = 0
+
+    def _spy_embed(texts):
+        nonlocal embed_calls
+        embed_calls += 1
+        return real_embed_texts(texts)
+
+    async def _fake_stream(
+        question, chunks, usage_out=None, *, readable_titles=None, history=None, search_query=None
+    ):
+        yield "NOT_FOUND\n"
+
+    with patch.object(settings, "enable_reranker", False), patch(
+        "app.services.generation.embed_texts", side_effect=_spy_embed
+    ), patch(
+        "app.retrieval.search.embed_texts", side_effect=_spy_embed
+    ), patch(
+        "app.retrieval.search.rerank_documents"
+    ) as mock_rerank, patch(
+        "app.services.generation.stream_grounded_answer", side_effect=_fake_stream
+    ):
+        resp = await client.post(
+            "/query/stream",
+            headers=headers,
+            json={"query": f"Single embed check {marker}"},
+        )
+        assert resp.status_code == 200
+
+    assert embed_calls == 1, f"Expected query to be embedded once, got {embed_calls}"
+    mock_rerank.assert_not_called()

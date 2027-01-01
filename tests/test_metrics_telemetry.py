@@ -27,11 +27,19 @@ async def test_query_logs_persisted_for_answered_and_abstained_and_workspace_iso
     marker = f"telemetry-check-{uuid.uuid4().hex[:8]}"
 
     # 1. Abstained query in ws_eng (model returns NOT_FOUND)
-    async def _fake_not_found(question, chunks, usage_out=None):
+    async def _fake_not_found(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         yield "NOT_FOUND\n"
 
     abstain_q = f"Out of scope question {marker}"
-    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_not_found):
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_fake_not_found):
         resp_abstain = await client.post(
             "/query/stream",
             headers=eng_headers,
@@ -40,14 +48,22 @@ async def test_query_logs_persisted_for_answered_and_abstained_and_workspace_iso
         assert resp_abstain.status_code == 200
 
     # 2. Answered query in ws_eng (mocked Gemini streaming with ANSWER tag + usage_out)
-    async def _fake_stream(question, chunks, usage_out=None):
+    async def _fake_stream(
+        question,
+        chunks,
+        usage_out=None,
+        *,
+        readable_titles=None,
+        history=None,
+        search_query=None,
+    ):
         if usage_out is not None:
             usage_out["tokens_in"] = 250
             usage_out["tokens_out"] = 40
         yield f"ANSWER\nAnswer grounded in [{chunks[0].chunk_id}]."
 
     ans_q = f"Onboarding security key {marker}"
-    with patch("app.api.query.stream_grounded_answer", side_effect=_fake_stream):
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_fake_stream):
         resp_ans = await client.post(
             "/query/stream",
             headers=eng_headers,
@@ -87,8 +103,13 @@ async def test_query_logs_persisted_for_answered_and_abstained_and_workspace_iso
 
     assert eng_metrics["workspace_id"] == "ws_eng"
     assert eng_metrics["total_queries"] >= 2
+    assert eng_metrics["abstained_queries"] >= 1
+    assert eng_metrics["avg_total_ms"] > 0
+    assert eng_metrics["p95_total_ms"] >= eng_metrics["avg_total_ms"] * 0.5
+    assert eng_metrics["avg_ttft_ms"] is not None and eng_metrics["avg_ttft_ms"] > 0
     assert eng_metrics["total_tokens_in"] >= 250
     assert eng_metrics["total_tokens_out"] >= 40
+    assert eng_metrics["total_estimated_cost_usd"] > 0
     assert eng_metrics["recent_logs"] == []  # Non-admin receives aggregate metrics only
     assert any(marker in row["query"] for row in eng_admin_metrics["recent_logs"])
 
