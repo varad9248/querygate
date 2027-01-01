@@ -11,7 +11,7 @@ from app.core.config import get_settings
 from app.core.security import hash_password
 from app.db.migrate import run_migrations
 from app.db.models import User
-from app.db.session import AsyncSessionLocal, set_rls_bypass
+from app.db.session import WorkerSessionLocal
 from app.services.ingestion import ingest_document
 
 CORPUS_DIR = Path(__file__).resolve().parents[2] / "data" / "corpus"
@@ -75,7 +75,7 @@ def _default_users() -> list[dict]:
 
 
 async def seed_users() -> None:
-    async with AsyncSessionLocal() as session:
+    async with WorkerSessionLocal() as session:
         for spec in _default_users():
             existing = (
                 await session.execute(select(User).where(User.email == spec["email"]))
@@ -101,8 +101,7 @@ async def seed_corpus() -> tuple[int, int]:
     created_docs = 0
     dedup_docs = 0
 
-    async with AsyncSessionLocal() as session:
-        await set_rls_bypass(session)
+    async with WorkerSessionLocal() as session:
         for entry in manifest["documents"]:
             file_path = CORPUS_DIR / entry["path"]
             content = file_path.read_text(encoding="utf-8")

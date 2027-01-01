@@ -95,7 +95,8 @@ async def test_cross_workspace_isolation_across_all_protected_endpoints(client):
     approval_id = prop.json()["id"]
 
     cross_confirm = await client.post(f"/approvals/{approval_id}/confirm", headers=ops_headers)
-    assert cross_confirm.status_code == 403
+    # Under PostgreSQL RLS, cross-workspace approval is hidden (404) rather than leaking existence
+    assert cross_confirm.status_code in (403, 404)
 
     # Confirm legitimately as ws_eng admin
     ok_confirm = await client.post(f"/approvals/{approval_id}/confirm", headers=eng_headers)

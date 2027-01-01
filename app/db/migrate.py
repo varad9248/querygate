@@ -1,4 +1,4 @@
-"""Programmatic Alembic migration runner."""
+"""Programmatic Alembic migration runner (always uses owner/migration DB role)."""
 
 import asyncio
 from pathlib import Path
@@ -13,7 +13,10 @@ ALEMBIC_INI_PATH = Path(__file__).resolve().parents[2] / "alembic.ini"
 
 def _build_alembic_config(database_url: str | None = None) -> Config:
     cfg = Config(str(ALEMBIC_INI_PATH))
-    cfg.set_main_option("sqlalchemy.url", database_url or get_settings().database_url)
+    cfg.set_main_option(
+        "sqlalchemy.url",
+        database_url or get_settings().effective_migration_database_url,
+    )
     return cfg
 
 

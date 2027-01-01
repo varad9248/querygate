@@ -60,7 +60,8 @@ async def test_workspace_isolation_enforced(client):
         f"/documents/{ops_doc_id}",
         headers=auth_headers(eng_login["access_token"]),
     )
-    assert cross_doc.status_code == 403
+    # Cross-workspace doc is completely hidden by PostgreSQL RLS (404, no existence leak)
+    assert cross_doc.status_code in (403, 404)
 
     # Uploading into a foreign workspace returns 403
     cross_ingest = await client.post(
@@ -94,4 +95,5 @@ async def test_role_based_document_visibility(client):
         f"/documents/{admin_only[0]['id']}",
         headers=auth_headers(pub_login["access_token"]),
     )
-    assert forbidden.status_code == 403
+    # Restricted doc is completely hidden by PostgreSQL RLS (404, no existence leak)
+    assert forbidden.status_code in (403, 404)

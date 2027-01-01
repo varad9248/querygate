@@ -2,7 +2,7 @@ import asyncio
 import logging
 import sys
 
-from app.db.session import AsyncSessionLocal
+from app.db.session import WorkerSessionLocal
 from app.services.ingestion import process_job
 from app.services.queue import (
     DEFAULT_CLAIM_IDLE_MS,
@@ -47,7 +47,7 @@ async def _handle_stream_job(
 
     await update_job_status(job_id, {"status": "processing", "attempts": deliveries})
     try:
-        async with AsyncSessionLocal() as session:
+        async with WorkerSessionLocal() as session:
             result = await process_job(session, entry.payload)
         await ack_ingest_job(entry.message_id)
         logger.info(

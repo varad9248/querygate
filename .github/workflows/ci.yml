@@ -36,7 +36,9 @@ jobs:
           --health-retries 10
 
     env:
-      DATABASE_URL: postgresql+psycopg://querygate:querygate@localhost:5432/querygate
+      DATABASE_URL: postgresql+psycopg://querygate_app:querygate_app_pw@localhost:5432/querygate
+      WORKER_DATABASE_URL: postgresql+psycopg://querygate_worker:querygate_worker_pw@localhost:5432/querygate
+      MIGRATION_DATABASE_URL: postgresql+psycopg://querygate:querygate@localhost:5432/querygate
       REDIS_URL: redis://localhost:6379/0
       JWT_SECRET: ci-test-secret-not-for-production-32bytes
       EMBEDDING_MODEL: BAAI/bge-small-en-v1.5

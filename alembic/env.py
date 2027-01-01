@@ -19,8 +19,8 @@ def _sync_database_url() -> str:
     configured = config.get_main_option("sqlalchemy.url")
     if configured:
         return configured
-    # Read from Settings dynamically (already normalizes postgres:// / postgresql:// to +psycopg)
-    return get_settings().database_url
+    # Migrations use MIGRATION_DATABASE_URL (owner role) when set, falling back to DATABASE_URL
+    return get_settings().effective_migration_database_url
 
 
 def run_migrations_offline() -> None:

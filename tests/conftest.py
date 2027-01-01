@@ -10,29 +10,66 @@ import psycopg
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import get_settings
 
 
-def _derive_test_database_url() -> str:
-    explicit = os.environ.get("TEST_DATABASE_URL")
+def _replace_db_path(url: str, db_name: str) -> str:
+    parsed = urlparse(url)
+    return urlunparse(parsed._replace(path=f"/{db_name}"))
+
+
+def _with_credentials(url: str, user: str, password: str) -> str:
+    parsed = urlparse(url)
+    host_port = f"{parsed.hostname}:{parsed.port}" if parsed.port else (parsed.hostname or "localhost")
+    return urlunparse(parsed._replace(netloc=f"{user}:{password}@{host_port}"))
+
+
+def _derive_owner_test_url() -> str:
+    explicit = os.environ.get("TEST_MIGRATION_DATABASE_URL") or os.environ.get("TEST_DATABASE_URL")
     if explicit:
         return explicit
-    base = get_settings().database_url
-    parsed = urlparse(base)
-    return urlunparse(parsed._replace(path="/querygate_test"))
+    base = get_settings().effective_migration_database_url
+    return _replace_db_path(base, "querygate_test")
 
 
-# CRITICAL: Point Settings / SQLAlchemy engine at querygate_test and isolate Redis ingest queue
-TEST_DB_URL = _derive_test_database_url()
-os.environ["DATABASE_URL"] = TEST_DB_URL
+def _derive_worker_test_url(owner_url: str) -> str:
+    explicit = os.environ.get("TEST_WORKER_DATABASE_URL")
+    if explicit:
+        return explicit
+    return _with_credentials(owner_url, "querygate_worker", "querygate_worker_pw")
+
+
+def _derive_app_test_url(owner_url: str) -> str:
+    explicit = os.environ.get("TEST_APP_DATABASE_URL")
+    if explicit:
+        return explicit
+    return _with_credentials(owner_url, "querygate_app", "querygate_app_pw")
+
+
+# Owner runs migrations & truncate; worker runs seeding/ingestion; API runs as NOSUPERUSER NOBYPASSRLS!
+TEST_OWNER_URL = _derive_owner_test_url()
+TEST_WORKER_URL = _derive_worker_test_url(TEST_OWNER_URL)
+TEST_APP_URL = _derive_app_test_url(TEST_OWNER_URL)
+
+os.environ["MIGRATION_DATABASE_URL"] = TEST_OWNER_URL
+os.environ["WORKER_DATABASE_URL"] = TEST_WORKER_URL
+os.environ["DATABASE_URL"] = TEST_APP_URL
 os.environ["INGEST_QUEUE_KEY"] = "querygate:ingest:test_queue"
 get_settings.cache_clear()
 
 from app.db.migrate import run_migrations  # noqa: E402
-from app.db.session import AsyncSessionLocal, engine  # noqa: E402
+from app.db.session import engine, worker_engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.services.seed import seed_corpus, seed_users  # noqa: E402
+
+# Test inspection session uses owner role so test assertions can inspect RLS-protected tables;
+# ALL FastAPI API requests continue running strictly as querygate_app (NOSUPERUSER NOBYPASSRLS).
+owner_test_engine = create_async_engine(TEST_OWNER_URL, echo=False, pool_pre_ping=True)
+OwnerTestSessionLocal = async_sessionmaker(
+    owner_test_engine, expire_on_commit=False, class_=AsyncSession
+)
 
 
 def _ensure_test_database_exists(db_url: str) -> None:
@@ -52,19 +89,25 @@ def _ensure_test_database_exists(db_url: str) -> None:
 
 @pytest_asyncio.fixture(scope="session", autouse=True)
 async def setup_database():
-    _ensure_test_database_exists(TEST_DB_URL)
-    await run_migrations()
-    # Start every pytest session from a clean querygate_test state
-    async with engine.begin() as conn:
-        await conn.execute(
-            text(
-                "TRUNCATE TABLE query_logs, audit_logs, tickets, approval_requests, "
-                "document_chunks, documents, users RESTART IDENTITY CASCADE"
+    _ensure_test_database_exists(TEST_OWNER_URL)
+    await run_migrations(TEST_OWNER_URL)
+
+    # Start every pytest session from a clean querygate_test state (using owner role)
+    owner_engine = create_async_engine(TEST_OWNER_URL, echo=False)
+    try:
+        async with owner_engine.begin() as conn:
+            await conn.execute(
+                text(
+                    "TRUNCATE TABLE query_logs, audit_logs, tickets, approval_requests, "
+                    "document_chunks, documents, users RESTART IDENTITY CASCADE"
+                )
             )
-        )
+    finally:
+        await owner_engine.dispose()
+
     await seed_users()
     await seed_corpus()
-    # Clear isolated Redis test ingest queue so stale jobs never leak between runs
+
     from app.services.queue import get_redis_client
 
     r = get_redis_client()
@@ -74,11 +117,13 @@ async def setup_database():
         await r.aclose()
     yield
     await engine.dispose()
+    await worker_engine.dispose()
+    await owner_test_engine.dispose()
 
 
 @pytest_asyncio.fixture
 async def db_session():
-    async with AsyncSessionLocal() as session:
+    async with OwnerTestSessionLocal() as session:
         yield session
 
 
@@ -90,7 +135,6 @@ async def client():
 
 
 async def login_as(client: AsyncClient, email: str, password: str = "password123") -> dict:
-    # Reset login rate-limit keys for helper calls (dedicated rate-limit test calls /auth/login directly)
     from app.services.queue import get_redis_client
 
     r = get_redis_client()

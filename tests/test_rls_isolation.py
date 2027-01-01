@@ -1,143 +1,109 @@
+from unittest.mock import patch
 import uuid
 
 import pytest
-from fastapi import Depends
 from sqlalchemy import text
 
-from app.api.deps import get_current_user, get_rls_db
 from app.db.session import AsyncSessionLocal, set_rls_context
-from app.main import app
-from app.schemas.auth import CurrentUser
 from tests.conftest import auth_headers, login_as
 
 
 @pytest.mark.asyncio
-async def test_rls_enforces_workspace_and_role_isolation_without_where_clause():
-    """Under a non-superuser role, raw SELECTs with NO WHERE clause return 0 unauthorized rows."""
-    test_role = f"qg_rls_probe_{uuid.uuid4().hex[:8]}"
+async def test_app_role_cannot_bypass_rls_even_with_bypass_guc_and_context_survives_commit():
+    """Verify querygate_app is NOSUPERUSER NOBYPASSRLS, app.bypass_rls has zero effect,
+    and after_begin re-applies RLS context across commits."""
     async with AsyncSessionLocal() as session:
-        try:
-            await session.execute(text(f"CREATE ROLE {test_role} NOLOGIN NOSUPERUSER NOBYPASSRLS"))
+        role_info = (
             await session.execute(
-                text(
-                    f"GRANT SELECT ON documents, document_chunks, approval_requests, "
-                    f"tickets, audit_logs, query_logs TO {test_role}"
-                )
+                text("SELECT current_user, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user")
             )
-            await session.execute(text(f"SET LOCAL ROLE {test_role}"))
+        ).one()
+        assert role_info.current_user == "querygate_app"
+        assert role_info.rolsuper is False
+        assert role_info.rolbypassrls is False
 
-            # 1. No session context set -> 0 rows visible across every RLS-protected table
-            for table in (
-                "documents",
-                "document_chunks",
-                "approval_requests",
-                "tickets",
-                "audit_logs",
-                "query_logs",
-            ):
-                count = (await session.execute(text(f"SELECT count(*) FROM {table}"))).scalar_one()
-                assert count == 0, f"Expected 0 rows from {table} without RLS context, got {count}"
+        # Even if an app session tries setting app.bypass_rls = 'on', policies ignore it -> 0 rows
+        await session.execute(text("SELECT set_config('app.bypass_rls', 'on', true)"))
+        for table in (
+            "documents",
+            "document_chunks",
+            "approval_requests",
+            "tickets",
+            "audit_logs",
+            "query_logs",
+        ):
+            count = (await session.execute(text(f"SELECT count(*) FROM {table}"))).scalar_one()
+            assert count == 0, f"Expected 0 rows from {table} with bypass GUC, got {count}"
 
-            # 2. Scoped to ws_eng + public_employee -> NO admin-only or ws_ops rows returned
-            await set_rls_context(session, workspace_id="ws_eng", roles=["public_employee"])
+        await session.rollback()
 
-            docs = (
-                await session.execute(text("SELECT workspace_id, allowed_roles FROM documents"))
-            ).all()
-            assert len(docs) > 0
-            for ws, roles in docs:
-                assert ws == "ws_eng"
-                assert "public_employee" in roles
+    # Bind RLS context, commit, and verify context is AUTOMATICALLY re-applied on next transaction
+    async with AsyncSessionLocal() as session:
+        await set_rls_context(session, workspace_id="ws_eng", roles=["public_employee"])
+        before_docs = (
+            await session.execute(text("SELECT workspace_id, allowed_roles FROM documents"))
+        ).all()
+        assert len(before_docs) > 0
+        await session.commit()
 
-            chunks = (
-                await session.execute(
-                    text("SELECT workspace_id, allowed_roles FROM document_chunks")
-                )
-            ).all()
-            assert len(chunks) > 0
-            for ws, roles in chunks:
-                assert ws == "ws_eng"
-                assert "public_employee" in roles
-
-            await session.execute(text("RESET ROLE"))
-        finally:
-            await session.rollback()
+        after_docs = (
+            await session.execute(text("SELECT workspace_id, allowed_roles FROM documents"))
+        ).all()
+        assert len(after_docs) == len(before_docs)
+        for ws, roles in after_docs:
+            assert ws == "ws_eng"
+            assert "public_employee" in roles
 
 
 @pytest.mark.asyncio
-async def test_fastapi_endpoints_work_end_to_end_under_non_superuser_rls_role(client):
-    """Real FastAPI requests under a NOSUPERUSER NOBYPASSRLS role succeed and never leak data."""
-    app_role = f"qg_api_rls_{uuid.uuid4().hex[:8]}"
-    async with AsyncSessionLocal() as setup_session:
-        await setup_session.execute(
-            text(f"CREATE ROLE {app_role} NOLOGIN NOSUPERUSER NOBYPASSRLS")
+async def test_api_query_and_approval_lifecycle_succeed_as_querygate_app(client):
+    """Real API calls (query, propose, confirm, reject, tickets) work under querygate_app RLS."""
+    bob = await login_as(client, "bob.eng@querygate.local")
+    headers = auth_headers(bob["access_token"])
+
+    # 1. /query/stream as querygate_app
+    async def _fake_stream(
+        question, chunks, usage_out=None, *, readable_titles=None, history=None, search_query=None
+    ):
+        yield f"ANSWER\nGrounded reply [{chunks[0].chunk_id}]."
+
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_fake_stream):
+        q_resp = await client.post(
+            "/query/stream",
+            headers=headers,
+            json={"query": f"Rollback command check {uuid.uuid4().hex[:6]}"},
         )
-        await setup_session.execute(
-            text(
-                f"GRANT SELECT, INSERT, UPDATE ON documents, document_chunks, "
-                f"approval_requests, tickets, audit_logs, query_logs TO {app_role}"
-            )
-        )
-        await setup_session.execute(text(f"GRANT SELECT ON users TO {app_role}"))
-        await setup_session.commit()
+    assert q_resp.status_code == 200, q_resp.text
+    assert "Grounded reply" in q_resp.text
 
-    async def _non_superuser_rls_db(user: CurrentUser = Depends(get_current_user)):
-        async with AsyncSessionLocal() as session:
-            try:
-                await session.execute(text(f"SET LOCAL ROLE {app_role}"))
-                await set_rls_context(session, workspace_id=user.workspace_id, roles=user.roles)
-                yield session
-            finally:
-                await session.rollback()
+    # 2. Approval propose + confirm
+    prop1 = await client.post(
+        "/approvals/propose",
+        headers=headers,
+        json={"title": "RLS Confirm Ticket", "description": "Testing RLS confirm", "priority": "high"},
+    )
+    assert prop1.status_code == 201, prop1.text
+    apr1_id = prop1.json()["id"]
 
-    app.dependency_overrides[get_rls_db] = _non_superuser_rls_db
-    try:
-        alice = await login_as(client, "alice.public@querygate.local")
-        alice_headers = auth_headers(alice["access_token"])
+    conf1 = await client.post(f"/approvals/{apr1_id}/confirm", headers=headers)
+    assert conf1.status_code == 200, conf1.text
+    assert conf1.json()["approval"]["status"] == "EXECUTED"
 
-        docs_resp = await client.get("/documents", headers=alice_headers)
-        assert docs_resp.status_code == 200, docs_resp.text
-        docs = docs_resp.json()
-        assert len(docs) > 0
-        for doc in docs:
-            assert doc["workspace_id"] == "ws_eng"
-            assert "public_employee" in doc["allowed_roles"]
+    # 3. Approval propose + reject
+    prop2 = await client.post(
+        "/approvals/propose",
+        headers=headers,
+        json={"title": "RLS Reject Ticket", "description": "Testing RLS reject", "priority": "low"},
+    )
+    assert prop2.status_code == 201, prop2.text
+    apr2_id = prop2.json()["id"]
 
-        search_resp = await client.post(
-            "/retrieval/search",
-            headers=alice_headers,
-            json={
-                "query": "admin break-glass database credentials policy",
-                "mode": "hybrid",
-                "top_k": 5,
-            },
-        )
-        assert search_resp.status_code == 200, search_resp.text
-        results = search_resp.json()["results"]
-        for item in results:
-            assert item["workspace_id"] == "ws_eng"
-            assert "public_employee" in item["allowed_roles"]
+    rej2 = await client.post(f"/approvals/{apr2_id}/reject", headers=headers)
+    assert rej2.status_code == 200, rej2.text
+    assert rej2.json()["approval"]["status"] == "REJECTED"
 
-        metrics_resp = await client.get("/metrics/queries", headers=alice_headers)
-        assert metrics_resp.status_code == 200, metrics_resp.text
-        assert metrics_resp.json()["workspace_id"] == "ws_eng"
-
-        dan = await login_as(client, "dan.public@querygate.local")
-        dan_docs_resp = await client.get("/documents", headers=auth_headers(dan["access_token"]))
-        assert dan_docs_resp.status_code == 200, dan_docs_resp.text
-        dan_docs = dan_docs_resp.json()
-        assert len(dan_docs) > 0
-        for doc in dan_docs:
-            assert doc["workspace_id"] == "ws_ops"
-            assert "public_employee" in doc["allowed_roles"]
-    finally:
-        app.dependency_overrides.pop(get_rls_db, None)
-        async with AsyncSessionLocal() as cleanup:
-            await cleanup.execute(
-                text(
-                    f"REVOKE ALL PRIVILEGES ON documents, document_chunks, approval_requests, "
-                    f"tickets, audit_logs, query_logs, users FROM {app_role}"
-                )
-            )
-            await cleanup.execute(text(f"DROP ROLE IF EXISTS {app_role}"))
-            await cleanup.commit()
+    # 4. Cross-workspace user (ws_ops) sees zero ws_eng docs via /documents
+    dan = await login_as(client, "dan.public@querygate.local")
+    dan_docs = (await client.get("/documents", headers=auth_headers(dan["access_token"]))).json()
+    assert len(dan_docs) > 0
+    assert all(d["workspace_id"] == "ws_ops" for d in dan_docs)

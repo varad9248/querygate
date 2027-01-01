@@ -8,7 +8,6 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Document, DocumentChunk
-from app.db.session import set_rls_bypass
 from app.services.chunker import chunk_text
 from app.services.embeddings import embed_texts
 from app.services.queue import push_ingest_job, update_job_status
@@ -69,8 +68,6 @@ async def ingest_document(
     """
     digest = content_hash or compute_content_hash(content)
     roles = sorted(set(allowed_roles))
-    # Ingestion workers/seeders check workspace-wide content_hash deduplication across all roles
-    await set_rls_bypass(session)
 
     existing_stmt = select(Document.id).where(
         Document.workspace_id == workspace_id,

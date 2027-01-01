@@ -7,10 +7,15 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     env: str = "development"
+    # API runtime connection (NOSUPERUSER NOBYPASSRLS role: querygate_app)
     database_url: str = "postgresql+psycopg://querygate:querygate@localhost:5432/querygate"
+    # Dedicated BYPASSRLS role for ingestion worker / seeding (falls back to database_url)
+    worker_database_url: str = ""
+    # Dedicated owner role for Alembic migrations (falls back to database_url)
+    migration_database_url: str = ""
     redis_url: str = "redis://localhost:6379/0"
 
-    @field_validator("database_url", mode="before")
+    @field_validator("database_url", "worker_database_url", "migration_database_url", mode="before")
     @classmethod
     def normalize_database_url(cls, value: str) -> str:
         if isinstance(value, str):
@@ -19,6 +24,14 @@ class Settings(BaseSettings):
             if value.startswith("postgresql://") and "+psycopg" not in value:
                 return "postgresql+psycopg://" + value[len("postgresql://") :]
         return value
+
+    @property
+    def effective_worker_database_url(self) -> str:
+        return self.worker_database_url or self.database_url
+
+    @property
+    def effective_migration_database_url(self) -> str:
+        return self.migration_database_url or self.database_url
 
     @property
     def is_production(self) -> bool:

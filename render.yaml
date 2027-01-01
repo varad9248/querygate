@@ -7,7 +7,14 @@ services:
     envVars:
       - key: ENV
         value: production
+      # Runtime API connection (use NOSUPERUSER NOBYPASSRLS role: querygate_app)
       - key: DATABASE_URL
+        sync: false
+      # Ingestion worker connection (BYPASSRLS role: querygate_worker)
+      - key: WORKER_DATABASE_URL
+        sync: false
+      # Owner connection for Alembic migrations on deploy
+      - key: MIGRATION_DATABASE_URL
         sync: false
       - key: REDIS_URL
         sync: false

@@ -21,7 +21,10 @@ def get_tokenizer(model_name: str | None = None) -> Tokenizer:
     resolved_model = model_name or get_settings().embedding_model
     tokenizer = Tokenizer.from_pretrained(resolved_model)
     # Disable automatic truncation so count_tokens always reports the TRUE length
-    tokenizer.no_truncation()
+    if hasattr(tokenizer, "no_truncation"):
+        tokenizer.no_truncation()
+    elif getattr(tokenizer, "truncation", None) is not None:
+        tokenizer.truncation = None
     return tokenizer
 
 

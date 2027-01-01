@@ -238,8 +238,10 @@ async def stream_query_events(
                     continue
                 raise
 
-        is_ticket = (tag == "TICKET") or is_ticket_regex
-        if tag == "NOT_FOUND" and not is_ticket_regex:
+        # Only trigger approval card when the user's CURRENT message explicitly requests a ticket;
+        # never let conversation history bleed or a spoofed LLM TICKET tag create an approval card.
+        is_ticket = is_ticket_regex
+        if (tag == "NOT_FOUND" or tag == "TICKET") and not is_ticket_regex:
             abstained = True
             yield sse_status("No grounded answer found in your accessible documents")
             yield format_sse_event(
