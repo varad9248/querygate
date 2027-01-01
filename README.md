@@ -1,5 +1,8 @@
 # QueryGate — Permission-Aware Enterprise RAG & Governed Action Platform
 
+![CI](https://github.com/varad9248/querygate/actions/workflows/ci.yml/badge.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 QueryGate is a full-stack, from-scratch Backend + AI platform built with **FastAPI, PostgreSQL (`pgvector` v0.8.0+ & `tsvector`), Redis, Gemini API (`google-genai`), local ONNX embeddings/reranking, and React/TypeScript**.
 
 Instead of relying on wrapper frameworks like LangChain or LangGraph, QueryGate gives the backend explicit control over:
@@ -36,7 +39,7 @@ flowchart TD
 |---|---|
 | **Auth & Isolation** | JWT authentication carrying `workspace_id` and `roles` (`public_employee`, `engineer`, `admin`). Short 60-minute expiry, Redis login rate limiting (10 failed attempts / 15 min per `(IP, email)`), and cross-workspace isolation on every protected endpoint. |
 | **Async Document Ingestion** | Redis-queued ingestion worker with SHA-256 `content_hash` idempotency, tokenizer-counted chunking via `BAAI/bge-small-en-v1.5` (hard 400-token cap), and local 384-dim ONNX embeddings. In production (`ENV=production`), uploads are disabled (`403`) and the Upload Doc button is hidden because no worker is deployed. |
-| **Hybrid Retrieval** | SQL pre-filtered `pgvector` cosine search (`SET LOCAL hnsw.iterative_scan = relaxed_order;`) + PostgreSQL `tsvector` full-text search merged via Reciprocal Rank Fusion (`k=60`) and reranked with `Xenova/ms-marco-MiniLM-L-6-v2`. |
+| **Hybrid Retrieval** | SQL pre-filtered `pgvector` cosine search (`SET LOCAL hnsw.iterative_scan = relaxed_order;`) + PostgreSQL `tsvector` full-text search merged via Reciprocal Rank Fusion (`k=60`). Optional cross-encoder reranking with `Xenova/ms-marco-MiniLM-L-6-v2` is controlled by `ENABLE_RERANKER` (defaults to `false`). |
 | **Multi-Turn Query Rewriting** | Accepts up to 3 recent turns (6 messages, 600 chars each, including `(no answer found)` for abstained turns) and rewrites follow-ups into standalone search queries via `gemini-3.5-flash-lite` (5s timeout, fallback to original query) only when `history` is non-empty. |
 | **Single-Call Tagged Generation** | Retrieves authorized chunks + all readable document titles for the user, then makes **one** Gemini call whose first line is `ANSWER`, `CHAT`, `NOT_FOUND`, or `TICKET`. Buffers and strips the tag line before streaming; retries once on transient `503`/`429`/timeout before any text is sent. |
 | **Role-Scoped Semantic Cache** | Redis cache partitioned by `semcache:{workspace_id}:{roles_hash}` (cosine `>= 0.95`). Writes **only** for `ANSWER` replies with `>= 1` verified citation and `0` dropped hallucinated IDs. Ticket-creation requests bypass lookup and write. |
@@ -56,6 +59,17 @@ flowchart TD
 | `vector` | 1.0000 | 0.9608 | 0/9 | 47.5 |
 | `hybrid` | 1.0000 | 0.9902 | 0/9 | 45.2 |
 | `hybrid_rerank` | 1.0000 | 0.9902 | 0/9 | 1139.4 |
+
+### Hard Distractor Retrieval (`evals/datasets/`, 216 Documents, 108 Questions)
+*Synthetic benchmark spanning 3 workspaces (`ws_acme`, `ws_cloud`, `ws_global`), 5 roles (`employee`, `manager`, `hr`, `finance`, `admin`), 2024/2025/2026 versioned policies, US/India/EU regional conflicts, and confusable acronym tiers (`78` answerable + `30` RBAC negative probes).*
+
+| Mode | Recall@5 | MRR | p50 Latency (ms) | p95 Latency (ms) | RBAC Leaks |
+|---|---:|---:|---:|---:|---:|
+| `vector` | 1.0000 | 1.0000 | 34.9 | 53.4 | 0/30 |
+| `hybrid` | 1.0000 | 0.9808 | 40.2 | 75.4 | 0/30 |
+| `hybrid_rerank` | 1.0000 | 1.0000 | 963.5 | 1230.0 | 0/30 |
+
+On templated synthetic queries, dense `vector` search hits `1.0000` MRR while `hybrid` dips slightly to `0.9808` because `tsvector` shares boilerplate tokens across versioned policies. `hybrid_rerank` recovers `1.0000` MRR, but at a ~24× latency penalty (`963.5 ms` vs. `40.2 ms` p50), which is why `ENABLE_RERANKER` defaults to `false`.
 
 ### Full Single-Call Tagged Generation (`evals/test.json`, `n=70`, `gemini-3.5-flash-lite`)
 *Measured on the new single-call pipeline (no reranker-score abstention gate). Note: `test.json`'s earlier reranker-gate failures were already inspected prior to this run.*
@@ -110,12 +124,14 @@ Copy-Item .env.example .env
 docker compose up -d
 ```
 
-### 3. Install dependencies, run migrations, and seed the corpus
+### 3. Install dependencies, run Alembic migrations, and seed the corpus
 ```powershell
 uv venv --python 3.12 .venv
 uv pip install --python .venv\Scripts\python.exe -e ".[dev]"
+.venv\Scripts\alembic.exe upgrade head
 .venv\Scripts\python.exe -m app.services.seed
 ```
+*(The Redis ingestion worker now uses Redis Streams with consumer groups, `XACK`, and `XAUTOCLAIM` crash recovery. Check migration state anytime with `alembic current`. PostgreSQL Row-Level Security policies are enabled via Alembic revision `0002_enable_rls` for non-superuser app roles using `app.workspace_id` and `app.user_roles` session GUCs.)*
 
 ### 4. Start the FastAPI backend
 ```powershell

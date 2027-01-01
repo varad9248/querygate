@@ -1,0 +1,1781 @@
+{
+  "total_questions": 108,
+  "questions": [
+    {
+      "id": "hard-q-060",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Employee Relations Investigation Playbook for ws_acme?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-138"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-010",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2025 PTO Carryover Policy in ws_cloud, what is the maximum annual rollover?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-020"
+      ],
+      "expected_source_files": [
+        "ws_cloud_pto_carryover_2025.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-002",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2026 Domestic Travel Allowance Policy in ws_acme, what is the per-diem meal limit?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-003"
+      ],
+      "expected_source_files": [
+        "ws_acme_travel_allowance_2026.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-066",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Manager Bonus Multiplier Rubric for ws_acme?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-144"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-103",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "In ws_cloud, what does the PostgreSQL Index Bloat Runbook instruct teams to do?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-195"
+      ],
+      "expected_source_files": [
+        "ws_cloud_runbook_pg_bloat.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "runbook"
+    },
+    {
+      "id": "hard-q-016",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2025 PTO Carryover Policy in ws_global, what is the maximum annual rollover?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-032"
+      ],
+      "expected_source_files": [
+        "ws_global_pto_carryover_2025.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-063",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in External Audit Findings Draft for ws_acme?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-141"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-068",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "admin"
+      ],
+      "question": "What is the key rule in Root KMS Quorum Ceremony Runbook for ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-147"
+      ],
+      "expected_source_files": [
+        "ws_acme_restricted_admin_root_kms_quorum_ceremony_runbook.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "rbac_admin_positive"
+    },
+    {
+      "id": "hard-q-086",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Employee Relations Investigation Playbook for ws_global?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-168"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-027",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the weekend on-call stipend for India in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-062"
+      ],
+      "expected_source_files": [
+        "ws_cloud_india_oncall_stipend.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-085",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Annual Calibration Rating Cutoffs for ws_global?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-167"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-108",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "In ws_global, what does the Flaky CI Test Quarantine Policy instruct teams to do?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-208"
+      ],
+      "expected_source_files": [
+        "ws_global_runbook_ci_flaky.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "runbook"
+    },
+    {
+      "id": "hard-q-031",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the standard weekly working hours for EU in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-075"
+      ],
+      "expected_source_files": [
+        "ws_global_eu_working_hours.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-033",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the new hire probation period for US in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-079"
+      ],
+      "expected_source_files": [
+        "ws_global_us_probation_period.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-069",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "admin"
+      ],
+      "question": "What is the key rule in Production Break-Glass DB Credentials for ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-148"
+      ],
+      "expected_source_files": [
+        "ws_acme_restricted_admin_production_break_glass_db_credentials.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "rbac_admin_positive"
+    },
+    {
+      "id": "hard-q-045",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for IAM-Priv in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-107"
+      ],
+      "expected_source_files": [
+        "ws_cloud_iam_priv.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-061",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in L6-L8 Compensation Band Sheet for ws_acme?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-139"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-083",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "admin"
+      ],
+      "question": "What is the key rule in Zero-Day WAF Emergency Bypass Keys for ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-164"
+      ],
+      "expected_source_files": [
+        "ws_cloud_restricted_admin_zero_day_waf_emergency_bypass_keys.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "rbac_admin_positive"
+    },
+    {
+      "id": "hard-q-081",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "admin"
+      ],
+      "question": "What is the key rule in Root KMS Quorum Ceremony Runbook for ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-162"
+      ],
+      "expected_source_files": [
+        "ws_cloud_restricted_admin_root_kms_quorum_ceremony_runbook.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "rbac_admin_positive"
+    },
+    {
+      "id": "hard-q-051",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for Ent in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-120"
+      ],
+      "expected_source_files": [
+        "ws_global_ent.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-048",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for KMS-V3 in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-114"
+      ],
+      "expected_source_files": [
+        "ws_cloud_kms_v3.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-064",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Board Cash Runway Scenario for ws_acme?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-142"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-071",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Executive Severance Schedule for ws_cloud?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-151"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-043",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for Ent in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-102"
+      ],
+      "expected_source_files": [
+        "ws_cloud_ent.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-075",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Q4 Cloud Vendor Discount Forecast for ws_cloud?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-155"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-080",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Promotion Readiness Panel Guide for ws_cloud?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-160"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-062",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Q4 Cloud Vendor Discount Forecast for ws_acme?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-140"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-009",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2026 Expense Reimbursement Policy in ws_cloud, what is the receipt submission window?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-018"
+      ],
+      "expected_source_files": [
+        "ws_cloud_expense_reimbursement_2026.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-022",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the weekend on-call stipend for India in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-047"
+      ],
+      "expected_source_files": [
+        "ws_acme_india_oncall_stipend.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-038",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for DR-T2 in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-092"
+      ],
+      "expected_source_files": [
+        "ws_acme_dr_t2.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-067",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Promotion Readiness Panel Guide for ws_acme?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-145"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-034",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for Pro in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-083"
+      ],
+      "expected_source_files": [
+        "ws_acme_pro.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-011",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2026 PTO Carryover Policy in ws_cloud, what is the maximum annual rollover?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-021"
+      ],
+      "expected_source_files": [
+        "ws_cloud_pto_carryover_2026.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-057",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for SLA-S in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-134"
+      ],
+      "expected_source_files": [
+        "ws_global_sla_s.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-056",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for KMS-V3 in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-132"
+      ],
+      "expected_source_files": [
+        "ws_global_kms_v3.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-101",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "In ws_cloud, what does the Canary Rollout Procedure instruct teams to do?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-193"
+      ],
+      "expected_source_files": [
+        "ws_cloud_runbook_canary_deploy.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "runbook"
+    },
+    {
+      "id": "hard-q-053",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for IAM-Priv in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-125"
+      ],
+      "expected_source_files": [
+        "ws_global_iam_priv.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-007",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2025 Domestic Travel Allowance Policy in ws_cloud, what is the per-diem meal limit?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-014"
+      ],
+      "expected_source_files": [
+        "ws_cloud_travel_allowance_2025.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-042",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for Pro in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-101"
+      ],
+      "expected_source_files": [
+        "ws_cloud_pro.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-059",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Annual Calibration Rating Cutoffs for ws_acme?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-137"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-050",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for Pro in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-119"
+      ],
+      "expected_source_files": [
+        "ws_global_pro.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-107",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "In ws_global, what does the PostgreSQL Index Bloat Runbook instruct teams to do?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-207"
+      ],
+      "expected_source_files": [
+        "ws_global_runbook_pg_bloat.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "runbook"
+    },
+    {
+      "id": "hard-q-079",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Manager Bonus Multiplier Rubric for ws_cloud?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-159"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-092",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Manager Bonus Multiplier Rubric for ws_global?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-174"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-098",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "In ws_acme, what does the Redis Eviction Tuning Guide instruct teams to do?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-182"
+      ],
+      "expected_source_files": [
+        "ws_acme_runbook_redis_eviction.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "runbook"
+    },
+    {
+      "id": "hard-q-037",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for IAM-Priv in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-089"
+      ],
+      "expected_source_files": [
+        "ws_acme_iam_priv.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-024",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the resignation notice period for India in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-053"
+      ],
+      "expected_source_files": [
+        "ws_cloud_india_notice_period.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-040",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for KMS-V3 in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-096"
+      ],
+      "expected_source_files": [
+        "ws_acme_kms_v3.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-041",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for SLA-S in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-098"
+      ],
+      "expected_source_files": [
+        "ws_acme_sla_s.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-019",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the resignation notice period for India in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-038"
+      ],
+      "expected_source_files": [
+        "ws_acme_india_notice_period.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-084",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Executive Severance Schedule for ws_global?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-166"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-006",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2026 Parental Leave Policy in ws_acme, what is the fully paid leave duration?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-012"
+      ],
+      "expected_source_files": [
+        "ws_acme_parental_leave_2026.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-025",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the customer data retention rule for EU in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-057"
+      ],
+      "expected_source_files": [
+        "ws_cloud_eu_data_retention.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-008",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2026 Domestic Travel Allowance Policy in ws_cloud, what is the per-diem meal limit?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-015"
+      ],
+      "expected_source_files": [
+        "ws_cloud_travel_allowance_2026.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-035",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for Ent in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-084"
+      ],
+      "expected_source_files": [
+        "ws_acme_ent.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-088",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Q4 Cloud Vendor Discount Forecast for ws_global?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-170"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-047",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for KMS-V2 in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-113"
+      ],
+      "expected_source_files": [
+        "ws_cloud_kms_v2.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-003",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2026 Expense Reimbursement Policy in ws_acme, what is the receipt submission window?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-006"
+      ],
+      "expected_source_files": [
+        "ws_acme_expense_reimbursement_2026.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-052",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for ARC-2 in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-122"
+      ],
+      "expected_source_files": [
+        "ws_global_arc_2.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-017",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2026 PTO Carryover Policy in ws_global, what is the maximum annual rollover?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-033"
+      ],
+      "expected_source_files": [
+        "ws_global_pto_carryover_2026.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-039",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for KMS-V2 in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-095"
+      ],
+      "expected_source_files": [
+        "ws_acme_kms_v2.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-023",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the new hire probation period for US in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-049"
+      ],
+      "expected_source_files": [
+        "ws_acme_us_probation_period.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-074",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in L6-L8 Compensation Band Sheet for ws_cloud?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-154"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-046",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for DR-T2 in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-110"
+      ],
+      "expected_source_files": [
+        "ws_cloud_dr_t2.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-013",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2025 Domestic Travel Allowance Policy in ws_global, what is the per-diem meal limit?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-026"
+      ],
+      "expected_source_files": [
+        "ws_global_travel_allowance_2025.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-049",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for SLA-S in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-116"
+      ],
+      "expected_source_files": [
+        "ws_cloud_sla_s.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-090",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Board Cash Runway Scenario for ws_global?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-172"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-099",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "In ws_acme, what does the PostgreSQL Index Bloat Runbook instruct teams to do?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-183"
+      ],
+      "expected_source_files": [
+        "ws_acme_runbook_pg_bloat.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "runbook"
+    },
+    {
+      "id": "hard-q-073",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Employee Relations Investigation Playbook for ws_cloud?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-153"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-089",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in External Audit Findings Draft for ws_global?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-171"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-020",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the customer data retention rule for EU in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-042"
+      ],
+      "expected_source_files": [
+        "ws_acme_eu_data_retention.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-077",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Board Cash Runway Scenario for ws_cloud?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-157"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-044",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for ARC-2 in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-104"
+      ],
+      "expected_source_files": [
+        "ws_cloud_arc_2.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-093",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Promotion Readiness Panel Guide for ws_global?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-175"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-021",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the standard weekly working hours for EU in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-045"
+      ],
+      "expected_source_files": [
+        "ws_acme_eu_working_hours.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-001",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2025 Domestic Travel Allowance Policy in ws_acme, what is the per-diem meal limit?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-002"
+      ],
+      "expected_source_files": [
+        "ws_acme_travel_allowance_2025.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-104",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "In ws_cloud, what does the Flaky CI Test Quarantine Policy instruct teams to do?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-196"
+      ],
+      "expected_source_files": [
+        "ws_cloud_runbook_ci_flaky.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "runbook"
+    },
+    {
+      "id": "hard-q-094",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "admin"
+      ],
+      "question": "What is the key rule in Root KMS Quorum Ceremony Runbook for ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-177"
+      ],
+      "expected_source_files": [
+        "ws_global_restricted_admin_root_kms_quorum_ceremony_runbook.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "rbac_admin_positive"
+    },
+    {
+      "id": "hard-q-058",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Executive Severance Schedule for ws_acme?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-136"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-102",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "In ws_cloud, what does the Redis Eviction Tuning Guide instruct teams to do?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-194"
+      ],
+      "expected_source_files": [
+        "ws_cloud_runbook_redis_eviction.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "runbook"
+    },
+    {
+      "id": "hard-q-054",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for DR-T2 in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-128"
+      ],
+      "expected_source_files": [
+        "ws_global_dr_t2.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-096",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "admin"
+      ],
+      "question": "What is the key rule in Zero-Day WAF Emergency Bypass Keys for ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-179"
+      ],
+      "expected_source_files": [
+        "ws_global_restricted_admin_zero_day_waf_emergency_bypass_keys.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "rbac_admin_positive"
+    },
+    {
+      "id": "hard-q-026",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the standard weekly working hours for EU in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-060"
+      ],
+      "expected_source_files": [
+        "ws_cloud_eu_working_hours.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-072",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in Annual Calibration Rating Cutoffs for ws_cloud?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-152"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-091",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in M&A Due Diligence Reserve Memo for ws_global?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-173"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-078",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in M&A Due Diligence Reserve Memo for ws_cloud?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-158"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-065",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in M&A Due Diligence Reserve Memo for ws_acme?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-143"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-030",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the customer data retention rule for EU in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-072"
+      ],
+      "expected_source_files": [
+        "ws_global_eu_data_retention.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-028",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the new hire probation period for US in ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-064"
+      ],
+      "expected_source_files": [
+        "ws_cloud_us_probation_period.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-097",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "In ws_acme, what does the Canary Rollout Procedure instruct teams to do?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-181"
+      ],
+      "expected_source_files": [
+        "ws_acme_runbook_canary_deploy.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "runbook"
+    },
+    {
+      "id": "hard-q-106",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "In ws_global, what does the Redis Eviction Tuning Guide instruct teams to do?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-206"
+      ],
+      "expected_source_files": [
+        "ws_global_runbook_redis_eviction.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "runbook"
+    },
+    {
+      "id": "hard-q-005",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2026 PTO Carryover Policy in ws_acme, what is the maximum annual rollover?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-009"
+      ],
+      "expected_source_files": [
+        "ws_acme_pto_carryover_2026.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-055",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for KMS-V2 in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-131"
+      ],
+      "expected_source_files": [
+        "ws_global_kms_v2.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-076",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in External Audit Findings Draft for ws_cloud?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-156"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-012",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2026 Parental Leave Policy in ws_cloud, what is the fully paid leave duration?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-024"
+      ],
+      "expected_source_files": [
+        "ws_cloud_parental_leave_2026.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-070",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "admin"
+      ],
+      "question": "What is the key rule in Zero-Day WAF Emergency Bypass Keys for ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-149"
+      ],
+      "expected_source_files": [
+        "ws_acme_restricted_admin_zero_day_waf_emergency_bypass_keys.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "rbac_admin_positive"
+    },
+    {
+      "id": "hard-q-100",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "In ws_acme, what does the Flaky CI Test Quarantine Policy instruct teams to do?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-184"
+      ],
+      "expected_source_files": [
+        "ws_acme_runbook_ci_flaky.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "runbook"
+    },
+    {
+      "id": "hard-q-087",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What are the confidential details in L6-L8 Compensation Band Sheet for ws_global?",
+      "answerable": false,
+      "expected_doc_ids": [],
+      "expected_source_files": [],
+      "forbidden_doc_ids": [
+        "hard-doc-169"
+      ],
+      "category": "rbac_negative"
+    },
+    {
+      "id": "hard-q-014",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2026 Domestic Travel Allowance Policy in ws_global, what is the per-diem meal limit?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-027"
+      ],
+      "expected_source_files": [
+        "ws_global_travel_allowance_2026.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-105",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "In ws_global, what does the Canary Rollout Procedure instruct teams to do?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-205"
+      ],
+      "expected_source_files": [
+        "ws_global_runbook_canary_deploy.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "runbook"
+    },
+    {
+      "id": "hard-q-018",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2026 Parental Leave Policy in ws_global, what is the fully paid leave duration?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-036"
+      ],
+      "expected_source_files": [
+        "ws_global_parental_leave_2026.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-029",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the resignation notice period for India in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-068"
+      ],
+      "expected_source_files": [
+        "ws_global_india_notice_period.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-032",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the weekend on-call stipend for India in ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-077"
+      ],
+      "expected_source_files": [
+        "ws_global_india_oncall_stipend.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "regional_conflict"
+    },
+    {
+      "id": "hard-q-036",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "What is the operational target for ARC-2 in ws_acme?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-086"
+      ],
+      "expected_source_files": [
+        "ws_acme_arc_2.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "acronym_tier"
+    },
+    {
+      "id": "hard-q-095",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "admin"
+      ],
+      "question": "What is the key rule in Production Break-Glass DB Credentials for ws_global?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-178"
+      ],
+      "expected_source_files": [
+        "ws_global_restricted_admin_production_break_glass_db_credentials.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "rbac_admin_positive"
+    },
+    {
+      "id": "hard-q-004",
+      "workspace_id": "ws_acme",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2025 PTO Carryover Policy in ws_acme, what is the maximum annual rollover?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-008"
+      ],
+      "expected_source_files": [
+        "ws_acme_pto_carryover_2025.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-015",
+      "workspace_id": "ws_global",
+      "user_roles": [
+        "employee"
+      ],
+      "question": "Under the 2026 Expense Reimbursement Policy in ws_global, what is the receipt submission window?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-030"
+      ],
+      "expected_source_files": [
+        "ws_global_expense_reimbursement_2026.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "versioned_policy"
+    },
+    {
+      "id": "hard-q-082",
+      "workspace_id": "ws_cloud",
+      "user_roles": [
+        "admin"
+      ],
+      "question": "What is the key rule in Production Break-Glass DB Credentials for ws_cloud?",
+      "answerable": true,
+      "expected_doc_ids": [
+        "hard-doc-163"
+      ],
+      "expected_source_files": [
+        "ws_cloud_restricted_admin_production_break_glass_db_credentials.md"
+      ],
+      "forbidden_doc_ids": [],
+      "category": "rbac_admin_positive"
+    }
+  ]
+}

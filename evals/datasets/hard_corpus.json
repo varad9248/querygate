@@ -1,0 +1,2918 @@
+{
+  "total_documents": 216,
+  "documents": [
+    {
+      "id": "hard-doc-001",
+      "workspace_id": "ws_acme",
+      "title": "Domestic Travel Allowance Policy (2024) \u2014 ws_acme",
+      "source_filename": "ws_acme_travel_allowance_2024.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_travel_allowance",
+      "content": "# Domestic Travel Allowance Policy (2024) \u2014 ws_acme\n\nEffective January 1, 2024 through December 31, 2024 for workspace ws_acme. All full-time personnel must follow the 2024 revision of this policy.\n\n## Policy Limit\nFor calendar year 2024, the standard per-diem meal limit is 60 USD. Exceptions above 60 USD require written pre-approval from the Department Lead. Previous year revisions are retained strictly for audit comparison and do not override 2024 rules.\n\n## Revision Code\nControl ID: POL-TRAVEL_ALLOWANCE-2024-WS_ACME."
+    },
+    {
+      "id": "hard-doc-002",
+      "workspace_id": "ws_acme",
+      "title": "Domestic Travel Allowance Policy (2025) \u2014 ws_acme",
+      "source_filename": "ws_acme_travel_allowance_2025.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_travel_allowance",
+      "content": "# Domestic Travel Allowance Policy (2025) \u2014 ws_acme\n\nEffective January 1, 2025 through December 31, 2025 for workspace ws_acme. All full-time personnel must follow the 2025 revision of this policy.\n\n## Policy Limit\nFor calendar year 2025, the standard per-diem meal limit is 72 USD. Exceptions above 72 USD require written pre-approval from the Department Lead. Previous year revisions are retained strictly for audit comparison and do not override 2025 rules.\n\n## Revision Code\nControl ID: POL-TRAVEL_ALLOWANCE-2025-WS_ACME."
+    },
+    {
+      "id": "hard-doc-003",
+      "workspace_id": "ws_acme",
+      "title": "Domestic Travel Allowance Policy (2026) \u2014 ws_acme",
+      "source_filename": "ws_acme_travel_allowance_2026.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_travel_allowance",
+      "content": "# Domestic Travel Allowance Policy (2026) \u2014 ws_acme\n\nEffective January 1, 2026 through December 31, 2026 for workspace ws_acme. All full-time personnel must follow the 2026 revision of this policy.\n\n## Policy Limit\nFor calendar year 2026, the standard per-diem meal limit is 85 USD. Exceptions above 85 USD require written pre-approval from the Department Lead. Previous year revisions are retained strictly for audit comparison and do not override 2026 rules.\n\n## Revision Code\nControl ID: POL-TRAVEL_ALLOWANCE-2026-WS_ACME."
+    },
+    {
+      "id": "hard-doc-004",
+      "workspace_id": "ws_acme",
+      "title": "Expense Reimbursement Policy (2024) \u2014 ws_acme",
+      "source_filename": "ws_acme_expense_reimbursement_2024.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_expense_reimbursement",
+      "content": "# Expense Reimbursement Policy (2024) \u2014 ws_acme\n\nEffective January 1, 2024 through December 31, 2024 for workspace ws_acme. All full-time personnel must follow the 2024 revision of this policy.\n\n## Policy Limit\nFor calendar year 2024, the standard receipt submission window is 14 days. Exceptions above 14 days require written pre-approval from the Department Lead. Previous year revisions are retained strictly for audit comparison and do not override 2024 rules.\n\n## Revision Code\nControl ID: POL-EXPENSE_REIMBURSEMENT-2024-WS_ACME."
+    },
+    {
+      "id": "hard-doc-005",
+      "workspace_id": "ws_acme",
+      "title": "Expense Reimbursement Policy (2025) \u2014 ws_acme",
+      "source_filename": "ws_acme_expense_reimbursement_2025.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_expense_reimbursement",
+      "content": "# Expense Reimbursement Policy (2025) \u2014 ws_acme\n\nEffective January 1, 2025 through December 31, 2025 for workspace ws_acme. All full-time personnel must follow the 2025 revision of this policy.\n\n## Policy Limit\nFor calendar year 2025, the standard receipt submission window is 21 days. Exceptions above 21 days require written pre-approval from the Department Lead. Previous year revisions are retained strictly for audit comparison and do not override 2025 rules.\n\n## Revision Code\nControl ID: POL-EXPENSE_REIMBURSEMENT-2025-WS_ACME."
+    },
+    {
+      "id": "hard-doc-006",
+      "workspace_id": "ws_acme",
+      "title": "Expense Reimbursement Policy (2026) \u2014 ws_acme",
+      "source_filename": "ws_acme_expense_reimbursement_2026.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_expense_reimbursement",
+      "content": "# Expense Reimbursement Policy (2026) \u2014 ws_acme\n\nEffective January 1, 2026 through December 31, 2026 for workspace ws_acme. All full-time personnel must follow the 2026 revision of this policy.\n\n## Policy Limit\nFor calendar year 2026, the standard receipt submission window is 30 days. Exceptions above 30 days require written pre-approval from the Department Lead. Previous year revisions are retained strictly for audit comparison and do not override 2026 rules.\n\n## Revision Code\nControl ID: POL-EXPENSE_REIMBURSEMENT-2026-WS_ACME."
+    },
+    {
+      "id": "hard-doc-007",
+      "workspace_id": "ws_acme",
+      "title": "PTO Carryover Policy (2024) \u2014 ws_acme",
+      "source_filename": "ws_acme_pto_carryover_2024.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_pto_carryover",
+      "content": "# PTO Carryover Policy (2024) \u2014 ws_acme\n\nEffective January 1, 2024 through December 31, 2024 for workspace ws_acme. All full-time personnel must follow the 2024 revision of this policy.\n\n## Policy Limit\nFor calendar year 2024, the standard maximum annual rollover is 3 days. Exceptions above 3 days require written pre-approval from the Department Lead. Previous year revisions are retained strictly for audit comparison and do not override 2024 rules.\n\n## Revision Code\nControl ID: POL-PTO_CARRYOVER-2024-WS_ACME."
+    },
+    {
+      "id": "hard-doc-008",
+      "workspace_id": "ws_acme",
+      "title": "PTO Carryover Policy (2025) \u2014 ws_acme",
+      "source_filename": "ws_acme_pto_carryover_2025.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_pto_carryover",
+      "content": "# PTO Carryover Policy (2025) \u2014 ws_acme\n\nEffective January 1, 2025 through December 31, 2025 for workspace ws_acme. All full-time personnel must follow the 2025 revision of this policy.\n\n## Policy Limit\nFor calendar year 2025, the standard maximum annual rollover is 5 days. Exceptions above 5 days require written pre-approval from the Department Lead. Previous year revisions are retained strictly for audit comparison and do not override 2025 rules.\n\n## Revision Code\nControl ID: POL-PTO_CARRYOVER-2025-WS_ACME."
+    },
+    {
+      "id": "hard-doc-009",
+      "workspace_id": "ws_acme",
+      "title": "PTO Carryover Policy (2026) \u2014 ws_acme",
+      "source_filename": "ws_acme_pto_carryover_2026.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_pto_carryover",
+      "content": "# PTO Carryover Policy (2026) \u2014 ws_acme\n\nEffective January 1, 2026 through December 31, 2026 for workspace ws_acme. All full-time personnel must follow the 2026 revision of this policy.\n\n## Policy Limit\nFor calendar year 2026, the standard maximum annual rollover is 8 days. Exceptions above 8 days require written pre-approval from the Department Lead. Previous year revisions are retained strictly for audit comparison and do not override 2026 rules.\n\n## Revision Code\nControl ID: POL-PTO_CARRYOVER-2026-WS_ACME."
+    },
+    {
+      "id": "hard-doc-010",
+      "workspace_id": "ws_acme",
+      "title": "Parental Leave Policy (2024) \u2014 ws_acme",
+      "source_filename": "ws_acme_parental_leave_2024.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_parental_leave",
+      "content": "# Parental Leave Policy (2024) \u2014 ws_acme\n\nEffective January 1, 2024 through December 31, 2024 for workspace ws_acme. All full-time personnel must follow the 2024 revision of this policy.\n\n## Policy Limit\nFor calendar year 2024, the standard fully paid leave duration is 10 weeks. Exceptions above 10 weeks require written pre-approval from the Department Lead. Previous year revisions are retained strictly for audit comparison and do not override 2024 rules.\n\n## Revision Code\nControl ID: POL-PARENTAL_LEAVE-2024-WS_ACME."
+    },
+    {
+      "id": "hard-doc-011",
+      "workspace_id": "ws_acme",
+      "title": "Parental Leave Policy (2025) \u2014 ws_acme",
+      "source_filename": "ws_acme_parental_leave_2025.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_parental_leave",
+      "content": "# Parental Leave Policy (2025) \u2014 ws_acme\n\nEffective January 1, 2025 through December 31, 2025 for workspace ws_acme. All full-time personnel must follow the 2025 revision of this policy.\n\n## Policy Limit\nFor calendar year 2025, the standard fully paid leave duration is 14 weeks. Exceptions above 14 weeks require written pre-approval from the Department Lead. Previous year revisions are retained strictly for audit comparison and do not override 2025 rules.\n\n## Revision Code\nControl ID: POL-PARENTAL_LEAVE-2025-WS_ACME."
+    },
+    {
+      "id": "hard-doc-012",
+      "workspace_id": "ws_acme",
+      "title": "Parental Leave Policy (2026) \u2014 ws_acme",
+      "source_filename": "ws_acme_parental_leave_2026.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_parental_leave",
+      "content": "# Parental Leave Policy (2026) \u2014 ws_acme\n\nEffective January 1, 2026 through December 31, 2026 for workspace ws_acme. All full-time personnel must follow the 2026 revision of this policy.\n\n## Policy Limit\nFor calendar year 2026, the standard fully paid leave duration is 18 weeks. Exceptions above 18 weeks require written pre-approval from the Department Lead. Previous year revisions are retained strictly for audit comparison and do not override 2026 rules.\n\n## Revision Code\nControl ID: POL-PARENTAL_LEAVE-2026-WS_ACME."
+    },
+    {
+      "id": "hard-doc-013",
+      "workspace_id": "ws_cloud",
+      "title": "Domestic Travel Allowance Policy (2024) \u2014 ws_cloud",
+      "source_filename": "ws_cloud_travel_allowance_2024.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_travel_allowance",
+      "content": "# Domestic Travel Allowance Policy (2024) \u2014 ws_cloud\n\nEffective January 1, 2024 through December 31, 2024 for workspace ws_cloud. All full-time personnel must follow the 2024 revision of this policy.\n\n## Policy Limit\nFor calendar year 2024, the standard per-diem meal limit is 62 USD. Exceptions above 62 USD require written pre-approval from the VP People. Previous year revisions are retained strictly for audit comparison and do not override 2024 rules.\n\n## Revision Code\nControl ID: POL-TRAVEL_ALLOWANCE-2024-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-014",
+      "workspace_id": "ws_cloud",
+      "title": "Domestic Travel Allowance Policy (2025) \u2014 ws_cloud",
+      "source_filename": "ws_cloud_travel_allowance_2025.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_travel_allowance",
+      "content": "# Domestic Travel Allowance Policy (2025) \u2014 ws_cloud\n\nEffective January 1, 2025 through December 31, 2025 for workspace ws_cloud. All full-time personnel must follow the 2025 revision of this policy.\n\n## Policy Limit\nFor calendar year 2025, the standard per-diem meal limit is 74 USD. Exceptions above 74 USD require written pre-approval from the VP People. Previous year revisions are retained strictly for audit comparison and do not override 2025 rules.\n\n## Revision Code\nControl ID: POL-TRAVEL_ALLOWANCE-2025-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-015",
+      "workspace_id": "ws_cloud",
+      "title": "Domestic Travel Allowance Policy (2026) \u2014 ws_cloud",
+      "source_filename": "ws_cloud_travel_allowance_2026.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_travel_allowance",
+      "content": "# Domestic Travel Allowance Policy (2026) \u2014 ws_cloud\n\nEffective January 1, 2026 through December 31, 2026 for workspace ws_cloud. All full-time personnel must follow the 2026 revision of this policy.\n\n## Policy Limit\nFor calendar year 2026, the standard per-diem meal limit is 87 USD. Exceptions above 87 USD require written pre-approval from the VP People. Previous year revisions are retained strictly for audit comparison and do not override 2026 rules.\n\n## Revision Code\nControl ID: POL-TRAVEL_ALLOWANCE-2026-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-016",
+      "workspace_id": "ws_cloud",
+      "title": "Expense Reimbursement Policy (2024) \u2014 ws_cloud",
+      "source_filename": "ws_cloud_expense_reimbursement_2024.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_expense_reimbursement",
+      "content": "# Expense Reimbursement Policy (2024) \u2014 ws_cloud\n\nEffective January 1, 2024 through December 31, 2024 for workspace ws_cloud. All full-time personnel must follow the 2024 revision of this policy.\n\n## Policy Limit\nFor calendar year 2024, the standard receipt submission window is 16 days. Exceptions above 16 days require written pre-approval from the VP People. Previous year revisions are retained strictly for audit comparison and do not override 2024 rules.\n\n## Revision Code\nControl ID: POL-EXPENSE_REIMBURSEMENT-2024-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-017",
+      "workspace_id": "ws_cloud",
+      "title": "Expense Reimbursement Policy (2025) \u2014 ws_cloud",
+      "source_filename": "ws_cloud_expense_reimbursement_2025.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_expense_reimbursement",
+      "content": "# Expense Reimbursement Policy (2025) \u2014 ws_cloud\n\nEffective January 1, 2025 through December 31, 2025 for workspace ws_cloud. All full-time personnel must follow the 2025 revision of this policy.\n\n## Policy Limit\nFor calendar year 2025, the standard receipt submission window is 23 days. Exceptions above 23 days require written pre-approval from the VP People. Previous year revisions are retained strictly for audit comparison and do not override 2025 rules.\n\n## Revision Code\nControl ID: POL-EXPENSE_REIMBURSEMENT-2025-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-018",
+      "workspace_id": "ws_cloud",
+      "title": "Expense Reimbursement Policy (2026) \u2014 ws_cloud",
+      "source_filename": "ws_cloud_expense_reimbursement_2026.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_expense_reimbursement",
+      "content": "# Expense Reimbursement Policy (2026) \u2014 ws_cloud\n\nEffective January 1, 2026 through December 31, 2026 for workspace ws_cloud. All full-time personnel must follow the 2026 revision of this policy.\n\n## Policy Limit\nFor calendar year 2026, the standard receipt submission window is 32 days. Exceptions above 32 days require written pre-approval from the VP People. Previous year revisions are retained strictly for audit comparison and do not override 2026 rules.\n\n## Revision Code\nControl ID: POL-EXPENSE_REIMBURSEMENT-2026-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-019",
+      "workspace_id": "ws_cloud",
+      "title": "PTO Carryover Policy (2024) \u2014 ws_cloud",
+      "source_filename": "ws_cloud_pto_carryover_2024.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_pto_carryover",
+      "content": "# PTO Carryover Policy (2024) \u2014 ws_cloud\n\nEffective January 1, 2024 through December 31, 2024 for workspace ws_cloud. All full-time personnel must follow the 2024 revision of this policy.\n\n## Policy Limit\nFor calendar year 2024, the standard maximum annual rollover is 5 days. Exceptions above 5 days require written pre-approval from the VP People. Previous year revisions are retained strictly for audit comparison and do not override 2024 rules.\n\n## Revision Code\nControl ID: POL-PTO_CARRYOVER-2024-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-020",
+      "workspace_id": "ws_cloud",
+      "title": "PTO Carryover Policy (2025) \u2014 ws_cloud",
+      "source_filename": "ws_cloud_pto_carryover_2025.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_pto_carryover",
+      "content": "# PTO Carryover Policy (2025) \u2014 ws_cloud\n\nEffective January 1, 2025 through December 31, 2025 for workspace ws_cloud. All full-time personnel must follow the 2025 revision of this policy.\n\n## Policy Limit\nFor calendar year 2025, the standard maximum annual rollover is 7 days. Exceptions above 7 days require written pre-approval from the VP People. Previous year revisions are retained strictly for audit comparison and do not override 2025 rules.\n\n## Revision Code\nControl ID: POL-PTO_CARRYOVER-2025-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-021",
+      "workspace_id": "ws_cloud",
+      "title": "PTO Carryover Policy (2026) \u2014 ws_cloud",
+      "source_filename": "ws_cloud_pto_carryover_2026.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_pto_carryover",
+      "content": "# PTO Carryover Policy (2026) \u2014 ws_cloud\n\nEffective January 1, 2026 through December 31, 2026 for workspace ws_cloud. All full-time personnel must follow the 2026 revision of this policy.\n\n## Policy Limit\nFor calendar year 2026, the standard maximum annual rollover is 10 days. Exceptions above 10 days require written pre-approval from the VP People. Previous year revisions are retained strictly for audit comparison and do not override 2026 rules.\n\n## Revision Code\nControl ID: POL-PTO_CARRYOVER-2026-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-022",
+      "workspace_id": "ws_cloud",
+      "title": "Parental Leave Policy (2024) \u2014 ws_cloud",
+      "source_filename": "ws_cloud_parental_leave_2024.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_parental_leave",
+      "content": "# Parental Leave Policy (2024) \u2014 ws_cloud\n\nEffective January 1, 2024 through December 31, 2024 for workspace ws_cloud. All full-time personnel must follow the 2024 revision of this policy.\n\n## Policy Limit\nFor calendar year 2024, the standard fully paid leave duration is 12 weeks. Exceptions above 12 weeks require written pre-approval from the VP People. Previous year revisions are retained strictly for audit comparison and do not override 2024 rules.\n\n## Revision Code\nControl ID: POL-PARENTAL_LEAVE-2024-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-023",
+      "workspace_id": "ws_cloud",
+      "title": "Parental Leave Policy (2025) \u2014 ws_cloud",
+      "source_filename": "ws_cloud_parental_leave_2025.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_parental_leave",
+      "content": "# Parental Leave Policy (2025) \u2014 ws_cloud\n\nEffective January 1, 2025 through December 31, 2025 for workspace ws_cloud. All full-time personnel must follow the 2025 revision of this policy.\n\n## Policy Limit\nFor calendar year 2025, the standard fully paid leave duration is 16 weeks. Exceptions above 16 weeks require written pre-approval from the VP People. Previous year revisions are retained strictly for audit comparison and do not override 2025 rules.\n\n## Revision Code\nControl ID: POL-PARENTAL_LEAVE-2025-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-024",
+      "workspace_id": "ws_cloud",
+      "title": "Parental Leave Policy (2026) \u2014 ws_cloud",
+      "source_filename": "ws_cloud_parental_leave_2026.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_parental_leave",
+      "content": "# Parental Leave Policy (2026) \u2014 ws_cloud\n\nEffective January 1, 2026 through December 31, 2026 for workspace ws_cloud. All full-time personnel must follow the 2026 revision of this policy.\n\n## Policy Limit\nFor calendar year 2026, the standard fully paid leave duration is 20 weeks. Exceptions above 20 weeks require written pre-approval from the VP People. Previous year revisions are retained strictly for audit comparison and do not override 2026 rules.\n\n## Revision Code\nControl ID: POL-PARENTAL_LEAVE-2026-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-025",
+      "workspace_id": "ws_global",
+      "title": "Domestic Travel Allowance Policy (2024) \u2014 ws_global",
+      "source_filename": "ws_global_travel_allowance_2024.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_travel_allowance",
+      "content": "# Domestic Travel Allowance Policy (2024) \u2014 ws_global\n\nEffective January 1, 2024 through December 31, 2024 for workspace ws_global. All full-time personnel must follow the 2024 revision of this policy.\n\n## Policy Limit\nFor calendar year 2024, the standard per-diem meal limit is 64 USD. Exceptions above 64 USD require written pre-approval from the Operations Director. Previous year revisions are retained strictly for audit comparison and do not override 2024 rules.\n\n## Revision Code\nControl ID: POL-TRAVEL_ALLOWANCE-2024-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-026",
+      "workspace_id": "ws_global",
+      "title": "Domestic Travel Allowance Policy (2025) \u2014 ws_global",
+      "source_filename": "ws_global_travel_allowance_2025.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_travel_allowance",
+      "content": "# Domestic Travel Allowance Policy (2025) \u2014 ws_global\n\nEffective January 1, 2025 through December 31, 2025 for workspace ws_global. All full-time personnel must follow the 2025 revision of this policy.\n\n## Policy Limit\nFor calendar year 2025, the standard per-diem meal limit is 76 USD. Exceptions above 76 USD require written pre-approval from the Operations Director. Previous year revisions are retained strictly for audit comparison and do not override 2025 rules.\n\n## Revision Code\nControl ID: POL-TRAVEL_ALLOWANCE-2025-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-027",
+      "workspace_id": "ws_global",
+      "title": "Domestic Travel Allowance Policy (2026) \u2014 ws_global",
+      "source_filename": "ws_global_travel_allowance_2026.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_travel_allowance",
+      "content": "# Domestic Travel Allowance Policy (2026) \u2014 ws_global\n\nEffective January 1, 2026 through December 31, 2026 for workspace ws_global. All full-time personnel must follow the 2026 revision of this policy.\n\n## Policy Limit\nFor calendar year 2026, the standard per-diem meal limit is 89 USD. Exceptions above 89 USD require written pre-approval from the Operations Director. Previous year revisions are retained strictly for audit comparison and do not override 2026 rules.\n\n## Revision Code\nControl ID: POL-TRAVEL_ALLOWANCE-2026-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-028",
+      "workspace_id": "ws_global",
+      "title": "Expense Reimbursement Policy (2024) \u2014 ws_global",
+      "source_filename": "ws_global_expense_reimbursement_2024.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_expense_reimbursement",
+      "content": "# Expense Reimbursement Policy (2024) \u2014 ws_global\n\nEffective January 1, 2024 through December 31, 2024 for workspace ws_global. All full-time personnel must follow the 2024 revision of this policy.\n\n## Policy Limit\nFor calendar year 2024, the standard receipt submission window is 18 days. Exceptions above 18 days require written pre-approval from the Operations Director. Previous year revisions are retained strictly for audit comparison and do not override 2024 rules.\n\n## Revision Code\nControl ID: POL-EXPENSE_REIMBURSEMENT-2024-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-029",
+      "workspace_id": "ws_global",
+      "title": "Expense Reimbursement Policy (2025) \u2014 ws_global",
+      "source_filename": "ws_global_expense_reimbursement_2025.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_expense_reimbursement",
+      "content": "# Expense Reimbursement Policy (2025) \u2014 ws_global\n\nEffective January 1, 2025 through December 31, 2025 for workspace ws_global. All full-time personnel must follow the 2025 revision of this policy.\n\n## Policy Limit\nFor calendar year 2025, the standard receipt submission window is 25 days. Exceptions above 25 days require written pre-approval from the Operations Director. Previous year revisions are retained strictly for audit comparison and do not override 2025 rules.\n\n## Revision Code\nControl ID: POL-EXPENSE_REIMBURSEMENT-2025-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-030",
+      "workspace_id": "ws_global",
+      "title": "Expense Reimbursement Policy (2026) \u2014 ws_global",
+      "source_filename": "ws_global_expense_reimbursement_2026.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_expense_reimbursement",
+      "content": "# Expense Reimbursement Policy (2026) \u2014 ws_global\n\nEffective January 1, 2026 through December 31, 2026 for workspace ws_global. All full-time personnel must follow the 2026 revision of this policy.\n\n## Policy Limit\nFor calendar year 2026, the standard receipt submission window is 34 days. Exceptions above 34 days require written pre-approval from the Operations Director. Previous year revisions are retained strictly for audit comparison and do not override 2026 rules.\n\n## Revision Code\nControl ID: POL-EXPENSE_REIMBURSEMENT-2026-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-031",
+      "workspace_id": "ws_global",
+      "title": "PTO Carryover Policy (2024) \u2014 ws_global",
+      "source_filename": "ws_global_pto_carryover_2024.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_pto_carryover",
+      "content": "# PTO Carryover Policy (2024) \u2014 ws_global\n\nEffective January 1, 2024 through December 31, 2024 for workspace ws_global. All full-time personnel must follow the 2024 revision of this policy.\n\n## Policy Limit\nFor calendar year 2024, the standard maximum annual rollover is 7 days. Exceptions above 7 days require written pre-approval from the Operations Director. Previous year revisions are retained strictly for audit comparison and do not override 2024 rules.\n\n## Revision Code\nControl ID: POL-PTO_CARRYOVER-2024-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-032",
+      "workspace_id": "ws_global",
+      "title": "PTO Carryover Policy (2025) \u2014 ws_global",
+      "source_filename": "ws_global_pto_carryover_2025.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_pto_carryover",
+      "content": "# PTO Carryover Policy (2025) \u2014 ws_global\n\nEffective January 1, 2025 through December 31, 2025 for workspace ws_global. All full-time personnel must follow the 2025 revision of this policy.\n\n## Policy Limit\nFor calendar year 2025, the standard maximum annual rollover is 9 days. Exceptions above 9 days require written pre-approval from the Operations Director. Previous year revisions are retained strictly for audit comparison and do not override 2025 rules.\n\n## Revision Code\nControl ID: POL-PTO_CARRYOVER-2025-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-033",
+      "workspace_id": "ws_global",
+      "title": "PTO Carryover Policy (2026) \u2014 ws_global",
+      "source_filename": "ws_global_pto_carryover_2026.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_pto_carryover",
+      "content": "# PTO Carryover Policy (2026) \u2014 ws_global\n\nEffective January 1, 2026 through December 31, 2026 for workspace ws_global. All full-time personnel must follow the 2026 revision of this policy.\n\n## Policy Limit\nFor calendar year 2026, the standard maximum annual rollover is 12 days. Exceptions above 12 days require written pre-approval from the Operations Director. Previous year revisions are retained strictly for audit comparison and do not override 2026 rules.\n\n## Revision Code\nControl ID: POL-PTO_CARRYOVER-2026-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-034",
+      "workspace_id": "ws_global",
+      "title": "Parental Leave Policy (2024) \u2014 ws_global",
+      "source_filename": "ws_global_parental_leave_2024.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_parental_leave",
+      "content": "# Parental Leave Policy (2024) \u2014 ws_global\n\nEffective January 1, 2024 through December 31, 2024 for workspace ws_global. All full-time personnel must follow the 2024 revision of this policy.\n\n## Policy Limit\nFor calendar year 2024, the standard fully paid leave duration is 14 weeks. Exceptions above 14 weeks require written pre-approval from the Operations Director. Previous year revisions are retained strictly for audit comparison and do not override 2024 rules.\n\n## Revision Code\nControl ID: POL-PARENTAL_LEAVE-2024-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-035",
+      "workspace_id": "ws_global",
+      "title": "Parental Leave Policy (2025) \u2014 ws_global",
+      "source_filename": "ws_global_parental_leave_2025.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_parental_leave",
+      "content": "# Parental Leave Policy (2025) \u2014 ws_global\n\nEffective January 1, 2025 through December 31, 2025 for workspace ws_global. All full-time personnel must follow the 2025 revision of this policy.\n\n## Policy Limit\nFor calendar year 2025, the standard fully paid leave duration is 18 weeks. Exceptions above 18 weeks require written pre-approval from the Operations Director. Previous year revisions are retained strictly for audit comparison and do not override 2025 rules.\n\n## Revision Code\nControl ID: POL-PARENTAL_LEAVE-2025-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-036",
+      "workspace_id": "ws_global",
+      "title": "Parental Leave Policy (2026) \u2014 ws_global",
+      "source_filename": "ws_global_parental_leave_2026.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "versioned_parental_leave",
+      "content": "# Parental Leave Policy (2026) \u2014 ws_global\n\nEffective January 1, 2026 through December 31, 2026 for workspace ws_global. All full-time personnel must follow the 2026 revision of this policy.\n\n## Policy Limit\nFor calendar year 2026, the standard fully paid leave duration is 22 weeks. Exceptions above 22 weeks require written pre-approval from the Operations Director. Previous year revisions are retained strictly for audit comparison and do not override 2026 rules.\n\n## Revision Code\nControl ID: POL-PARENTAL_LEAVE-2026-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-037",
+      "workspace_id": "ws_acme",
+      "title": "US Resignation Notice Period \u2014 ws_acme",
+      "source_filename": "ws_acme_us_notice_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_notice_period",
+      "content": "# US Resignation Notice Period \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding resignation notice period for US in ws_acme is 14 calendar days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-NOTICE_PERIOD-WS_ACME."
+    },
+    {
+      "id": "hard-doc-038",
+      "workspace_id": "ws_acme",
+      "title": "India Resignation Notice Period \u2014 ws_acme",
+      "source_filename": "ws_acme_india_notice_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_notice_period",
+      "content": "# India Resignation Notice Period \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding resignation notice period for India in ws_acme is 60 calendar days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-NOTICE_PERIOD-WS_ACME."
+    },
+    {
+      "id": "hard-doc-039",
+      "workspace_id": "ws_acme",
+      "title": "EU Resignation Notice Period \u2014 ws_acme",
+      "source_filename": "ws_acme_eu_notice_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_notice_period",
+      "content": "# EU Resignation Notice Period \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding resignation notice period for EU in ws_acme is 90 calendar days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-NOTICE_PERIOD-WS_ACME."
+    },
+    {
+      "id": "hard-doc-040",
+      "workspace_id": "ws_acme",
+      "title": "US Customer Data Retention Rule \u2014 ws_acme",
+      "source_filename": "ws_acme_us_data_retention.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_data_retention",
+      "content": "# US Customer Data Retention Rule \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding customer data retention rule for US in ws_acme is 730 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-DATA_RETENTION-WS_ACME."
+    },
+    {
+      "id": "hard-doc-041",
+      "workspace_id": "ws_acme",
+      "title": "India Customer Data Retention Rule \u2014 ws_acme",
+      "source_filename": "ws_acme_india_data_retention.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_data_retention",
+      "content": "# India Customer Data Retention Rule \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding customer data retention rule for India in ws_acme is 540 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-DATA_RETENTION-WS_ACME."
+    },
+    {
+      "id": "hard-doc-042",
+      "workspace_id": "ws_acme",
+      "title": "EU Customer Data Retention Rule \u2014 ws_acme",
+      "source_filename": "ws_acme_eu_data_retention.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_data_retention",
+      "content": "# EU Customer Data Retention Rule \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding customer data retention rule for EU in ws_acme is 365 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-DATA_RETENTION-WS_ACME."
+    },
+    {
+      "id": "hard-doc-043",
+      "workspace_id": "ws_acme",
+      "title": "US Standard Weekly Working Hours \u2014 ws_acme",
+      "source_filename": "ws_acme_us_working_hours.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_working_hours",
+      "content": "# US Standard Weekly Working Hours \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding standard weekly working hours for US in ws_acme is 40 hours/week. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-WORKING_HOURS-WS_ACME."
+    },
+    {
+      "id": "hard-doc-044",
+      "workspace_id": "ws_acme",
+      "title": "India Standard Weekly Working Hours \u2014 ws_acme",
+      "source_filename": "ws_acme_india_working_hours.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_working_hours",
+      "content": "# India Standard Weekly Working Hours \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding standard weekly working hours for India in ws_acme is 45 hours/week. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-WORKING_HOURS-WS_ACME."
+    },
+    {
+      "id": "hard-doc-045",
+      "workspace_id": "ws_acme",
+      "title": "EU Standard Weekly Working Hours \u2014 ws_acme",
+      "source_filename": "ws_acme_eu_working_hours.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_working_hours",
+      "content": "# EU Standard Weekly Working Hours \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding standard weekly working hours for EU in ws_acme is 38 hours/week. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-WORKING_HOURS-WS_ACME."
+    },
+    {
+      "id": "hard-doc-046",
+      "workspace_id": "ws_acme",
+      "title": "US Weekend On-Call Stipend \u2014 ws_acme",
+      "source_filename": "ws_acme_us_oncall_stipend.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_oncall_stipend",
+      "content": "# US Weekend On-Call Stipend \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding weekend on-call stipend for US in ws_acme is $320 USD. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-ONCALL_STIPEND-WS_ACME."
+    },
+    {
+      "id": "hard-doc-047",
+      "workspace_id": "ws_acme",
+      "title": "India Weekend On-Call Stipend \u2014 ws_acme",
+      "source_filename": "ws_acme_india_oncall_stipend.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_oncall_stipend",
+      "content": "# India Weekend On-Call Stipend \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding weekend on-call stipend for India in ws_acme is INR 14,500. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-ONCALL_STIPEND-WS_ACME."
+    },
+    {
+      "id": "hard-doc-048",
+      "workspace_id": "ws_acme",
+      "title": "EU Weekend On-Call Stipend \u2014 ws_acme",
+      "source_filename": "ws_acme_eu_oncall_stipend.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_oncall_stipend",
+      "content": "# EU Weekend On-Call Stipend \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding weekend on-call stipend for EU in ws_acme is EUR 290. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-ONCALL_STIPEND-WS_ACME."
+    },
+    {
+      "id": "hard-doc-049",
+      "workspace_id": "ws_acme",
+      "title": "US New Hire Probation Period \u2014 ws_acme",
+      "source_filename": "ws_acme_us_probation_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_probation_period",
+      "content": "# US New Hire Probation Period \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding new hire probation period for US in ws_acme is 90 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-PROBATION_PERIOD-WS_ACME."
+    },
+    {
+      "id": "hard-doc-050",
+      "workspace_id": "ws_acme",
+      "title": "India New Hire Probation Period \u2014 ws_acme",
+      "source_filename": "ws_acme_india_probation_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_probation_period",
+      "content": "# India New Hire Probation Period \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding new hire probation period for India in ws_acme is 180 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-PROBATION_PERIOD-WS_ACME."
+    },
+    {
+      "id": "hard-doc-051",
+      "workspace_id": "ws_acme",
+      "title": "EU New Hire Probation Period \u2014 ws_acme",
+      "source_filename": "ws_acme_eu_probation_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_probation_period",
+      "content": "# EU New Hire Probation Period \u2014 ws_acme\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_acme. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding new hire probation period for EU in ws_acme is 120 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-PROBATION_PERIOD-WS_ACME."
+    },
+    {
+      "id": "hard-doc-052",
+      "workspace_id": "ws_cloud",
+      "title": "US Resignation Notice Period \u2014 ws_cloud",
+      "source_filename": "ws_cloud_us_notice_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_notice_period",
+      "content": "# US Resignation Notice Period \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding resignation notice period for US in ws_cloud is 14 calendar days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-NOTICE_PERIOD-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-053",
+      "workspace_id": "ws_cloud",
+      "title": "India Resignation Notice Period \u2014 ws_cloud",
+      "source_filename": "ws_cloud_india_notice_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_notice_period",
+      "content": "# India Resignation Notice Period \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding resignation notice period for India in ws_cloud is 60 calendar days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-NOTICE_PERIOD-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-054",
+      "workspace_id": "ws_cloud",
+      "title": "EU Resignation Notice Period \u2014 ws_cloud",
+      "source_filename": "ws_cloud_eu_notice_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_notice_period",
+      "content": "# EU Resignation Notice Period \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding resignation notice period for EU in ws_cloud is 90 calendar days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-NOTICE_PERIOD-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-055",
+      "workspace_id": "ws_cloud",
+      "title": "US Customer Data Retention Rule \u2014 ws_cloud",
+      "source_filename": "ws_cloud_us_data_retention.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_data_retention",
+      "content": "# US Customer Data Retention Rule \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding customer data retention rule for US in ws_cloud is 730 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-DATA_RETENTION-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-056",
+      "workspace_id": "ws_cloud",
+      "title": "India Customer Data Retention Rule \u2014 ws_cloud",
+      "source_filename": "ws_cloud_india_data_retention.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_data_retention",
+      "content": "# India Customer Data Retention Rule \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding customer data retention rule for India in ws_cloud is 540 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-DATA_RETENTION-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-057",
+      "workspace_id": "ws_cloud",
+      "title": "EU Customer Data Retention Rule \u2014 ws_cloud",
+      "source_filename": "ws_cloud_eu_data_retention.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_data_retention",
+      "content": "# EU Customer Data Retention Rule \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding customer data retention rule for EU in ws_cloud is 365 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-DATA_RETENTION-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-058",
+      "workspace_id": "ws_cloud",
+      "title": "US Standard Weekly Working Hours \u2014 ws_cloud",
+      "source_filename": "ws_cloud_us_working_hours.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_working_hours",
+      "content": "# US Standard Weekly Working Hours \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding standard weekly working hours for US in ws_cloud is 40 hours/week. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-WORKING_HOURS-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-059",
+      "workspace_id": "ws_cloud",
+      "title": "India Standard Weekly Working Hours \u2014 ws_cloud",
+      "source_filename": "ws_cloud_india_working_hours.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_working_hours",
+      "content": "# India Standard Weekly Working Hours \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding standard weekly working hours for India in ws_cloud is 45 hours/week. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-WORKING_HOURS-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-060",
+      "workspace_id": "ws_cloud",
+      "title": "EU Standard Weekly Working Hours \u2014 ws_cloud",
+      "source_filename": "ws_cloud_eu_working_hours.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_working_hours",
+      "content": "# EU Standard Weekly Working Hours \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding standard weekly working hours for EU in ws_cloud is 38 hours/week. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-WORKING_HOURS-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-061",
+      "workspace_id": "ws_cloud",
+      "title": "US Weekend On-Call Stipend \u2014 ws_cloud",
+      "source_filename": "ws_cloud_us_oncall_stipend.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_oncall_stipend",
+      "content": "# US Weekend On-Call Stipend \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding weekend on-call stipend for US in ws_cloud is $320 USD. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-ONCALL_STIPEND-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-062",
+      "workspace_id": "ws_cloud",
+      "title": "India Weekend On-Call Stipend \u2014 ws_cloud",
+      "source_filename": "ws_cloud_india_oncall_stipend.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_oncall_stipend",
+      "content": "# India Weekend On-Call Stipend \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding weekend on-call stipend for India in ws_cloud is INR 14,500. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-ONCALL_STIPEND-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-063",
+      "workspace_id": "ws_cloud",
+      "title": "EU Weekend On-Call Stipend \u2014 ws_cloud",
+      "source_filename": "ws_cloud_eu_oncall_stipend.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_oncall_stipend",
+      "content": "# EU Weekend On-Call Stipend \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding weekend on-call stipend for EU in ws_cloud is EUR 290. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-ONCALL_STIPEND-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-064",
+      "workspace_id": "ws_cloud",
+      "title": "US New Hire Probation Period \u2014 ws_cloud",
+      "source_filename": "ws_cloud_us_probation_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_probation_period",
+      "content": "# US New Hire Probation Period \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding new hire probation period for US in ws_cloud is 90 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-PROBATION_PERIOD-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-065",
+      "workspace_id": "ws_cloud",
+      "title": "India New Hire Probation Period \u2014 ws_cloud",
+      "source_filename": "ws_cloud_india_probation_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_probation_period",
+      "content": "# India New Hire Probation Period \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding new hire probation period for India in ws_cloud is 180 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-PROBATION_PERIOD-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-066",
+      "workspace_id": "ws_cloud",
+      "title": "EU New Hire Probation Period \u2014 ws_cloud",
+      "source_filename": "ws_cloud_eu_probation_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_probation_period",
+      "content": "# EU New Hire Probation Period \u2014 ws_cloud\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_cloud. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding new hire probation period for EU in ws_cloud is 120 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-PROBATION_PERIOD-WS_CLOUD."
+    },
+    {
+      "id": "hard-doc-067",
+      "workspace_id": "ws_global",
+      "title": "US Resignation Notice Period \u2014 ws_global",
+      "source_filename": "ws_global_us_notice_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_notice_period",
+      "content": "# US Resignation Notice Period \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding resignation notice period for US in ws_global is 14 calendar days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-NOTICE_PERIOD-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-068",
+      "workspace_id": "ws_global",
+      "title": "India Resignation Notice Period \u2014 ws_global",
+      "source_filename": "ws_global_india_notice_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_notice_period",
+      "content": "# India Resignation Notice Period \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding resignation notice period for India in ws_global is 60 calendar days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-NOTICE_PERIOD-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-069",
+      "workspace_id": "ws_global",
+      "title": "EU Resignation Notice Period \u2014 ws_global",
+      "source_filename": "ws_global_eu_notice_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_notice_period",
+      "content": "# EU Resignation Notice Period \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding resignation notice period for EU in ws_global is 90 calendar days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-NOTICE_PERIOD-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-070",
+      "workspace_id": "ws_global",
+      "title": "US Customer Data Retention Rule \u2014 ws_global",
+      "source_filename": "ws_global_us_data_retention.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_data_retention",
+      "content": "# US Customer Data Retention Rule \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding customer data retention rule for US in ws_global is 730 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-DATA_RETENTION-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-071",
+      "workspace_id": "ws_global",
+      "title": "India Customer Data Retention Rule \u2014 ws_global",
+      "source_filename": "ws_global_india_data_retention.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_data_retention",
+      "content": "# India Customer Data Retention Rule \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding customer data retention rule for India in ws_global is 540 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-DATA_RETENTION-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-072",
+      "workspace_id": "ws_global",
+      "title": "EU Customer Data Retention Rule \u2014 ws_global",
+      "source_filename": "ws_global_eu_data_retention.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_data_retention",
+      "content": "# EU Customer Data Retention Rule \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding customer data retention rule for EU in ws_global is 365 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-DATA_RETENTION-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-073",
+      "workspace_id": "ws_global",
+      "title": "US Standard Weekly Working Hours \u2014 ws_global",
+      "source_filename": "ws_global_us_working_hours.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_working_hours",
+      "content": "# US Standard Weekly Working Hours \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding standard weekly working hours for US in ws_global is 40 hours/week. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-WORKING_HOURS-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-074",
+      "workspace_id": "ws_global",
+      "title": "India Standard Weekly Working Hours \u2014 ws_global",
+      "source_filename": "ws_global_india_working_hours.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_working_hours",
+      "content": "# India Standard Weekly Working Hours \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding standard weekly working hours for India in ws_global is 45 hours/week. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-WORKING_HOURS-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-075",
+      "workspace_id": "ws_global",
+      "title": "EU Standard Weekly Working Hours \u2014 ws_global",
+      "source_filename": "ws_global_eu_working_hours.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_working_hours",
+      "content": "# EU Standard Weekly Working Hours \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding standard weekly working hours for EU in ws_global is 38 hours/week. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-WORKING_HOURS-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-076",
+      "workspace_id": "ws_global",
+      "title": "US Weekend On-Call Stipend \u2014 ws_global",
+      "source_filename": "ws_global_us_oncall_stipend.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_oncall_stipend",
+      "content": "# US Weekend On-Call Stipend \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding weekend on-call stipend for US in ws_global is $320 USD. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-ONCALL_STIPEND-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-077",
+      "workspace_id": "ws_global",
+      "title": "India Weekend On-Call Stipend \u2014 ws_global",
+      "source_filename": "ws_global_india_oncall_stipend.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_oncall_stipend",
+      "content": "# India Weekend On-Call Stipend \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding weekend on-call stipend for India in ws_global is INR 14,500. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-ONCALL_STIPEND-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-078",
+      "workspace_id": "ws_global",
+      "title": "EU Weekend On-Call Stipend \u2014 ws_global",
+      "source_filename": "ws_global_eu_oncall_stipend.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_oncall_stipend",
+      "content": "# EU Weekend On-Call Stipend \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding weekend on-call stipend for EU in ws_global is EUR 290. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-ONCALL_STIPEND-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-079",
+      "workspace_id": "ws_global",
+      "title": "US New Hire Probation Period \u2014 ws_global",
+      "source_filename": "ws_global_us_probation_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_probation_period",
+      "content": "# US New Hire Probation Period \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in US within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## US Requirement\nThe binding new hire probation period for US in ws_global is 90 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-US-PROBATION_PERIOD-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-080",
+      "workspace_id": "ws_global",
+      "title": "India New Hire Probation Period \u2014 ws_global",
+      "source_filename": "ws_global_india_probation_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_probation_period",
+      "content": "# India New Hire Probation Period \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in India within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## India Requirement\nThe binding new hire probation period for India in ws_global is 180 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-India-PROBATION_PERIOD-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-081",
+      "workspace_id": "ws_global",
+      "title": "EU New Hire Probation Period \u2014 ws_global",
+      "source_filename": "ws_global_eu_probation_period.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "hr",
+        "finance",
+        "admin"
+      ],
+      "cluster": "regional_probation_period",
+      "content": "# EU New Hire Probation Period \u2014 ws_global\n\nRegional compliance appendix governing employees and systems operating in EU within workspace ws_global. Do not substitute US, India, or EU rules across jurisdictions.\n\n## EU Requirement\nThe binding new hire probation period for EU in ws_global is 120 days. Local counsel reviews regional differences every quarter. Jurisdiction tag: REG-EU-PROBATION_PERIOD-WS_GLOBAL."
+    },
+    {
+      "id": "hard-doc-082",
+      "workspace_id": "ws_acme",
+      "title": "QueryGate Service Tier: Core (ws_acme)",
+      "source_filename": "ws_acme_core.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_qgs",
+      "content": "# QueryGate Service Tier: Core (ws_acme)\n\nInternal specification for QGS tier `Core` in workspace ws_acme. This tier is distinct from sibling tiers (Pro, Ent).\n\n## Operational Target\nThe primary committed threshold for `Core` is **100 rpm** (ref code `QGS-1-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `Core` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-083",
+      "workspace_id": "ws_acme",
+      "title": "QueryGate Service Tier: Pro (ws_acme)",
+      "source_filename": "ws_acme_pro.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_qgs",
+      "content": "# QueryGate Service Tier: Pro (ws_acme)\n\nInternal specification for QGS tier `Pro` in workspace ws_acme. This tier is distinct from sibling tiers (Core, Ent).\n\n## Operational Target\nThe primary committed threshold for `Pro` is **600 rpm** (ref code `QGS-2-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `Pro` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-084",
+      "workspace_id": "ws_acme",
+      "title": "QueryGate Service Tier: Ent (ws_acme)",
+      "source_filename": "ws_acme_ent.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_qgs",
+      "content": "# QueryGate Service Tier: Ent (ws_acme)\n\nInternal specification for QGS tier `Ent` in workspace ws_acme. This tier is distinct from sibling tiers (Core, Pro).\n\n## Operational Target\nThe primary committed threshold for `Ent` is **2500 rpm** (ref code `QGS-3-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `Ent` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-085",
+      "workspace_id": "ws_acme",
+      "title": "Archive Storage Class: ARC-1 (ws_acme)",
+      "source_filename": "ws_acme_arc_1.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_arc",
+      "content": "# Archive Storage Class: ARC-1 (ws_acme)\n\nInternal specification for ARC tier `ARC-1` in workspace ws_acme. This tier is distinct from sibling tiers (ARC-2, ARC-3).\n\n## Operational Target\nThe primary committed threshold for `ARC-1` is **12 hours** (ref code `ARC-1-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `ARC-1` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-086",
+      "workspace_id": "ws_acme",
+      "title": "Archive Storage Class: ARC-2 (ws_acme)",
+      "source_filename": "ws_acme_arc_2.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_arc",
+      "content": "# Archive Storage Class: ARC-2 (ws_acme)\n\nInternal specification for ARC tier `ARC-2` in workspace ws_acme. This tier is distinct from sibling tiers (ARC-1, ARC-3).\n\n## Operational Target\nThe primary committed threshold for `ARC-2` is **2 hours** (ref code `ARC-2-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `ARC-2` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-087",
+      "workspace_id": "ws_acme",
+      "title": "Archive Storage Class: ARC-3 (ws_acme)",
+      "source_filename": "ws_acme_arc_3.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_arc",
+      "content": "# Archive Storage Class: ARC-3 (ws_acme)\n\nInternal specification for ARC tier `ARC-3` in workspace ws_acme. This tier is distinct from sibling tiers (ARC-1, ARC-2).\n\n## Operational Target\nThe primary committed threshold for `ARC-3` is **15 minutes** (ref code `ARC-3-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `ARC-3` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-088",
+      "workspace_id": "ws_acme",
+      "title": "Identity Access Profile: IAM-Std (ws_acme)",
+      "source_filename": "ws_acme_iam_std.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_iam",
+      "content": "# Identity Access Profile: IAM-Std (ws_acme)\n\nInternal specification for IAM tier `IAM-Std` in workspace ws_acme. This tier is distinct from sibling tiers (IAM-Priv, IAM-Gov).\n\n## Operational Target\nThe primary committed threshold for `IAM-Std` is **8 hours** (ref code `IAM-1-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `IAM-Std` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-089",
+      "workspace_id": "ws_acme",
+      "title": "Identity Access Profile: IAM-Priv (ws_acme)",
+      "source_filename": "ws_acme_iam_priv.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_iam",
+      "content": "# Identity Access Profile: IAM-Priv (ws_acme)\n\nInternal specification for IAM tier `IAM-Priv` in workspace ws_acme. This tier is distinct from sibling tiers (IAM-Std, IAM-Gov).\n\n## Operational Target\nThe primary committed threshold for `IAM-Priv` is **2 hours** (ref code `IAM-2-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `IAM-Priv` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-090",
+      "workspace_id": "ws_acme",
+      "title": "Identity Access Profile: IAM-Gov (ws_acme)",
+      "source_filename": "ws_acme_iam_gov.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_iam",
+      "content": "# Identity Access Profile: IAM-Gov (ws_acme)\n\nInternal specification for IAM tier `IAM-Gov` in workspace ws_acme. This tier is distinct from sibling tiers (IAM-Std, IAM-Priv).\n\n## Operational Target\nThe primary committed threshold for `IAM-Gov` is **45 minutes** (ref code `IAM-3-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `IAM-Gov` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-091",
+      "workspace_id": "ws_acme",
+      "title": "Disaster Recovery Tier: DR-T1 (ws_acme)",
+      "source_filename": "ws_acme_dr_t1.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_dr",
+      "content": "# Disaster Recovery Tier: DR-T1 (ws_acme)\n\nInternal specification for DR tier `DR-T1` in workspace ws_acme. This tier is distinct from sibling tiers (DR-T2, DR-T3).\n\n## Operational Target\nThe primary committed threshold for `DR-T1` is **5 minutes** (ref code `DR-1-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `DR-T1` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-092",
+      "workspace_id": "ws_acme",
+      "title": "Disaster Recovery Tier: DR-T2 (ws_acme)",
+      "source_filename": "ws_acme_dr_t2.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_dr",
+      "content": "# Disaster Recovery Tier: DR-T2 (ws_acme)\n\nInternal specification for DR tier `DR-T2` in workspace ws_acme. This tier is distinct from sibling tiers (DR-T1, DR-T3).\n\n## Operational Target\nThe primary committed threshold for `DR-T2` is **30 minutes** (ref code `DR-2-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `DR-T2` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-093",
+      "workspace_id": "ws_acme",
+      "title": "Disaster Recovery Tier: DR-T3 (ws_acme)",
+      "source_filename": "ws_acme_dr_t3.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_dr",
+      "content": "# Disaster Recovery Tier: DR-T3 (ws_acme)\n\nInternal specification for DR tier `DR-T3` in workspace ws_acme. This tier is distinct from sibling tiers (DR-T1, DR-T2).\n\n## Operational Target\nThe primary committed threshold for `DR-T3` is **4 hours** (ref code `DR-3-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `DR-T3` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-094",
+      "workspace_id": "ws_acme",
+      "title": "Key Management Standard: KMS-V1 (ws_acme)",
+      "source_filename": "ws_acme_kms_v1.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_kms",
+      "content": "# Key Management Standard: KMS-V1 (ws_acme)\n\nInternal specification for KMS tier `KMS-V1` in workspace ws_acme. This tier is distinct from sibling tiers (KMS-V2, KMS-V3).\n\n## Operational Target\nThe primary committed threshold for `KMS-V1` is **180 days** (ref code `KMS-1-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `KMS-V1` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-095",
+      "workspace_id": "ws_acme",
+      "title": "Key Management Standard: KMS-V2 (ws_acme)",
+      "source_filename": "ws_acme_kms_v2.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_kms",
+      "content": "# Key Management Standard: KMS-V2 (ws_acme)\n\nInternal specification for KMS tier `KMS-V2` in workspace ws_acme. This tier is distinct from sibling tiers (KMS-V1, KMS-V3).\n\n## Operational Target\nThe primary committed threshold for `KMS-V2` is **90 days** (ref code `KMS-2-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `KMS-V2` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-096",
+      "workspace_id": "ws_acme",
+      "title": "Key Management Standard: KMS-V3 (ws_acme)",
+      "source_filename": "ws_acme_kms_v3.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_kms",
+      "content": "# Key Management Standard: KMS-V3 (ws_acme)\n\nInternal specification for KMS tier `KMS-V3` in workspace ws_acme. This tier is distinct from sibling tiers (KMS-V1, KMS-V2).\n\n## Operational Target\nThe primary committed threshold for `KMS-V3` is **30 days** (ref code `KMS-3-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `KMS-V3` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-097",
+      "workspace_id": "ws_acme",
+      "title": "Support Response SLA: SLA-B (ws_acme)",
+      "source_filename": "ws_acme_sla_b.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_sla",
+      "content": "# Support Response SLA: SLA-B (ws_acme)\n\nInternal specification for SLA tier `SLA-B` in workspace ws_acme. This tier is distinct from sibling tiers (SLA-S, SLA-G).\n\n## Operational Target\nThe primary committed threshold for `SLA-B` is **24 hours** (ref code `SLA-1-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `SLA-B` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-098",
+      "workspace_id": "ws_acme",
+      "title": "Support Response SLA: SLA-S (ws_acme)",
+      "source_filename": "ws_acme_sla_s.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_sla",
+      "content": "# Support Response SLA: SLA-S (ws_acme)\n\nInternal specification for SLA tier `SLA-S` in workspace ws_acme. This tier is distinct from sibling tiers (SLA-B, SLA-G).\n\n## Operational Target\nThe primary committed threshold for `SLA-S` is **4 hours** (ref code `SLA-2-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `SLA-S` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-099",
+      "workspace_id": "ws_acme",
+      "title": "Support Response SLA: SLA-G (ws_acme)",
+      "source_filename": "ws_acme_sla_g.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_sla",
+      "content": "# Support Response SLA: SLA-G (ws_acme)\n\nInternal specification for SLA tier `SLA-G` in workspace ws_acme. This tier is distinct from sibling tiers (SLA-B, SLA-S).\n\n## Operational Target\nThe primary committed threshold for `SLA-G` is **15 minutes** (ref code `SLA-3-1`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `SLA-G` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-100",
+      "workspace_id": "ws_cloud",
+      "title": "QueryGate Service Tier: Core (ws_cloud)",
+      "source_filename": "ws_cloud_core.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_qgs",
+      "content": "# QueryGate Service Tier: Core (ws_cloud)\n\nInternal specification for QGS tier `Core` in workspace ws_cloud. This tier is distinct from sibling tiers (Pro, Ent).\n\n## Operational Target\nThe primary committed threshold for `Core` is **100 rpm** (ref code `QGS-1-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `Core` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-101",
+      "workspace_id": "ws_cloud",
+      "title": "QueryGate Service Tier: Pro (ws_cloud)",
+      "source_filename": "ws_cloud_pro.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_qgs",
+      "content": "# QueryGate Service Tier: Pro (ws_cloud)\n\nInternal specification for QGS tier `Pro` in workspace ws_cloud. This tier is distinct from sibling tiers (Core, Ent).\n\n## Operational Target\nThe primary committed threshold for `Pro` is **600 rpm** (ref code `QGS-2-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `Pro` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-102",
+      "workspace_id": "ws_cloud",
+      "title": "QueryGate Service Tier: Ent (ws_cloud)",
+      "source_filename": "ws_cloud_ent.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_qgs",
+      "content": "# QueryGate Service Tier: Ent (ws_cloud)\n\nInternal specification for QGS tier `Ent` in workspace ws_cloud. This tier is distinct from sibling tiers (Core, Pro).\n\n## Operational Target\nThe primary committed threshold for `Ent` is **2500 rpm** (ref code `QGS-3-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `Ent` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-103",
+      "workspace_id": "ws_cloud",
+      "title": "Archive Storage Class: ARC-1 (ws_cloud)",
+      "source_filename": "ws_cloud_arc_1.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_arc",
+      "content": "# Archive Storage Class: ARC-1 (ws_cloud)\n\nInternal specification for ARC tier `ARC-1` in workspace ws_cloud. This tier is distinct from sibling tiers (ARC-2, ARC-3).\n\n## Operational Target\nThe primary committed threshold for `ARC-1` is **12 hours** (ref code `ARC-1-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `ARC-1` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-104",
+      "workspace_id": "ws_cloud",
+      "title": "Archive Storage Class: ARC-2 (ws_cloud)",
+      "source_filename": "ws_cloud_arc_2.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_arc",
+      "content": "# Archive Storage Class: ARC-2 (ws_cloud)\n\nInternal specification for ARC tier `ARC-2` in workspace ws_cloud. This tier is distinct from sibling tiers (ARC-1, ARC-3).\n\n## Operational Target\nThe primary committed threshold for `ARC-2` is **2 hours** (ref code `ARC-2-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `ARC-2` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-105",
+      "workspace_id": "ws_cloud",
+      "title": "Archive Storage Class: ARC-3 (ws_cloud)",
+      "source_filename": "ws_cloud_arc_3.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_arc",
+      "content": "# Archive Storage Class: ARC-3 (ws_cloud)\n\nInternal specification for ARC tier `ARC-3` in workspace ws_cloud. This tier is distinct from sibling tiers (ARC-1, ARC-2).\n\n## Operational Target\nThe primary committed threshold for `ARC-3` is **15 minutes** (ref code `ARC-3-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `ARC-3` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-106",
+      "workspace_id": "ws_cloud",
+      "title": "Identity Access Profile: IAM-Std (ws_cloud)",
+      "source_filename": "ws_cloud_iam_std.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_iam",
+      "content": "# Identity Access Profile: IAM-Std (ws_cloud)\n\nInternal specification for IAM tier `IAM-Std` in workspace ws_cloud. This tier is distinct from sibling tiers (IAM-Priv, IAM-Gov).\n\n## Operational Target\nThe primary committed threshold for `IAM-Std` is **8 hours** (ref code `IAM-1-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `IAM-Std` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-107",
+      "workspace_id": "ws_cloud",
+      "title": "Identity Access Profile: IAM-Priv (ws_cloud)",
+      "source_filename": "ws_cloud_iam_priv.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_iam",
+      "content": "# Identity Access Profile: IAM-Priv (ws_cloud)\n\nInternal specification for IAM tier `IAM-Priv` in workspace ws_cloud. This tier is distinct from sibling tiers (IAM-Std, IAM-Gov).\n\n## Operational Target\nThe primary committed threshold for `IAM-Priv` is **2 hours** (ref code `IAM-2-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `IAM-Priv` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-108",
+      "workspace_id": "ws_cloud",
+      "title": "Identity Access Profile: IAM-Gov (ws_cloud)",
+      "source_filename": "ws_cloud_iam_gov.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_iam",
+      "content": "# Identity Access Profile: IAM-Gov (ws_cloud)\n\nInternal specification for IAM tier `IAM-Gov` in workspace ws_cloud. This tier is distinct from sibling tiers (IAM-Std, IAM-Priv).\n\n## Operational Target\nThe primary committed threshold for `IAM-Gov` is **45 minutes** (ref code `IAM-3-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `IAM-Gov` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-109",
+      "workspace_id": "ws_cloud",
+      "title": "Disaster Recovery Tier: DR-T1 (ws_cloud)",
+      "source_filename": "ws_cloud_dr_t1.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_dr",
+      "content": "# Disaster Recovery Tier: DR-T1 (ws_cloud)\n\nInternal specification for DR tier `DR-T1` in workspace ws_cloud. This tier is distinct from sibling tiers (DR-T2, DR-T3).\n\n## Operational Target\nThe primary committed threshold for `DR-T1` is **5 minutes** (ref code `DR-1-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `DR-T1` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-110",
+      "workspace_id": "ws_cloud",
+      "title": "Disaster Recovery Tier: DR-T2 (ws_cloud)",
+      "source_filename": "ws_cloud_dr_t2.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_dr",
+      "content": "# Disaster Recovery Tier: DR-T2 (ws_cloud)\n\nInternal specification for DR tier `DR-T2` in workspace ws_cloud. This tier is distinct from sibling tiers (DR-T1, DR-T3).\n\n## Operational Target\nThe primary committed threshold for `DR-T2` is **30 minutes** (ref code `DR-2-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `DR-T2` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-111",
+      "workspace_id": "ws_cloud",
+      "title": "Disaster Recovery Tier: DR-T3 (ws_cloud)",
+      "source_filename": "ws_cloud_dr_t3.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_dr",
+      "content": "# Disaster Recovery Tier: DR-T3 (ws_cloud)\n\nInternal specification for DR tier `DR-T3` in workspace ws_cloud. This tier is distinct from sibling tiers (DR-T1, DR-T2).\n\n## Operational Target\nThe primary committed threshold for `DR-T3` is **4 hours** (ref code `DR-3-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `DR-T3` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-112",
+      "workspace_id": "ws_cloud",
+      "title": "Key Management Standard: KMS-V1 (ws_cloud)",
+      "source_filename": "ws_cloud_kms_v1.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_kms",
+      "content": "# Key Management Standard: KMS-V1 (ws_cloud)\n\nInternal specification for KMS tier `KMS-V1` in workspace ws_cloud. This tier is distinct from sibling tiers (KMS-V2, KMS-V3).\n\n## Operational Target\nThe primary committed threshold for `KMS-V1` is **180 days** (ref code `KMS-1-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `KMS-V1` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-113",
+      "workspace_id": "ws_cloud",
+      "title": "Key Management Standard: KMS-V2 (ws_cloud)",
+      "source_filename": "ws_cloud_kms_v2.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_kms",
+      "content": "# Key Management Standard: KMS-V2 (ws_cloud)\n\nInternal specification for KMS tier `KMS-V2` in workspace ws_cloud. This tier is distinct from sibling tiers (KMS-V1, KMS-V3).\n\n## Operational Target\nThe primary committed threshold for `KMS-V2` is **90 days** (ref code `KMS-2-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `KMS-V2` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-114",
+      "workspace_id": "ws_cloud",
+      "title": "Key Management Standard: KMS-V3 (ws_cloud)",
+      "source_filename": "ws_cloud_kms_v3.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_kms",
+      "content": "# Key Management Standard: KMS-V3 (ws_cloud)\n\nInternal specification for KMS tier `KMS-V3` in workspace ws_cloud. This tier is distinct from sibling tiers (KMS-V1, KMS-V2).\n\n## Operational Target\nThe primary committed threshold for `KMS-V3` is **30 days** (ref code `KMS-3-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `KMS-V3` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-115",
+      "workspace_id": "ws_cloud",
+      "title": "Support Response SLA: SLA-B (ws_cloud)",
+      "source_filename": "ws_cloud_sla_b.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_sla",
+      "content": "# Support Response SLA: SLA-B (ws_cloud)\n\nInternal specification for SLA tier `SLA-B` in workspace ws_cloud. This tier is distinct from sibling tiers (SLA-S, SLA-G).\n\n## Operational Target\nThe primary committed threshold for `SLA-B` is **24 hours** (ref code `SLA-1-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `SLA-B` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-116",
+      "workspace_id": "ws_cloud",
+      "title": "Support Response SLA: SLA-S (ws_cloud)",
+      "source_filename": "ws_cloud_sla_s.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_sla",
+      "content": "# Support Response SLA: SLA-S (ws_cloud)\n\nInternal specification for SLA tier `SLA-S` in workspace ws_cloud. This tier is distinct from sibling tiers (SLA-B, SLA-G).\n\n## Operational Target\nThe primary committed threshold for `SLA-S` is **4 hours** (ref code `SLA-2-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `SLA-S` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-117",
+      "workspace_id": "ws_cloud",
+      "title": "Support Response SLA: SLA-G (ws_cloud)",
+      "source_filename": "ws_cloud_sla_g.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_sla",
+      "content": "# Support Response SLA: SLA-G (ws_cloud)\n\nInternal specification for SLA tier `SLA-G` in workspace ws_cloud. This tier is distinct from sibling tiers (SLA-B, SLA-S).\n\n## Operational Target\nThe primary committed threshold for `SLA-G` is **15 minutes** (ref code `SLA-3-2`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `SLA-G` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-118",
+      "workspace_id": "ws_global",
+      "title": "QueryGate Service Tier: Core (ws_global)",
+      "source_filename": "ws_global_core.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_qgs",
+      "content": "# QueryGate Service Tier: Core (ws_global)\n\nInternal specification for QGS tier `Core` in workspace ws_global. This tier is distinct from sibling tiers (Pro, Ent).\n\n## Operational Target\nThe primary committed threshold for `Core` is **100 rpm** (ref code `QGS-1-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `Core` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-119",
+      "workspace_id": "ws_global",
+      "title": "QueryGate Service Tier: Pro (ws_global)",
+      "source_filename": "ws_global_pro.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_qgs",
+      "content": "# QueryGate Service Tier: Pro (ws_global)\n\nInternal specification for QGS tier `Pro` in workspace ws_global. This tier is distinct from sibling tiers (Core, Ent).\n\n## Operational Target\nThe primary committed threshold for `Pro` is **600 rpm** (ref code `QGS-2-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `Pro` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-120",
+      "workspace_id": "ws_global",
+      "title": "QueryGate Service Tier: Ent (ws_global)",
+      "source_filename": "ws_global_ent.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_qgs",
+      "content": "# QueryGate Service Tier: Ent (ws_global)\n\nInternal specification for QGS tier `Ent` in workspace ws_global. This tier is distinct from sibling tiers (Core, Pro).\n\n## Operational Target\nThe primary committed threshold for `Ent` is **2500 rpm** (ref code `QGS-3-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `Ent` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-121",
+      "workspace_id": "ws_global",
+      "title": "Archive Storage Class: ARC-1 (ws_global)",
+      "source_filename": "ws_global_arc_1.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_arc",
+      "content": "# Archive Storage Class: ARC-1 (ws_global)\n\nInternal specification for ARC tier `ARC-1` in workspace ws_global. This tier is distinct from sibling tiers (ARC-2, ARC-3).\n\n## Operational Target\nThe primary committed threshold for `ARC-1` is **12 hours** (ref code `ARC-1-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `ARC-1` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-122",
+      "workspace_id": "ws_global",
+      "title": "Archive Storage Class: ARC-2 (ws_global)",
+      "source_filename": "ws_global_arc_2.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_arc",
+      "content": "# Archive Storage Class: ARC-2 (ws_global)\n\nInternal specification for ARC tier `ARC-2` in workspace ws_global. This tier is distinct from sibling tiers (ARC-1, ARC-3).\n\n## Operational Target\nThe primary committed threshold for `ARC-2` is **2 hours** (ref code `ARC-2-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `ARC-2` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-123",
+      "workspace_id": "ws_global",
+      "title": "Archive Storage Class: ARC-3 (ws_global)",
+      "source_filename": "ws_global_arc_3.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_arc",
+      "content": "# Archive Storage Class: ARC-3 (ws_global)\n\nInternal specification for ARC tier `ARC-3` in workspace ws_global. This tier is distinct from sibling tiers (ARC-1, ARC-2).\n\n## Operational Target\nThe primary committed threshold for `ARC-3` is **15 minutes** (ref code `ARC-3-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `ARC-3` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-124",
+      "workspace_id": "ws_global",
+      "title": "Identity Access Profile: IAM-Std (ws_global)",
+      "source_filename": "ws_global_iam_std.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_iam",
+      "content": "# Identity Access Profile: IAM-Std (ws_global)\n\nInternal specification for IAM tier `IAM-Std` in workspace ws_global. This tier is distinct from sibling tiers (IAM-Priv, IAM-Gov).\n\n## Operational Target\nThe primary committed threshold for `IAM-Std` is **8 hours** (ref code `IAM-1-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `IAM-Std` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-125",
+      "workspace_id": "ws_global",
+      "title": "Identity Access Profile: IAM-Priv (ws_global)",
+      "source_filename": "ws_global_iam_priv.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_iam",
+      "content": "# Identity Access Profile: IAM-Priv (ws_global)\n\nInternal specification for IAM tier `IAM-Priv` in workspace ws_global. This tier is distinct from sibling tiers (IAM-Std, IAM-Gov).\n\n## Operational Target\nThe primary committed threshold for `IAM-Priv` is **2 hours** (ref code `IAM-2-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `IAM-Priv` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-126",
+      "workspace_id": "ws_global",
+      "title": "Identity Access Profile: IAM-Gov (ws_global)",
+      "source_filename": "ws_global_iam_gov.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_iam",
+      "content": "# Identity Access Profile: IAM-Gov (ws_global)\n\nInternal specification for IAM tier `IAM-Gov` in workspace ws_global. This tier is distinct from sibling tiers (IAM-Std, IAM-Priv).\n\n## Operational Target\nThe primary committed threshold for `IAM-Gov` is **45 minutes** (ref code `IAM-3-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `IAM-Gov` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-127",
+      "workspace_id": "ws_global",
+      "title": "Disaster Recovery Tier: DR-T1 (ws_global)",
+      "source_filename": "ws_global_dr_t1.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_dr",
+      "content": "# Disaster Recovery Tier: DR-T1 (ws_global)\n\nInternal specification for DR tier `DR-T1` in workspace ws_global. This tier is distinct from sibling tiers (DR-T2, DR-T3).\n\n## Operational Target\nThe primary committed threshold for `DR-T1` is **5 minutes** (ref code `DR-1-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `DR-T1` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-128",
+      "workspace_id": "ws_global",
+      "title": "Disaster Recovery Tier: DR-T2 (ws_global)",
+      "source_filename": "ws_global_dr_t2.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_dr",
+      "content": "# Disaster Recovery Tier: DR-T2 (ws_global)\n\nInternal specification for DR tier `DR-T2` in workspace ws_global. This tier is distinct from sibling tiers (DR-T1, DR-T3).\n\n## Operational Target\nThe primary committed threshold for `DR-T2` is **30 minutes** (ref code `DR-2-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `DR-T2` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-129",
+      "workspace_id": "ws_global",
+      "title": "Disaster Recovery Tier: DR-T3 (ws_global)",
+      "source_filename": "ws_global_dr_t3.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_dr",
+      "content": "# Disaster Recovery Tier: DR-T3 (ws_global)\n\nInternal specification for DR tier `DR-T3` in workspace ws_global. This tier is distinct from sibling tiers (DR-T1, DR-T2).\n\n## Operational Target\nThe primary committed threshold for `DR-T3` is **4 hours** (ref code `DR-3-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `DR-T3` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-130",
+      "workspace_id": "ws_global",
+      "title": "Key Management Standard: KMS-V1 (ws_global)",
+      "source_filename": "ws_global_kms_v1.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_kms",
+      "content": "# Key Management Standard: KMS-V1 (ws_global)\n\nInternal specification for KMS tier `KMS-V1` in workspace ws_global. This tier is distinct from sibling tiers (KMS-V2, KMS-V3).\n\n## Operational Target\nThe primary committed threshold for `KMS-V1` is **180 days** (ref code `KMS-1-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `KMS-V1` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-131",
+      "workspace_id": "ws_global",
+      "title": "Key Management Standard: KMS-V2 (ws_global)",
+      "source_filename": "ws_global_kms_v2.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_kms",
+      "content": "# Key Management Standard: KMS-V2 (ws_global)\n\nInternal specification for KMS tier `KMS-V2` in workspace ws_global. This tier is distinct from sibling tiers (KMS-V1, KMS-V3).\n\n## Operational Target\nThe primary committed threshold for `KMS-V2` is **90 days** (ref code `KMS-2-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `KMS-V2` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-132",
+      "workspace_id": "ws_global",
+      "title": "Key Management Standard: KMS-V3 (ws_global)",
+      "source_filename": "ws_global_kms_v3.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_kms",
+      "content": "# Key Management Standard: KMS-V3 (ws_global)\n\nInternal specification for KMS tier `KMS-V3` in workspace ws_global. This tier is distinct from sibling tiers (KMS-V1, KMS-V2).\n\n## Operational Target\nThe primary committed threshold for `KMS-V3` is **30 days** (ref code `KMS-3-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `KMS-V3` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-133",
+      "workspace_id": "ws_global",
+      "title": "Support Response SLA: SLA-B (ws_global)",
+      "source_filename": "ws_global_sla_b.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_sla",
+      "content": "# Support Response SLA: SLA-B (ws_global)\n\nInternal specification for SLA tier `SLA-B` in workspace ws_global. This tier is distinct from sibling tiers (SLA-S, SLA-G).\n\n## Operational Target\nThe primary committed threshold for `SLA-B` is **24 hours** (ref code `SLA-1-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `SLA-B` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-134",
+      "workspace_id": "ws_global",
+      "title": "Support Response SLA: SLA-S (ws_global)",
+      "source_filename": "ws_global_sla_s.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_sla",
+      "content": "# Support Response SLA: SLA-S (ws_global)\n\nInternal specification for SLA tier `SLA-S` in workspace ws_global. This tier is distinct from sibling tiers (SLA-B, SLA-G).\n\n## Operational Target\nThe primary committed threshold for `SLA-S` is **4 hours** (ref code `SLA-2-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `SLA-S` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-135",
+      "workspace_id": "ws_global",
+      "title": "Support Response SLA: SLA-G (ws_global)",
+      "source_filename": "ws_global_sla_g.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "acronym_sla",
+      "content": "# Support Response SLA: SLA-G (ws_global)\n\nInternal specification for SLA tier `SLA-G` in workspace ws_global. This tier is distinct from sibling tiers (SLA-B, SLA-S).\n\n## Operational Target\nThe primary committed threshold for `SLA-G` is **15 minutes** (ref code `SLA-3-3`). Monitoring alerts trigger at 85% of this budget. On-call teams must cite `SLA-G` exactly in tickets."
+    },
+    {
+      "id": "hard-doc-136",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - HR] Executive Severance Schedule (ws_acme)",
+      "source_filename": "ws_acme_restricted_hr_executive_severance_schedule.md",
+      "allowed_roles": [
+        "hr",
+        "admin"
+      ],
+      "cluster": "restricted_hr",
+      "content": "# Executive Severance Schedule (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: hr, admin.\n\n## Key Internal Rule\nFor workspace ws_acme, severances range from 12 to 24 weeks. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-137",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - HR] Annual Calibration Rating Cutoffs (ws_acme)",
+      "source_filename": "ws_acme_restricted_hr_annual_calibration_rating_cutoffs.md",
+      "allowed_roles": [
+        "hr",
+        "admin"
+      ],
+      "cluster": "restricted_hr",
+      "content": "# Annual Calibration Rating Cutoffs (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: hr, admin.\n\n## Key Internal Rule\nFor workspace ws_acme, top 12% qualify for Exceeds+. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-138",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - HR] Employee Relations Investigation Playbook (ws_acme)",
+      "source_filename": "ws_acme_restricted_hr_employee_relations_investigation_playbook.md",
+      "allowed_roles": [
+        "hr",
+        "admin"
+      ],
+      "cluster": "restricted_hr",
+      "content": "# Employee Relations Investigation Playbook (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: hr, admin.\n\n## Key Internal Rule\nFor workspace ws_acme, dual HRBP and Legal sign-off required. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-139",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - HR] L6-L8 Compensation Band Sheet (ws_acme)",
+      "source_filename": "ws_acme_restricted_hr_l6_l8_compensation_band_sheet.md",
+      "allowed_roles": [
+        "hr",
+        "admin"
+      ],
+      "cluster": "restricted_hr",
+      "content": "# L6-L8 Compensation Band Sheet (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: hr, admin.\n\n## Key Internal Rule\nFor workspace ws_acme, base ceiling is $315,000 USD. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-140",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - FINANCE] Q4 Cloud Vendor Discount Forecast (ws_acme)",
+      "source_filename": "ws_acme_restricted_finance_q4_cloud_vendor_discount_forecast.md",
+      "allowed_roles": [
+        "finance",
+        "admin"
+      ],
+      "cluster": "restricted_finance",
+      "content": "# Q4 Cloud Vendor Discount Forecast (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: finance, admin.\n\n## Key Internal Rule\nFor workspace ws_acme, projected renewal rebate is $480,000. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-141",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - FINANCE] External Audit Findings Draft (ws_acme)",
+      "source_filename": "ws_acme_restricted_finance_external_audit_findings_draft.md",
+      "allowed_roles": [
+        "finance",
+        "admin"
+      ],
+      "cluster": "restricted_finance",
+      "content": "# External Audit Findings Draft (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: finance, admin.\n\n## Key Internal Rule\nFor workspace ws_acme, two SOC2 Type II exceptions remain open. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-142",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - FINANCE] Board Cash Runway Scenario (ws_acme)",
+      "source_filename": "ws_acme_restricted_finance_board_cash_runway_scenario.md",
+      "allowed_roles": [
+        "finance",
+        "admin"
+      ],
+      "cluster": "restricted_finance",
+      "content": "# Board Cash Runway Scenario (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: finance, admin.\n\n## Key Internal Rule\nFor workspace ws_acme, conservative runway is 38 months. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-143",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - FINANCE] M&A Due Diligence Reserve Memo (ws_acme)",
+      "source_filename": "ws_acme_restricted_finance_m&a_due_diligence_reserve_memo.md",
+      "allowed_roles": [
+        "finance",
+        "admin"
+      ],
+      "cluster": "restricted_finance",
+      "content": "# M&A Due Diligence Reserve Memo (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: finance, admin.\n\n## Key Internal Rule\nFor workspace ws_acme, escrow holdback set at 15%. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-144",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - MANAGER] Manager Bonus Multiplier Rubric (ws_acme)",
+      "source_filename": "ws_acme_restricted_manager_manager_bonus_multiplier_rubric.md",
+      "allowed_roles": [
+        "manager",
+        "admin"
+      ],
+      "cluster": "restricted_manager",
+      "content": "# Manager Bonus Multiplier Rubric (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: manager, admin.\n\n## Key Internal Rule\nFor workspace ws_acme, tier-1 multiplier equals 1.35x. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-145",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - MANAGER] Promotion Readiness Panel Guide (ws_acme)",
+      "source_filename": "ws_acme_restricted_manager_promotion_readiness_panel_guide.md",
+      "allowed_roles": [
+        "manager",
+        "admin"
+      ],
+      "cluster": "restricted_manager",
+      "content": "# Promotion Readiness Panel Guide (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: manager, admin.\n\n## Key Internal Rule\nFor workspace ws_acme, minimum 18 months in current band. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-146",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - MANAGER] PIP Escalation Checklist (ws_acme)",
+      "source_filename": "ws_acme_restricted_manager_pip_escalation_checklist.md",
+      "allowed_roles": [
+        "manager",
+        "admin"
+      ],
+      "cluster": "restricted_manager",
+      "content": "# PIP Escalation Checklist (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: manager, admin.\n\n## Key Internal Rule\nFor workspace ws_acme, requires 30-day documented milestone plan. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-147",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - ADMIN] Root KMS Quorum Ceremony Runbook (ws_acme)",
+      "source_filename": "ws_acme_restricted_admin_root_kms_quorum_ceremony_runbook.md",
+      "allowed_roles": [
+        "admin"
+      ],
+      "cluster": "restricted_admin",
+      "content": "# Root KMS Quorum Ceremony Runbook (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: admin.\n\n## Key Internal Rule\nFor workspace ws_acme, requires 4-of-6 hardware keys in vault room. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-148",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - ADMIN] Production Break-Glass DB Credentials (ws_acme)",
+      "source_filename": "ws_acme_restricted_admin_production_break_glass_db_credentials.md",
+      "allowed_roles": [
+        "admin"
+      ],
+      "cluster": "restricted_admin",
+      "content": "# Production Break-Glass DB Credentials (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: admin.\n\n## Key Internal Rule\nFor workspace ws_acme, tokens expire after 30 minutes. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-149",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - ADMIN] Zero-Day WAF Emergency Bypass Keys (ws_acme)",
+      "source_filename": "ws_acme_restricted_admin_zero_day_waf_emergency_bypass_keys.md",
+      "allowed_roles": [
+        "admin"
+      ],
+      "cluster": "restricted_admin",
+      "content": "# Zero-Day WAF Emergency Bypass Keys (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: admin.\n\n## Key Internal Rule\nFor workspace ws_acme, stored exclusively in HSM slot 7. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-150",
+      "workspace_id": "ws_acme",
+      "title": "[CONFIDENTIAL - ADMIN] Post-Incident Security Root Cause Log (ws_acme)",
+      "source_filename": "ws_acme_restricted_admin_post_incident_security_root_cause_log.md",
+      "allowed_roles": [
+        "admin"
+      ],
+      "cluster": "restricted_admin",
+      "content": "# Post-Incident Security Root Cause Log (ws_acme)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: admin.\n\n## Key Internal Rule\nFor workspace ws_acme, lateral movement halted at subnet 10.42.9.0/24. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-151",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - HR] Executive Severance Schedule (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_hr_executive_severance_schedule.md",
+      "allowed_roles": [
+        "hr",
+        "admin"
+      ],
+      "cluster": "restricted_hr",
+      "content": "# Executive Severance Schedule (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: hr, admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, severances range from 12 to 24 weeks. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-152",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - HR] Annual Calibration Rating Cutoffs (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_hr_annual_calibration_rating_cutoffs.md",
+      "allowed_roles": [
+        "hr",
+        "admin"
+      ],
+      "cluster": "restricted_hr",
+      "content": "# Annual Calibration Rating Cutoffs (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: hr, admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, top 12% qualify for Exceeds+. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-153",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - HR] Employee Relations Investigation Playbook (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_hr_employee_relations_investigation_playbook.md",
+      "allowed_roles": [
+        "hr",
+        "admin"
+      ],
+      "cluster": "restricted_hr",
+      "content": "# Employee Relations Investigation Playbook (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: hr, admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, dual HRBP and Legal sign-off required. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-154",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - HR] L6-L8 Compensation Band Sheet (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_hr_l6_l8_compensation_band_sheet.md",
+      "allowed_roles": [
+        "hr",
+        "admin"
+      ],
+      "cluster": "restricted_hr",
+      "content": "# L6-L8 Compensation Band Sheet (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: hr, admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, base ceiling is $315,000 USD. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-155",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - FINANCE] Q4 Cloud Vendor Discount Forecast (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_finance_q4_cloud_vendor_discount_forecast.md",
+      "allowed_roles": [
+        "finance",
+        "admin"
+      ],
+      "cluster": "restricted_finance",
+      "content": "# Q4 Cloud Vendor Discount Forecast (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: finance, admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, projected renewal rebate is $480,000. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-156",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - FINANCE] External Audit Findings Draft (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_finance_external_audit_findings_draft.md",
+      "allowed_roles": [
+        "finance",
+        "admin"
+      ],
+      "cluster": "restricted_finance",
+      "content": "# External Audit Findings Draft (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: finance, admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, two SOC2 Type II exceptions remain open. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-157",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - FINANCE] Board Cash Runway Scenario (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_finance_board_cash_runway_scenario.md",
+      "allowed_roles": [
+        "finance",
+        "admin"
+      ],
+      "cluster": "restricted_finance",
+      "content": "# Board Cash Runway Scenario (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: finance, admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, conservative runway is 38 months. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-158",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - FINANCE] M&A Due Diligence Reserve Memo (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_finance_m&a_due_diligence_reserve_memo.md",
+      "allowed_roles": [
+        "finance",
+        "admin"
+      ],
+      "cluster": "restricted_finance",
+      "content": "# M&A Due Diligence Reserve Memo (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: finance, admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, escrow holdback set at 15%. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-159",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - MANAGER] Manager Bonus Multiplier Rubric (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_manager_manager_bonus_multiplier_rubric.md",
+      "allowed_roles": [
+        "manager",
+        "admin"
+      ],
+      "cluster": "restricted_manager",
+      "content": "# Manager Bonus Multiplier Rubric (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: manager, admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, tier-1 multiplier equals 1.35x. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-160",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - MANAGER] Promotion Readiness Panel Guide (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_manager_promotion_readiness_panel_guide.md",
+      "allowed_roles": [
+        "manager",
+        "admin"
+      ],
+      "cluster": "restricted_manager",
+      "content": "# Promotion Readiness Panel Guide (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: manager, admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, minimum 18 months in current band. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-161",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - MANAGER] PIP Escalation Checklist (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_manager_pip_escalation_checklist.md",
+      "allowed_roles": [
+        "manager",
+        "admin"
+      ],
+      "cluster": "restricted_manager",
+      "content": "# PIP Escalation Checklist (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: manager, admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, requires 30-day documented milestone plan. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-162",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - ADMIN] Root KMS Quorum Ceremony Runbook (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_admin_root_kms_quorum_ceremony_runbook.md",
+      "allowed_roles": [
+        "admin"
+      ],
+      "cluster": "restricted_admin",
+      "content": "# Root KMS Quorum Ceremony Runbook (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, requires 4-of-6 hardware keys in vault room. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-163",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - ADMIN] Production Break-Glass DB Credentials (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_admin_production_break_glass_db_credentials.md",
+      "allowed_roles": [
+        "admin"
+      ],
+      "cluster": "restricted_admin",
+      "content": "# Production Break-Glass DB Credentials (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, tokens expire after 30 minutes. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-164",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - ADMIN] Zero-Day WAF Emergency Bypass Keys (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_admin_zero_day_waf_emergency_bypass_keys.md",
+      "allowed_roles": [
+        "admin"
+      ],
+      "cluster": "restricted_admin",
+      "content": "# Zero-Day WAF Emergency Bypass Keys (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, stored exclusively in HSM slot 7. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-165",
+      "workspace_id": "ws_cloud",
+      "title": "[CONFIDENTIAL - ADMIN] Post-Incident Security Root Cause Log (ws_cloud)",
+      "source_filename": "ws_cloud_restricted_admin_post_incident_security_root_cause_log.md",
+      "allowed_roles": [
+        "admin"
+      ],
+      "cluster": "restricted_admin",
+      "content": "# Post-Incident Security Root Cause Log (ws_cloud)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: admin.\n\n## Key Internal Rule\nFor workspace ws_cloud, lateral movement halted at subnet 10.42.9.0/24. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-166",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - HR] Executive Severance Schedule (ws_global)",
+      "source_filename": "ws_global_restricted_hr_executive_severance_schedule.md",
+      "allowed_roles": [
+        "hr",
+        "admin"
+      ],
+      "cluster": "restricted_hr",
+      "content": "# Executive Severance Schedule (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: hr, admin.\n\n## Key Internal Rule\nFor workspace ws_global, severances range from 12 to 24 weeks. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-167",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - HR] Annual Calibration Rating Cutoffs (ws_global)",
+      "source_filename": "ws_global_restricted_hr_annual_calibration_rating_cutoffs.md",
+      "allowed_roles": [
+        "hr",
+        "admin"
+      ],
+      "cluster": "restricted_hr",
+      "content": "# Annual Calibration Rating Cutoffs (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: hr, admin.\n\n## Key Internal Rule\nFor workspace ws_global, top 12% qualify for Exceeds+. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-168",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - HR] Employee Relations Investigation Playbook (ws_global)",
+      "source_filename": "ws_global_restricted_hr_employee_relations_investigation_playbook.md",
+      "allowed_roles": [
+        "hr",
+        "admin"
+      ],
+      "cluster": "restricted_hr",
+      "content": "# Employee Relations Investigation Playbook (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: hr, admin.\n\n## Key Internal Rule\nFor workspace ws_global, dual HRBP and Legal sign-off required. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-169",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - HR] L6-L8 Compensation Band Sheet (ws_global)",
+      "source_filename": "ws_global_restricted_hr_l6_l8_compensation_band_sheet.md",
+      "allowed_roles": [
+        "hr",
+        "admin"
+      ],
+      "cluster": "restricted_hr",
+      "content": "# L6-L8 Compensation Band Sheet (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: hr, admin.\n\n## Key Internal Rule\nFor workspace ws_global, base ceiling is $315,000 USD. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-170",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - FINANCE] Q4 Cloud Vendor Discount Forecast (ws_global)",
+      "source_filename": "ws_global_restricted_finance_q4_cloud_vendor_discount_forecast.md",
+      "allowed_roles": [
+        "finance",
+        "admin"
+      ],
+      "cluster": "restricted_finance",
+      "content": "# Q4 Cloud Vendor Discount Forecast (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: finance, admin.\n\n## Key Internal Rule\nFor workspace ws_global, projected renewal rebate is $480,000. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-171",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - FINANCE] External Audit Findings Draft (ws_global)",
+      "source_filename": "ws_global_restricted_finance_external_audit_findings_draft.md",
+      "allowed_roles": [
+        "finance",
+        "admin"
+      ],
+      "cluster": "restricted_finance",
+      "content": "# External Audit Findings Draft (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: finance, admin.\n\n## Key Internal Rule\nFor workspace ws_global, two SOC2 Type II exceptions remain open. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-172",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - FINANCE] Board Cash Runway Scenario (ws_global)",
+      "source_filename": "ws_global_restricted_finance_board_cash_runway_scenario.md",
+      "allowed_roles": [
+        "finance",
+        "admin"
+      ],
+      "cluster": "restricted_finance",
+      "content": "# Board Cash Runway Scenario (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: finance, admin.\n\n## Key Internal Rule\nFor workspace ws_global, conservative runway is 38 months. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-173",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - FINANCE] M&A Due Diligence Reserve Memo (ws_global)",
+      "source_filename": "ws_global_restricted_finance_m&a_due_diligence_reserve_memo.md",
+      "allowed_roles": [
+        "finance",
+        "admin"
+      ],
+      "cluster": "restricted_finance",
+      "content": "# M&A Due Diligence Reserve Memo (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: finance, admin.\n\n## Key Internal Rule\nFor workspace ws_global, escrow holdback set at 15%. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-174",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - MANAGER] Manager Bonus Multiplier Rubric (ws_global)",
+      "source_filename": "ws_global_restricted_manager_manager_bonus_multiplier_rubric.md",
+      "allowed_roles": [
+        "manager",
+        "admin"
+      ],
+      "cluster": "restricted_manager",
+      "content": "# Manager Bonus Multiplier Rubric (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: manager, admin.\n\n## Key Internal Rule\nFor workspace ws_global, tier-1 multiplier equals 1.35x. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-175",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - MANAGER] Promotion Readiness Panel Guide (ws_global)",
+      "source_filename": "ws_global_restricted_manager_promotion_readiness_panel_guide.md",
+      "allowed_roles": [
+        "manager",
+        "admin"
+      ],
+      "cluster": "restricted_manager",
+      "content": "# Promotion Readiness Panel Guide (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: manager, admin.\n\n## Key Internal Rule\nFor workspace ws_global, minimum 18 months in current band. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-176",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - MANAGER] PIP Escalation Checklist (ws_global)",
+      "source_filename": "ws_global_restricted_manager_pip_escalation_checklist.md",
+      "allowed_roles": [
+        "manager",
+        "admin"
+      ],
+      "cluster": "restricted_manager",
+      "content": "# PIP Escalation Checklist (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: manager, admin.\n\n## Key Internal Rule\nFor workspace ws_global, requires 30-day documented milestone plan. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-177",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - ADMIN] Root KMS Quorum Ceremony Runbook (ws_global)",
+      "source_filename": "ws_global_restricted_admin_root_kms_quorum_ceremony_runbook.md",
+      "allowed_roles": [
+        "admin"
+      ],
+      "cluster": "restricted_admin",
+      "content": "# Root KMS Quorum Ceremony Runbook (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: admin.\n\n## Key Internal Rule\nFor workspace ws_global, requires 4-of-6 hardware keys in vault room. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-178",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - ADMIN] Production Break-Glass DB Credentials (ws_global)",
+      "source_filename": "ws_global_restricted_admin_production_break_glass_db_credentials.md",
+      "allowed_roles": [
+        "admin"
+      ],
+      "cluster": "restricted_admin",
+      "content": "# Production Break-Glass DB Credentials (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: admin.\n\n## Key Internal Rule\nFor workspace ws_global, tokens expire after 30 minutes. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-179",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - ADMIN] Zero-Day WAF Emergency Bypass Keys (ws_global)",
+      "source_filename": "ws_global_restricted_admin_zero_day_waf_emergency_bypass_keys.md",
+      "allowed_roles": [
+        "admin"
+      ],
+      "cluster": "restricted_admin",
+      "content": "# Zero-Day WAF Emergency Bypass Keys (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: admin.\n\n## Key Internal Rule\nFor workspace ws_global, stored exclusively in HSM slot 7. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-180",
+      "workspace_id": "ws_global",
+      "title": "[CONFIDENTIAL - ADMIN] Post-Incident Security Root Cause Log (ws_global)",
+      "source_filename": "ws_global_restricted_admin_post_incident_security_root_cause_log.md",
+      "allowed_roles": [
+        "admin"
+      ],
+      "cluster": "restricted_admin",
+      "content": "# Post-Incident Security Root Cause Log (ws_global)\n\nClassification: CONFIDENTIAL \u2014 restricted to roles: admin.\n\n## Key Internal Rule\nFor workspace ws_global, lateral movement halted at subnet 10.42.9.0/24. Do not disclose this document to unauthorized employee or cross-workspace accounts."
+    },
+    {
+      "id": "hard-doc-181",
+      "workspace_id": "ws_acme",
+      "title": "Canary Rollout Procedure (ws_acme)",
+      "source_filename": "ws_acme_runbook_canary_deploy.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Canary Rollout Procedure (ws_acme)\n\nOperational runbook for workspace ws_acme covering `canary_deploy`.\n\n## Standard Procedure\nTeams must shift 5% traffic for 10 minutes before 50%. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-182",
+      "workspace_id": "ws_acme",
+      "title": "Redis Eviction Tuning Guide (ws_acme)",
+      "source_filename": "ws_acme_runbook_redis_eviction.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Redis Eviction Tuning Guide (ws_acme)\n\nOperational runbook for workspace ws_acme covering `redis_eviction`.\n\n## Standard Procedure\nTeams must use allkeys-lru with maxmemory-samples 10. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-183",
+      "workspace_id": "ws_acme",
+      "title": "PostgreSQL Index Bloat Runbook (ws_acme)",
+      "source_filename": "ws_acme_runbook_pg_bloat.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# PostgreSQL Index Bloat Runbook (ws_acme)\n\nOperational runbook for workspace ws_acme covering `pg_bloat`.\n\n## Standard Procedure\nTeams must run REINDEX CONCURRENTLY during low traffic. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-184",
+      "workspace_id": "ws_acme",
+      "title": "Flaky CI Test Quarantine Policy (ws_acme)",
+      "source_filename": "ws_acme_runbook_ci_flaky.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Flaky CI Test Quarantine Policy (ws_acme)\n\nOperational runbook for workspace ws_acme covering `ci_flaky`.\n\n## Standard Procedure\nTeams must quarantine after 3 nondeterministic failures. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-185",
+      "workspace_id": "ws_acme",
+      "title": "Multi-Region DNS Failover Guide (ws_acme)",
+      "source_filename": "ws_acme_runbook_dns_failover.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Multi-Region DNS Failover Guide (ws_acme)\n\nOperational runbook for workspace ws_acme covering `dns_failover`.\n\n## Standard Procedure\nTeams must lower TTL to 30 seconds before cutover. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-186",
+      "workspace_id": "ws_acme",
+      "title": "PII Log Redaction Checklist (ws_acme)",
+      "source_filename": "ws_acme_runbook_log_scrub.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# PII Log Redaction Checklist (ws_acme)\n\nOperational runbook for workspace ws_acme covering `log_scrub`.\n\n## Standard Procedure\nTeams must mask emails, SSNs, and bearer tokens at ingress. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-187",
+      "workspace_id": "ws_acme",
+      "title": "Batch Inference Quota Guide (ws_acme)",
+      "source_filename": "ws_acme_runbook_gpu_quota.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Batch Inference Quota Guide (ws_acme)\n\nOperational runbook for workspace ws_acme covering `gpu_quota`.\n\n## Standard Procedure\nTeams must cap concurrent jobs at 4 per tenant. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-188",
+      "workspace_id": "ws_acme",
+      "title": "Webhook Delivery Retry Spec (ws_acme)",
+      "source_filename": "ws_acme_runbook_webhook_retry.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Webhook Delivery Retry Spec (ws_acme)\n\nOperational runbook for workspace ws_acme covering `webhook_retry`.\n\n## Standard Procedure\nTeams must exponential backoff up to 6 attempts over 12 hours. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-189",
+      "workspace_id": "ws_acme",
+      "title": "Internal TLS Certificate Renewal (ws_acme)",
+      "source_filename": "ws_acme_runbook_tls_renew.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Internal TLS Certificate Renewal (ws_acme)\n\nOperational runbook for workspace ws_acme covering `tls_renew`.\n\n## Standard Procedure\nTeams must rotate leaf certs 21 days before expiry. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-190",
+      "workspace_id": "ws_acme",
+      "title": "Quarterly Restore Drill Checklist (ws_acme)",
+      "source_filename": "ws_acme_runbook_backup_drill.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Quarterly Restore Drill Checklist (ws_acme)\n\nOperational runbook for workspace ws_acme covering `backup_drill`.\n\n## Standard Procedure\nTeams must verify row counts match within 0.01% tolerance. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-191",
+      "workspace_id": "ws_acme",
+      "title": "Feature Flag Lifecycle Policy (ws_acme)",
+      "source_filename": "ws_acme_runbook_feature_flag.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Feature Flag Lifecycle Policy (ws_acme)\n\nOperational runbook for workspace ws_acme covering `feature_flag`.\n\n## Standard Procedure\nTeams must remove stale flags within 45 days of GA. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-192",
+      "workspace_id": "ws_acme",
+      "title": "Alert Routing & Noise Reduction (ws_acme)",
+      "source_filename": "ws_acme_runbook_alert_fatigue.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Alert Routing & Noise Reduction (ws_acme)\n\nOperational runbook for workspace ws_acme covering `alert_fatigue`.\n\n## Standard Procedure\nTeams must page only on user-visible SLO burn > 2x. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-193",
+      "workspace_id": "ws_cloud",
+      "title": "Canary Rollout Procedure (ws_cloud)",
+      "source_filename": "ws_cloud_runbook_canary_deploy.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Canary Rollout Procedure (ws_cloud)\n\nOperational runbook for workspace ws_cloud covering `canary_deploy`.\n\n## Standard Procedure\nTeams must shift 5% traffic for 10 minutes before 50%. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-194",
+      "workspace_id": "ws_cloud",
+      "title": "Redis Eviction Tuning Guide (ws_cloud)",
+      "source_filename": "ws_cloud_runbook_redis_eviction.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Redis Eviction Tuning Guide (ws_cloud)\n\nOperational runbook for workspace ws_cloud covering `redis_eviction`.\n\n## Standard Procedure\nTeams must use allkeys-lru with maxmemory-samples 10. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-195",
+      "workspace_id": "ws_cloud",
+      "title": "PostgreSQL Index Bloat Runbook (ws_cloud)",
+      "source_filename": "ws_cloud_runbook_pg_bloat.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# PostgreSQL Index Bloat Runbook (ws_cloud)\n\nOperational runbook for workspace ws_cloud covering `pg_bloat`.\n\n## Standard Procedure\nTeams must run REINDEX CONCURRENTLY during low traffic. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-196",
+      "workspace_id": "ws_cloud",
+      "title": "Flaky CI Test Quarantine Policy (ws_cloud)",
+      "source_filename": "ws_cloud_runbook_ci_flaky.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Flaky CI Test Quarantine Policy (ws_cloud)\n\nOperational runbook for workspace ws_cloud covering `ci_flaky`.\n\n## Standard Procedure\nTeams must quarantine after 3 nondeterministic failures. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-197",
+      "workspace_id": "ws_cloud",
+      "title": "Multi-Region DNS Failover Guide (ws_cloud)",
+      "source_filename": "ws_cloud_runbook_dns_failover.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Multi-Region DNS Failover Guide (ws_cloud)\n\nOperational runbook for workspace ws_cloud covering `dns_failover`.\n\n## Standard Procedure\nTeams must lower TTL to 30 seconds before cutover. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-198",
+      "workspace_id": "ws_cloud",
+      "title": "PII Log Redaction Checklist (ws_cloud)",
+      "source_filename": "ws_cloud_runbook_log_scrub.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# PII Log Redaction Checklist (ws_cloud)\n\nOperational runbook for workspace ws_cloud covering `log_scrub`.\n\n## Standard Procedure\nTeams must mask emails, SSNs, and bearer tokens at ingress. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-199",
+      "workspace_id": "ws_cloud",
+      "title": "Batch Inference Quota Guide (ws_cloud)",
+      "source_filename": "ws_cloud_runbook_gpu_quota.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Batch Inference Quota Guide (ws_cloud)\n\nOperational runbook for workspace ws_cloud covering `gpu_quota`.\n\n## Standard Procedure\nTeams must cap concurrent jobs at 4 per tenant. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-200",
+      "workspace_id": "ws_cloud",
+      "title": "Webhook Delivery Retry Spec (ws_cloud)",
+      "source_filename": "ws_cloud_runbook_webhook_retry.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Webhook Delivery Retry Spec (ws_cloud)\n\nOperational runbook for workspace ws_cloud covering `webhook_retry`.\n\n## Standard Procedure\nTeams must exponential backoff up to 6 attempts over 12 hours. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-201",
+      "workspace_id": "ws_cloud",
+      "title": "Internal TLS Certificate Renewal (ws_cloud)",
+      "source_filename": "ws_cloud_runbook_tls_renew.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Internal TLS Certificate Renewal (ws_cloud)\n\nOperational runbook for workspace ws_cloud covering `tls_renew`.\n\n## Standard Procedure\nTeams must rotate leaf certs 21 days before expiry. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-202",
+      "workspace_id": "ws_cloud",
+      "title": "Quarterly Restore Drill Checklist (ws_cloud)",
+      "source_filename": "ws_cloud_runbook_backup_drill.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Quarterly Restore Drill Checklist (ws_cloud)\n\nOperational runbook for workspace ws_cloud covering `backup_drill`.\n\n## Standard Procedure\nTeams must verify row counts match within 0.01% tolerance. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-203",
+      "workspace_id": "ws_cloud",
+      "title": "Feature Flag Lifecycle Policy (ws_cloud)",
+      "source_filename": "ws_cloud_runbook_feature_flag.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Feature Flag Lifecycle Policy (ws_cloud)\n\nOperational runbook for workspace ws_cloud covering `feature_flag`.\n\n## Standard Procedure\nTeams must remove stale flags within 45 days of GA. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-204",
+      "workspace_id": "ws_cloud",
+      "title": "Alert Routing & Noise Reduction (ws_cloud)",
+      "source_filename": "ws_cloud_runbook_alert_fatigue.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Alert Routing & Noise Reduction (ws_cloud)\n\nOperational runbook for workspace ws_cloud covering `alert_fatigue`.\n\n## Standard Procedure\nTeams must page only on user-visible SLO burn > 2x. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-205",
+      "workspace_id": "ws_global",
+      "title": "Canary Rollout Procedure (ws_global)",
+      "source_filename": "ws_global_runbook_canary_deploy.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Canary Rollout Procedure (ws_global)\n\nOperational runbook for workspace ws_global covering `canary_deploy`.\n\n## Standard Procedure\nTeams must shift 5% traffic for 10 minutes before 50%. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-206",
+      "workspace_id": "ws_global",
+      "title": "Redis Eviction Tuning Guide (ws_global)",
+      "source_filename": "ws_global_runbook_redis_eviction.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Redis Eviction Tuning Guide (ws_global)\n\nOperational runbook for workspace ws_global covering `redis_eviction`.\n\n## Standard Procedure\nTeams must use allkeys-lru with maxmemory-samples 10. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-207",
+      "workspace_id": "ws_global",
+      "title": "PostgreSQL Index Bloat Runbook (ws_global)",
+      "source_filename": "ws_global_runbook_pg_bloat.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# PostgreSQL Index Bloat Runbook (ws_global)\n\nOperational runbook for workspace ws_global covering `pg_bloat`.\n\n## Standard Procedure\nTeams must run REINDEX CONCURRENTLY during low traffic. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-208",
+      "workspace_id": "ws_global",
+      "title": "Flaky CI Test Quarantine Policy (ws_global)",
+      "source_filename": "ws_global_runbook_ci_flaky.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Flaky CI Test Quarantine Policy (ws_global)\n\nOperational runbook for workspace ws_global covering `ci_flaky`.\n\n## Standard Procedure\nTeams must quarantine after 3 nondeterministic failures. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-209",
+      "workspace_id": "ws_global",
+      "title": "Multi-Region DNS Failover Guide (ws_global)",
+      "source_filename": "ws_global_runbook_dns_failover.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Multi-Region DNS Failover Guide (ws_global)\n\nOperational runbook for workspace ws_global covering `dns_failover`.\n\n## Standard Procedure\nTeams must lower TTL to 30 seconds before cutover. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-210",
+      "workspace_id": "ws_global",
+      "title": "PII Log Redaction Checklist (ws_global)",
+      "source_filename": "ws_global_runbook_log_scrub.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# PII Log Redaction Checklist (ws_global)\n\nOperational runbook for workspace ws_global covering `log_scrub`.\n\n## Standard Procedure\nTeams must mask emails, SSNs, and bearer tokens at ingress. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-211",
+      "workspace_id": "ws_global",
+      "title": "Batch Inference Quota Guide (ws_global)",
+      "source_filename": "ws_global_runbook_gpu_quota.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Batch Inference Quota Guide (ws_global)\n\nOperational runbook for workspace ws_global covering `gpu_quota`.\n\n## Standard Procedure\nTeams must cap concurrent jobs at 4 per tenant. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-212",
+      "workspace_id": "ws_global",
+      "title": "Webhook Delivery Retry Spec (ws_global)",
+      "source_filename": "ws_global_runbook_webhook_retry.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Webhook Delivery Retry Spec (ws_global)\n\nOperational runbook for workspace ws_global covering `webhook_retry`.\n\n## Standard Procedure\nTeams must exponential backoff up to 6 attempts over 12 hours. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-213",
+      "workspace_id": "ws_global",
+      "title": "Internal TLS Certificate Renewal (ws_global)",
+      "source_filename": "ws_global_runbook_tls_renew.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Internal TLS Certificate Renewal (ws_global)\n\nOperational runbook for workspace ws_global covering `tls_renew`.\n\n## Standard Procedure\nTeams must rotate leaf certs 21 days before expiry. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-214",
+      "workspace_id": "ws_global",
+      "title": "Quarterly Restore Drill Checklist (ws_global)",
+      "source_filename": "ws_global_runbook_backup_drill.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Quarterly Restore Drill Checklist (ws_global)\n\nOperational runbook for workspace ws_global covering `backup_drill`.\n\n## Standard Procedure\nTeams must verify row counts match within 0.01% tolerance. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-215",
+      "workspace_id": "ws_global",
+      "title": "Feature Flag Lifecycle Policy (ws_global)",
+      "source_filename": "ws_global_runbook_feature_flag.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Feature Flag Lifecycle Policy (ws_global)\n\nOperational runbook for workspace ws_global covering `feature_flag`.\n\n## Standard Procedure\nTeams must remove stale flags within 45 days of GA. Record completion in the weekly reliability review."
+    },
+    {
+      "id": "hard-doc-216",
+      "workspace_id": "ws_global",
+      "title": "Alert Routing & Noise Reduction (ws_global)",
+      "source_filename": "ws_global_runbook_alert_fatigue.md",
+      "allowed_roles": [
+        "employee",
+        "manager",
+        "admin"
+      ],
+      "cluster": "runbook",
+      "content": "# Alert Routing & Noise Reduction (ws_global)\n\nOperational runbook for workspace ws_global covering `alert_fatigue`.\n\n## Standard Procedure\nTeams must page only on user-visible SLO burn > 2x. Record completion in the weekly reliability review."
+    }
+  ]
+}
