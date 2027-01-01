@@ -73,10 +73,12 @@ async def test_cross_workspace_isolation_across_all_protected_endpoints(client):
     )
     cross_job = await client.get(f"/documents/jobs/{job_id}", headers=ops_headers)
     assert cross_job.status_code == 403
-    # Pop the synthetic test job so it does not pollute subsequent worker tests
-    from app.services.queue import pop_ingest_job
+    # Read & ack the synthetic test job so it does not pollute subsequent worker tests
+    from app.services.queue import ack_ingest_job, read_ingest_jobs
 
-    await pop_ingest_job(timeout_seconds=1)
+    entries = await read_ingest_jobs(consumer_name="test-cleanup", count=5, block_ms=100)
+    for entry in entries:
+        await ack_ingest_job(entry.message_id)
 
     # 2. Propose & confirm a ws_eng approval; verify ws_ops cannot confirm or see ticket/audit
     marker = uuid.uuid4().hex[:8]
