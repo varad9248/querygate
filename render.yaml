@@ -16,6 +16,11 @@ services:
       # Owner connection for Alembic migrations on deploy
       - key: MIGRATION_DATABASE_URL
         sync: false
+      # Role passwords read by migration 0003 (no hardcoded defaults in production)
+      - key: APP_DB_PASSWORD
+        sync: false
+      - key: WORKER_DB_PASSWORD
+        sync: false
       - key: REDIS_URL
         sync: false
       - key: JWT_SECRET

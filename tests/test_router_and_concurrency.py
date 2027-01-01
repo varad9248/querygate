@@ -34,6 +34,7 @@ def test_deterministic_ticket_guard_distinguishes_procedural_vs_action():
     assert detect_create_ticket_intent("Please create a high priority ticket for the outage") is True
     assert detect_create_ticket_intent("Open a bug ticket for the rollback failure") is True
     assert detect_create_ticket_intent("File an engineering ticket to review HNSW") is True
+    assert detect_create_ticket_intent("Make a ticket for the Redis timeout") is True
 
 
 def test_database_url_normalization_converts_postgres_schemes():
@@ -118,13 +119,14 @@ async def test_first_line_tags_chat_ticket_not_found_and_unknown(client):
         assert events == [e for e in events if e["type"] == "abstain_notice"] and len(events) == 1
         mock_store.assert_not_awaited()
 
-    # 3. Spoofed/bleed TICKET tag WITHOUT explicit ticket wording: refuses safely, NO approval card
+    # 3. Spoofed/bleed TICKET tag WITHOUT explicit ticket wording:
+    #    must NOT stream model's TICKET text, must NOT say "I don't know", asks to confirm explicitly
     marker = uuid.uuid4().hex[:6]
 
     async def _ticket_stream(
         question, chunks, usage_out=None, *, readable_titles=None, history=None, search_query=None
     ):
-        yield "TICKET\nOpening a ticket requires your approval."
+        yield "TICKET\nMODEL_SECRET_TICKET_TEXT_MUST_NOT_STREAM"
 
     with patch("app.services.generation.stream_grounded_answer", side_effect=_ticket_stream), patch(
         "app.services.generation.store_semantic_cache", new=AsyncMock()
@@ -137,7 +139,25 @@ async def test_first_line_tags_chat_ticket_not_found_and_unknown(client):
         assert r_tkt.status_code == 200
         events = _parse_sse_events(r_tkt.text)
         assert not any(e["type"] == "approval_card" for e in events)
-        assert any(e["type"] == "abstain_notice" for e in events)
+        assert not any(e["type"] == "abstain_notice" for e in events)
+        text = "".join(e.get("delta", "") for e in events if e["type"] == "answer")
+        assert "MODEL_SECRET_TICKET_TEXT_MUST_NOT_STREAM" not in text
+        assert "i don't know" not in text.lower()
+        assert "confirm" in text.lower()
+        mock_store.assert_not_awaited()
+
+    # 3b. Explicit "make a ticket" wording matches regex and creates proposal approval_card
+    with patch("app.services.generation.stream_grounded_answer", side_effect=_ticket_stream), patch(
+        "app.services.generation.store_semantic_cache", new=AsyncMock()
+    ) as mock_store:
+        r_make = await client.post(
+            "/query/stream",
+            headers=headers,
+            json={"query": f"Please make a ticket for the Redis alert {marker}"},
+        )
+        assert r_make.status_code == 200
+        events = _parse_sse_events(r_make.text)
+        assert any(e["type"] == "approval_card" for e in events)
         mock_store.assert_not_awaited()
 
     # 4. Unknown/missing tag: treated as ANSWER and verified; no dropped/0-citation cache write
@@ -346,3 +366,33 @@ async def test_reranker_skipped_when_disabled_and_query_embedded_once(client):
 
     assert embed_calls == 1, f"Expected query to be embedded once, got {embed_calls}"
     mock_rerank.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_verify_production_db_role_blocks_superuser_and_bypassrls():
+    from app.main import verify_production_db_role
+
+    settings = get_settings()
+
+    def _mock_session(rolsuper: bool, rolbypassrls: bool):
+        row = MagicMock(current_user="postgres", rolsuper=rolsuper, rolbypassrls=rolbypassrls)
+        res = MagicMock()
+        res.one.return_value = row
+        sess = AsyncMock()
+        sess.execute = AsyncMock(return_value=res)
+        cm = MagicMock()
+        cm.__aenter__ = AsyncMock(return_value=sess)
+        cm.__aexit__ = AsyncMock(return_value=False)
+        return cm
+
+    with patch.object(settings, "env", "production"):
+        with patch("app.main.AsyncSessionLocal", return_value=_mock_session(True, False)):
+            with pytest.raises(RuntimeError, match="privileged role"):
+                await verify_production_db_role()
+
+        with patch("app.main.AsyncSessionLocal", return_value=_mock_session(False, True)):
+            with pytest.raises(RuntimeError, match="privileged role"):
+                await verify_production_db_role()
+
+        with patch("app.main.AsyncSessionLocal", return_value=_mock_session(False, False)):
+            await verify_production_db_role()

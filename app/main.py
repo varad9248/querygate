@@ -6,6 +6,7 @@ import os
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from app.api.approvals import router as approvals_router
 from app.api.auth import router as auth_router
@@ -14,14 +15,37 @@ from app.api.metrics import router as metrics_router
 from app.api.query import router as query_router
 from app.api.retrieval import router as retrieval_router
 from app.core.config import get_settings
+from app.db.session import AsyncSessionLocal
 from app.retrieval.reranker import get_reranker
 from app.services.embeddings import get_embedding_model
 
 logger = logging.getLogger("querygate.app")
 
 
+async def verify_production_db_role() -> None:
+    """Fail fast in production if DATABASE_URL connects as SUPERUSER or BYPASSRLS."""
+    if not get_settings().is_production:
+        return
+    async with AsyncSessionLocal() as session:
+        row = (
+            await session.execute(
+                text(
+                    "SELECT current_user, rolsuper, rolbypassrls "
+                    "FROM pg_roles WHERE rolname = current_user"
+                )
+            )
+        ).one()
+    if row.rolsuper or row.rolbypassrls:
+        raise RuntimeError(
+            f"SECURITY: DATABASE_URL connects as privileged role '{row.current_user}' "
+            f"(rolsuper={row.rolsuper}, rolbypassrls={row.rolbypassrls}). "
+            "In production, use a NOSUPERUSER NOBYPASSRLS role."
+        )
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    await verify_production_db_role()
     if os.environ.get("SKIP_MODEL_PRELOAD") != "1":
         # Pre-load local ONNX models off the event loop so first query does not stall
         await asyncio.to_thread(get_embedding_model)

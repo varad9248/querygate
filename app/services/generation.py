@@ -202,7 +202,7 @@ async def stream_query_events(
                         tag, leftover = parse_first_line_tag(first_line)
                         tag_resolved = True
                         initial_body = f"{leftover}\n{rest}" if leftover else rest
-                        if tag != "NOT_FOUND" and initial_body:
+                        if tag != "NOT_FOUND" and tag != "TICKET" and initial_body:
                             if ttft_ms is None:
                                 ttft_ms = (time.perf_counter() - start_ts) * 1000.0
                             body_parts.append(initial_body)
@@ -210,6 +210,11 @@ async def stream_query_events(
                             yield format_sse_event(
                                 AnswerComponent(delta=initial_body, done=False)
                             )
+                        elif tag == "TICKET" and initial_body:
+                            body_parts.append(initial_body)
+                    elif tag == "TICKET":
+                        # Buffer TICKET body until we verify whether explicit regex also matched
+                        body_parts.append(delta)
                     elif tag != "NOT_FOUND":
                         if ttft_ms is None:
                             ttft_ms = (time.perf_counter() - start_ts) * 1000.0
@@ -220,7 +225,9 @@ async def stream_query_events(
                 if not tag_resolved and header_buffer:
                     tag, leftover = parse_first_line_tag(header_buffer)
                     tag_resolved = True
-                    if tag != "NOT_FOUND" and leftover:
+                    if tag == "TICKET" and leftover:
+                        body_parts.append(leftover)
+                    elif tag != "NOT_FOUND" and leftover:
                         if ttft_ms is None:
                             ttft_ms = (time.perf_counter() - start_ts) * 1000.0
                         body_parts.append(leftover)
@@ -241,7 +248,19 @@ async def stream_query_events(
         # Only trigger approval card when the user's CURRENT message explicitly requests a ticket;
         # never let conversation history bleed or a spoofed LLM TICKET tag create an approval card.
         is_ticket = is_ticket_regex
-        if (tag == "NOT_FOUND" or tag == "TICKET") and not is_ticket_regex:
+        if tag == "TICKET" and not is_ticket_regex:
+            confirm_msg = (
+                "It looks like you might want to open a ticket. "
+                "Please confirm by asking explicitly (for example: 'Create a ticket for ...') "
+                "and I'll queue it for your approval."
+            )
+            ttft_ms = (time.perf_counter() - start_ts) * 1000.0
+            sent_any_text = True
+            yield format_sse_event(AnswerComponent(delta=confirm_msg, done=False))
+            yield format_sse_event(AnswerComponent(delta="", done=True))
+            return
+
+        if tag == "NOT_FOUND" and not is_ticket_regex:
             abstained = True
             yield sse_status("No grounded answer found in your accessible documents")
             yield format_sse_event(
@@ -255,11 +274,15 @@ async def stream_query_events(
             return
 
         if is_ticket:
-            if not body_parts:
-                msg = "Creating a ticket requires your approval — please review the card below."
+            buffered_ticket_text = "".join(body_parts).strip()
+            msg = (
+                buffered_ticket_text
+                or "Creating a ticket requires your approval — please review the card below."
+            )
+            if not sent_any_text:
+                ttft_ms = (time.perf_counter() - start_ts) * 1000.0
                 sent_any_text = True
                 yield format_sse_event(AnswerComponent(delta=msg, done=False))
-                body_parts.append(msg)
             yield format_sse_event(AnswerComponent(delta="", done=True))
             yield sse_status("Ticket request detected — creating pending approval card…")
             ticket_payload = build_ticket_payload(query, [])

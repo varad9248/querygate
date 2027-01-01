@@ -17,7 +17,7 @@ dependencies = [
     "bcrypt>=4.2.0",
     "python-multipart>=0.0.17",
     "fastembed>=0.4.2",
-    "tokenizers>=0.20.0",
+    "tokenizers>=0.20.0,<0.24.0",
     "google-genai>=1.0.0",
 ]
 

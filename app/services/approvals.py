@@ -15,7 +15,7 @@ from app.schemas.sdui import CitationItem
 APPROVER_ROLES = {"engineer", "admin"}
 
 TICKET_INTENT_RE = re.compile(
-    r"\b(?:create|open|file|raise|submit|log)\s+(?:a\s+|an\s+)?(?:[a-z0-9-]+\s+){0,3}ticket\b",
+    r"\b(?:create|open|file|raise|submit|log|make)\s+(?:a\s+|an\s+)?(?:[a-z0-9-]+\s+){0,3}ticket\b",
     re.IGNORECASE,
 )
 
